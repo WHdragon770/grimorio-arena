@@ -6132,6 +6132,8 @@ if(d.Defined&&d.Defined!=='You')return nao('grimório de outro');const v=d.Valid
       if(!ok||/MostProminent|Chosen|Remembered|Triggered|Targeted/.test(v)||!fgSpecOk(v,ctx))return nao('filtro do Seek');const n=d.Num==null?1:N('Num');if(n==null)return nao('número');return [{op:'seek',v,n}];}
     case 'TapOrUntap':{const r=fgPasso0(Object.assign({},d,{AB:'Tap'}),'Tap',ctx);if(r.some(o=>o.op==='nao')||!r.every(o=>o.op==='vira'))return r.some(o=>o.op==='nao')?r:nao('ação TapOrUntap');return r.map(o=>Object.assign({},o,{op:'viraOu'}));}
     case 'Cleanup':case 'StoreSVar':return [];
+    case 'BlankLine':return [];
+    case 'Vote':{/* Will of the Planeswalkers: sem deck planar (X1 não tem Planechase) planeswalk e caos não fazem nada */const C=String(d.Choices||'').split(',').map(k=>fgPP((ctx.sv||{})[k]||'').api);if(C.length&&C.every(a=>a==='Planeswalk'||a==='ChaosEnsues')){ctx.pula=[...(Array.isArray(ctx.pula)?ctx.pula:ctx.pula?[ctx.pula]:[]),...String(d.Choices).split(','),d.VoteTiedAbility].filter(Boolean);return [{op:'info',tx:'votação planeswalk/caos: sem deck planar, não acontece nada'}];}return nao('ação Vote');}
   }
   return nao('ação '+api);}
 function fgCadeia(d,api,ctx){let o=fgPasso(d,api,ctx),vis=0,dd=d;
