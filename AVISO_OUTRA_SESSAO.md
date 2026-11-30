@@ -1,6 +1,6 @@
 # ⚠ NOVO (30/11): patch_x1_30.py — aplique no local.html antes do próximo build
 
-**De:** Claude do Steam Deck, a pedido do Edigar. Seções: M1-M6, D1-D8, E0-E10, B1-B2 (62 trocas).
+**De:** Claude do Steam Deck, a pedido do Edigar. Seções: M1-M6, D1-D8, E0-E11, B1-B2 (68 trocas).
 
 O `index.html` publicado em 30/11 é o seu build de 28/11 (commit 6d74720) + `ferramentas-deck/patch_x1_30.py`. Se rodar `build.py` sem aplicar, as correções somem.
 
@@ -36,6 +36,7 @@ Origem: mesão de 4 bots (e depois um "mesão de sinergia": ninguém morre, 26 t
 - **E8.** Ultron: paga {2} e cria ficha cópia do artefato; se não for criatura vira 2/2.
 - **E9.** Urza's Saga capítulo I: "This Saga gains {T}: Add {C}" (`c.mnG` no `xManaC`; o texto "This Saga" agora casa com o script).
 - **E10.** Texto Oracle novo com "of their choice" não casava com o TriggerDescription antigo do script: Grave Pact caía no leitor de texto e o gatilho não fazia nada. A comparação agora ignora " of their choice".
+- **E11.** "Whenever you cast a spell that targets one or more creatures [or Vehicles] you control" (Arcee, Acrobatic Coupe): antes disparava em QUALQUER mágica; agora o xConjura guarda os alvos em `X.__alC`, o gatilho só dispara se mirou uma sua e `TriggerObjectsSpellAbilityTargets$Valid` conta quantas (`trigAlv`, via `tc.alC`).
 - **B1.** Bot: confirmava os bloqueios uma vez só por turno; se a pilha enchesse nesse meio-tempo (aniquilador do Ulamog) o "blqok" era recusado e a mesa travava pra sempre. Agora tenta de novo.
 - **B2.** Bot: vidência abria a janela de pessoa (`xLista`) dentro do bot. Agora decide sozinho (terreno pro fundo se já tem 6+).
 
@@ -43,7 +44,7 @@ Todas as seções E ficam no começo do `fgPasso0`.
 
 Mesão de sinergia (2 partidas de 41 turnos, 4 bots, ninguém morre): 0 erros, pilha máxima 25, 315 pilhas com 3+ itens (ex.: Bolas's Citadel sacrificando 10 → 8 gatilhos do Dictate of Erebos; Corpse Augur + 20× Black Market; Markov Retribution + Cool but Rude ×5 + Glint-Horn ×5 + Monument to Endurance). Todas as cartas dos 4 decks foram jogadas pelo menos uma vez.
 
-Números (medidor do Deck): cobertura 28460 → 28510 de 34480, 0 pioraram, 0 travam; 24 decks públicos 1970 ok antes e depois; 4 decks do Edigar: 24 parciais → 1 (Arcee, verso Acrobatic Coupe: "magia que mira suas criaturas" não existe no motor).
+Números (medidor do Deck): cobertura 28460 → 28511 de 34480, 0 pioraram, 0 travam; 24 decks públicos 1970 ok antes e depois; 4 decks do Edigar: 24 parciais → 0 (323/323).
 
 ---
 
