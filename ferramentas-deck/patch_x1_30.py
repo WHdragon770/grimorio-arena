@@ -263,6 +263,22 @@ P.append(("DungeonsCompleted\\$Valid Card\\.named", "if(base==='DungeonsComplete
 "if(base==='DungeonsCompleted$Amount')n=(X.eu&&X.eu.dgOk)||0;else if(m=base.match(/^DungeonsCompleted\\$Valid Card\\.named(.+)$/)){const nm=m[1];n=((X.eu&&X.eu.dgL)||[]).filter(x=>x===nm).length;}else ", 'troca'))
 
 
+# ---------- E11. "Whenever you cast a spell that targets one or more creatures [or Vehicles] you control" (Arcee, Acrobatic Coupe; Feather; Zada...) ----------
+# Antes disparava em QUALQUER mágica e o "that many" não era lido. Agora o xConjura guarda os alvos (X.__alC), o gatilho só dispara se mirou uma sua, e TriggerObjectsSpellAbilityTargets$Valid conta quantas.
+P.append(("X.__alC=[...(al||[])", "{const sp=xCastou(c);",
+"{X.__alC=[...(al||[]),...(alvo?[alvo]:[])];const sp=xCastou(c);X.__alC=null;", 'troca'))
+P.append(("X.__alC=al||[];xCastou(a);X.__alC=null;xSobe();", "xCastou(a);xSobe();xPintaEu();return true;}",
+"X.__alC=al||[];xCastou(a);X.__alC=null;xSobe();xPintaEu();return true;}", 'troca'))
+P.append(("X.__alC=al||[];xCastou(a);X.__alC=null;}}", "xCastou(a);}}",
+"X.__alC=al||[];xCastou(a);X.__alC=null;}}", 'troca'))
+P.append(("/* E11 alvo seu */", "'conjurou '+c.n,m=>xFiltro(m[2],c),null,Object.assign({},xTc(c)||{},{tk:c.k,mv:xMVc(c),nc:xCorFonte(c.n).size,mg:c.mg||0}));",
+"'conjurou '+c.n,m=>{/* E11 alvo seu */const am=m[0].match(/spells? that targets? (?:one or more |a )?(creatures?(?: or Vehicles?)?|permanents?) you control/i);if(am){const vh=/Vehicle/i.test(am[1]),pm=/permanent/i.test(am[1]);if(!(X.__alC||[]).some(k=>{const q=X.eu.campo.find(z=>z.k===k);return q&&(pm||xCri(q)||(vh&&/Vehicle/.test(xInfo(q).tipo||'')));}))return false;return true;}return xFiltro(m[2],c);},null,Object.assign({},xTc(c)||{},{tk:c.k,mv:xMVc(c),nc:xCorFonte(c.n).size,mg:c.mg||0,alC:[...(X.__alC||[])]}));", 'troca'))
+P.append(("TriggerObjectsSpellAbilityTargets\\$Valid", "const [base,...mods]=v.split('/');let n=null,m;",
+"const [base,...mods]=v.split('/');let n=null,m;if(m=base.match(/^TriggerObjectsSpellAbilityTargets\\$Valid (.+)$/)){if(fgMods(1,mods)==null)return null;return {q:'trigAlv',v:m[1],md:mods};}", 'troca'))
+P.append(("v.q==='trigAlv'", "let n=v.q==='hitDef'?",
+"let n=v.q==='trigAlv'?((it.tc||{}).alC||[]).filter(k=>{const q=X.eu.campo.find(z=>z.k===k);if(!q)return false;try{return fgValid(q,v.v,{eu:xUid(),src:'',sv:{}});}catch(er){return false;}}).length:v.q==='hitDef'?", 'troca'))
+
+
 def aplica(s):
     feitos, pulados, falhou = [], [], []
     for marca, anc, novo, modo in P:
