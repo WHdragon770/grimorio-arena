@@ -1,3 +1,52 @@
+# ⚠ NOVO (30/11): patch_x1_30.py — aplique no local.html antes do próximo build
+
+**De:** Claude do Steam Deck, a pedido do Edigar. Seções: M1-M6, D1-D8, E0-E10, B1-B2 (62 trocas).
+
+O `index.html` publicado em 30/11 é o seu build de 28/11 (commit 6d74720) + `ferramentas-deck/patch_x1_30.py`. Se rodar `build.py` sem aplicar, as correções somem.
+
+```
+python3 -I patch_x1_30.py ~/grimorio_mtg/arena/local.html   # tem que sair "falharam 0"; é reaplicável
+```
+
+Origem: mesão de 4 bots (e depois um "mesão de sinergia": ninguém morre, 26 terrenos, mão reabastecida com cartas ainda não jogadas, até 41 turnos) com os 4 decks do Edigar (Ayli, Ivora, Safana, Ultra Magnus), mão escolhida + 12 terrenos no campo. Bugs achados jogando e corrigidos:
+
+- **M1.** Gatilho com `LifeTotal$ You | LifeAmount$ GE50` ignorava a condição: **Test of Endurance ganhou o jogo com 3 de vida**. Agora vira `op:'se'` conferido na resolução (Felidar Sovereign, Near-Death Experience, Rune-Tail, Second Chance...).
+- **M2.** Mágica com "As an additional cost to cast this spell, sacrifice a ..." não sacrificava: Kazuul's Fury dava 0 de dano. Agora sacrifica no custo e a pilha leva `sc` (poder etc. da sacrificada). Fling, Thud, Village Rites, Deadly Dispute, Bone Splinters...
+- **M3.** `Count$Valid <filtro>$GreatestCardPower` (e `$CardPower`, `$GreatestCardManaCost`, `$CardTypes`, `$Colors`, `$CreatureType`, `$DifferentCardNames`...) caía no `Count$Valid` simples e contava QUANTAS cartas: Return of the Wildspeaker comprou 5 com um 12/12 no campo. Mais de 200 scripts usam esses sufixos.
+- **M4.** Beacon of Immortality: dobra a vida (op `vidaDobra`; sem escolha de jogador alvo no motor, dobra a de quem conjura).
+- **M5.** Bot gastava Essence Scatter em encantamento e Negate em criatura: agora confere o `vs` do anular antes.
+- **M6.** Bot: alvo de gatilho fora do `solta` (ex.: "ao conjurar" do Ulamog) usava `mal=0` e destruía terreno próprio. Agora `xPedeAlvos` decide pelo efeito.
+- **D1.** `DungeonsCompleted$Amount` = `e.dgOk` (Rilsa Rael, Safana, Imoen, Dungeon Delver).
+- **D2.** ChangeZoneAll `Defined$ TriggeredCardOwner/Controller` = você (Kozilek, Ulamog, Emrakul: embaralha o cemitério).
+- **D3.** Lidas inteiras: Torment of Hailfire (op `hailfire`, o oponente escolhe perder vida ou descartar/sacrificar), Valakut Awakening, Field of Ruin (cada jogador busca básico), Corpse Augur, Vizkopa Guildmage (drena no `xGanhouVida`), Elixir of Immortality.
+- **D4.** Grab the Prize: custo de descarte guarda se não era terreno (`dsNL`).
+- **D5.** Mosswort Bridge: "jogue a exilada" com condição já cumprida.
+- **D6.** Geode Golem: conjura o comandante da zona de comando sem custo de mana.
+- **D7.** Kediss: dano em cada OUTRO oponente (`OppNonTriggeredTarget`).
+
+- **D8.** `DungeonsCompleted$Valid Card.named<Masmorra>`: o motor agora guarda quais masmorras completou (`e.dgL`, também no pub) — Acererak the Archlich.
+- **E0.** Gatilho com `CheckSVar`/`IsPresent` na linha do gatilho ("if ...") agora é conferido (antes ignorado).
+- **E1.** Fichas Role (Witch's Mark e Eldraine): `c.role` na criatura; +1/+1 (Monster +atropelar, Cursed vira 1/1); Wicked Role ao sair faz cada oponente perder 1.
+- **E2.** Athreos: a criatura volta pra mão a menos que o oponente escolhido pague 3 de vida (eventos `athreosQ`/`athreosR`).
+- **E3.** Arcane Lighthouse: criaturas dos oponentes perdem hexproof/shroud até o fim do turno (`e.farolT` no `xBlinda`).
+- **E4.** Knowledge Exploitation: escolhe instantânea/feitiço do grimório do oponente e conjura de graça (`kexQ`/`kexL`/`kexTira`).
+- **E5.** Ravenloft Adventurer: criatura do oponente que morreria vai pro exílio com marcador hit; a perda de vida conta os hit (`hitDef`).
+- **E6.** Alora, Merry Thief: atacante fica imbloqueável e volta pra mão no fim do turno.
+- **E7.** Ugin, Eye of the Storms (−11): exila as incolores não-terreno do grimório, conjura de graça no turno.
+- **E8.** Ultron: paga {2} e cria ficha cópia do artefato; se não for criatura vira 2/2.
+- **E9.** Urza's Saga capítulo I: "This Saga gains {T}: Add {C}" (`c.mnG` no `xManaC`; o texto "This Saga" agora casa com o script).
+- **E10.** Texto Oracle novo com "of their choice" não casava com o TriggerDescription antigo do script: Grave Pact caía no leitor de texto e o gatilho não fazia nada. A comparação agora ignora " of their choice".
+- **B1.** Bot: confirmava os bloqueios uma vez só por turno; se a pilha enchesse nesse meio-tempo (aniquilador do Ulamog) o "blqok" era recusado e a mesa travava pra sempre. Agora tenta de novo.
+- **B2.** Bot: vidência abria a janela de pessoa (`xLista`) dentro do bot. Agora decide sozinho (terreno pro fundo se já tem 6+).
+
+Todas as seções E ficam no começo do `fgPasso0`.
+
+Mesão de sinergia (2 partidas de 41 turnos, 4 bots, ninguém morre): 0 erros, pilha máxima 25, 315 pilhas com 3+ itens (ex.: Bolas's Citadel sacrificando 10 → 8 gatilhos do Dictate of Erebos; Corpse Augur + 20× Black Market; Markov Retribution + Cool but Rude ×5 + Glint-Horn ×5 + Monument to Endurance). Todas as cartas dos 4 decks foram jogadas pelo menos uma vez.
+
+Números (medidor do Deck): cobertura 28460 → 28510 de 34480, 0 pioraram, 0 travam; 24 decks públicos 1970 ok antes e depois; 4 decks do Edigar: 24 parciais → 1 (Arcee, verso Acrobatic Coupe: "magia que mira suas criaturas" não existe no motor).
+
+---
+
 # ⚠ AVISO PRA SESSÃO QUE GERA O index.html (leia antes do próximo build)
 
 **De:** Claude do Steam Deck, a pedido do Edigar. Atualizado automaticamente a cada publicação do Deck.
