@@ -342,6 +342,174 @@ P.append(("/* E17 oponente perdeu vida */", "q.forEach(d=>{if(d.id!==me)X.ops[d.
 """const v0=X.__vOps||{};q.forEach(d=>{if(d.id!==me)X.ops[d.id]=d.data();});/* E17 oponente perdeu vida */{const nv0={};for(const [u,p] of Object.entries(X.ops)){nv0[u]=p.vida;const a=v0[u];if(a!=null&&p.vida<a&&X.eu){const dif=a-p.vida,tn=(X.sala||{}).turno||0;X.__lacoT=X.__lacoT===tn?tn:(X.__lacoN=0,tn);if(X.eu.campo.some(c=>/^Whenever an opponent loses life/im.test(xNorm(xInfo(c).tx||'',c.n)))){if(++X.__lacoN>(X.__lacoTrip?3:30)){if(!X.__lacoTrip||X.__lacoN===4){X.__lacoTrip=1;xLog('⚠ laço obrigatório sem fim (oponente perde vida → gatilho): parei o laço neste turno (30 voltas na 1ª vez, 3 nas seguintes). Na regra de papel seria empate.');}}else xGatCampo(/^Whenever an opponent loses life(?: during your turn)?, ([^\\n]+)$/im,xNomeU(u)+' perdeu '+dif+' de vida',null,null,{vida:dif,tku:u,ganhou:dif});}}}X.__vOps=nv0;}xDgVigia();""", 'troca'))
 
 
+# ---------- E18. Regras completas, rodada 1: ações de estado que faltavam (704.5b, 704.5m/n, 704.6c/d, 903.9), 1º turno em mesa de 3+ (103.8c),
+# mulligan grátis (103.5c) e uma camada única pras estáticas do Forge que mudam regra (linhas S: de tudo no campo) ----------
+FGE = r"""/* E18 estáticas do Forge que mudam regra: lê as linhas S: de tudo no campo (mesmo modelo do fgReduz) */
+const FGE_OK=new Set(['Mode','Description','EffectZone','Secondary','IsPresent','PresentCompare','PresentZone','CheckSVar','SVarCompare','Condition']);
+function fgEV(c,spec,ctx){if(!spec)return true;let av=0;const o=fgAv;fgAv=()=>{av++;};try{const r=fgValid(c,spec,ctx);return !!r&&!av;}catch(er){return false;}finally{fgAv=o;}}
+function fgEst(md,ok,own){const R=[],vz=(X.sala||{}).vez;
+  const ver=(q,u,st,eu)=>{for(const l of st.S||[]){if(!String(l).includes(md))continue;const {d}=fgPP(l);if(d.Mode!==md)continue;const ez=d.EffectZone||'Battlefield';if(eu?!/All|Hand|Stack|Command|Graveyard|Exile/.test(ez):(ez!=='Battlefield'&&ez!=='All'))continue;if(d.PresentZone&&d.PresentZone!=='Battlefield')continue;
+      if(Object.keys(d).some(k=>!FGE_OK.has(k)&&!(ok||[]).includes(k)))continue;
+      if(d.Condition&&!((d.Condition==='PlayerTurn'&&vz===u)||(d.Condition==='NotPlayerTurn'&&vz&&vz!==u)))continue;
+      const ctx={eu:u,src:q.k,sv:st.sv||{}};let cd=null,av=0;const o=fgAv;fgAv=()=>{av++;};try{const d2=Object.assign({},d);delete d2.Condition;cd=fgCond(d2,ctx);}catch(er){cd=null;}finally{fgAv=o;}if(cd!==true||av)continue;R.push({d,q,u,ctx});}};
+  for(const [cp,u] of fgCampos())for(const q of cp){if(q.fd||q.ph)continue;const st=fgDe(q);if(st&&st.S)ver(q,u,st,0);}
+  if(own){const st=fgDe(own);if(st&&st.S)ver(own,xUid(),st,1);}return R;}
+/* jogador u cabe no ValidPlayer/Caster/Activator (ctl = quem controla a estática) */
+function fgJogV(u,spec,ctl,src){if(!spec)return true;const act=(X.sala||{}).vez===u;return String(spec).split(',').some(a=>{a=a.trim();const j=a.indexOf('.'),t=j<0?a:a.slice(0,j),ps=j<0?[]:a.slice(j+1).split('+').filter(Boolean);
+  const ok=t==='Player'||t==='Any'?true:t==='You'?u===ctl:t==='Opponent'?u!==ctl:false;if(!ok)return false;
+  for(const p of ps){if(p==='Opponent'){if(u===ctl)return false;}else if(p==='You'){if(u!==ctl)return false;}else if(p==='Active'){if(!act)return false;}else if(p==='!Active'){if(act)return false;}else if(p==='EnchantedBy'){if(!(src&&src.an==='P:'+u))return false;}else return false;}return true;});}
+function fgEstJog(md,u,ok){return fgEst(md,['ValidPlayer',...(ok||[])]).find(z=>fgJogV(u,z.d.ValidPlayer||'Player',z.u,z.q))||null;}
+function fgEstBlq(a,c){for(const z of fgEst('CantBlock',['ValidCard']))if(fgEV(c,z.d.ValidCard,z.ctx))return `${c.n} não pode bloquear (${z.q.n}).`;
+  for(const z of fgEst('CantBlockBy',['ValidAttacker','ValidBlocker'])){if(!z.d.ValidAttacker&&!z.d.ValidBlocker)continue;if(z.d.ValidAttacker&&!fgEV(a,z.d.ValidAttacker,z.ctx))continue;if(z.d.ValidBlocker&&!fgEV(c,z.d.ValidBlocker,z.ctx))continue;return `${a.n} não pode ser bloqueada por ${c.n} (${z.q.n}).`;}return '';}
+function fgEstIgnW(w,c){const L=w.replace('walk','').toLowerCase();return fgEst('IgnoreLandWalk',['ValidKeyword','ValidBlocker']).some(z=>(!z.d.ValidKeyword||String(z.d.ValidKeyword).toLowerCase().endsWith(':'+L))&&(!z.d.ValidBlocker||fgEV(c,z.d.ValidBlocker,z.ctx)));}
+function fgEstAtk(c){return fgEst('CantAttack',['ValidCard']).some(z=>fgEV(c,z.d.ValidCard,z.ctx));}
+function fgEstDef(c){return fgEst('CanAttackDefender',['ValidCard']).some(z=>fgEV(c,z.d.ValidCard,z.ctx));}
+function fgEstFlash(c){const me=xUid();return fgEst('CastWithFlash',['ValidSA','Caster','ValidCard'],c).some(z=>(!z.d.ValidSA||z.d.ValidSA==='Spell')&&fgJogV(me,z.d.Caster||'You',z.u,z.q)&&fgEV(c,z.d.ValidCard||'Card',z.ctx));}
+function fgEstNao(c,z0){const me=xUid(),OZ={Graveyard:'cem',Exile:'exi',Hand:'mao',Command:'cmdz',Library:'bib'};for(const z of fgEst('CantBeCast',['ValidCard','Caster','Origin','NumLimitEachTurn'],c)){const d=z.d;if(!fgJogV(me,d.Caster||'Player',z.u,z.q))continue;if(d.ValidCard&&!fgEV(c,d.ValidCard,z.ctx))continue;if(d.Origin&&!String(d.Origin).split(',').some(o=>OZ[o.trim()]===z0))continue;if(d.NumLimitEachTurn!=null){const n=xTT().conj.filter(q=>!d.ValidCard||fgEV(q,d.ValidCard,z.ctx)).length;if(n<+d.NumLimitEachTurn)continue;}return `Não dá pra conjurar ${c.n} agora (${z.q.n}${d.Description?': '+String(d.Description).replace(/CARDNAME/g,z.q.n):''}).`;}return '';}
+function fgEstAtv(c,hb){const me=xUid();for(const z of fgEst('CantBeActivated',['ValidCard','ValidSA','AffectedZone','Activator'])){const d=z.d;if(d.AffectedZone&&d.AffectedZone!=='Battlefield')continue;if(!fgJogV(me,d.Activator||'Player',z.u,z.q))continue;const sa=d.ValidSA||'Activated';if(!/^Activated(\.!ManaAbility|\.Loyalty)?$/.test(sa))continue;if(sa==='Activated.Loyalty'&&!(hb&&hb.pw))continue;if(d.ValidCard&&!fgEV(c,d.ValidCard,z.ctx))continue;return `As habilidades de ${c.n} não podem ser ativadas (${z.q.n}).`;}return '';}
+function fgEstMnNao(c){const me=xUid();return fgEst('CantBeActivated',['ValidCard','ValidSA','AffectedZone','Activator']).some(z=>{const d=z.d;return (!d.AffectedZone||d.AffectedZone==='Battlefield')&&(d.ValidSA||'Activated')==='Activated'&&fgJogV(me,d.Activator||'Player',z.u,z.q)&&(!d.ValidCard||fgEV(c,d.ValidCard,z.ctx));});}
+function fgEstAlvo(c,lado,src){if(!src)return false;const L=fgEst('CantTarget',['ValidTarget','ValidSource','ValidSA','Activator','AffectedZone']);if(!L.length)return false;const me=xUid();let f=null;try{f=xCarta(String(src));}catch(er){}const sp=!!f&&/Instant|Sorcery/.test(xInfo(f).tipo||'');
+  return L.some(z=>{const d=z.d;if(d.AffectedZone&&d.AffectedZone!=='Battlefield')return false;if(!d.ValidTarget||!fgEV(c,d.ValidTarget,z.ctx))return false;if(d.Activator&&!fgJogV(me,d.Activator,z.u,z.q))return false;
+    if(d.ValidSA){const w=String(d.ValidSA).split(',');if(!(sp?w.includes('Spell'):w.some(x=>/^(Activated|Triggered)$/.test(x))))return false;}
+    if(d.ValidSource){if(!f)return false;const vs=String(d.ValidSource).replace(/(^|,)Spell\./g,'$1Card.');if(/Self/.test(vs))return false;if(!fgEV(f,vs.replace(/\+?(OppCtrl|YouCtrl)/g,''),z.ctx))return false;}return true;});}
+function fgEstTou(c){return fgEst('CombatDamageToughness',['ValidCard']).some(z=>fgEV(c,z.d.ValidCard,z.ctx));}
+function fgEstSemB(a){const c=a.c,tn=(X.sala||{}).turno||0;if(!fgEst('AssignCombatDamageAsUnblocked',['ValidCard','Optional']).some(z=>fgEV(c,z.d.ValidCard,z.ctx)))return false;if(!c.__acu||c.__acu.t!==tn)c.__acu={t:tn,v:XBOT?1:(confirm(`${c.n} foi bloqueada. Causar o dano de combate como se não tivesse sido bloqueada (no jogador)?`)?1:0)};return !!c.__acu.v;}
+function xNaoCompra(){const z=fgEstJog('CantDraw',xUid(),['DrawLimit']);if(!z)return '';const n=(xTT().cmp||0)+(xTT().cmpD||0);if(z.d.DrawLimit!=null&&n<+z.d.DrawLimit)return '';return z.q.n;}
+/* 704.5b: comprou com o grimório vazio = perde (Laboratory Maniac / Jace, Wielder of Mysteries: vence no lugar) */
+function xBibV(e){if(e!==X.eu)return;const w=e.campo.find(q=>!q.fd&&/If you would draw a card while your library has no cards in it, you win the game instead/i.test(xNorm(xInfo(q).tx||'',q.n)));if(w){if(!e.vbV){e.vbV=1;xLog(`${w.n}: ia comprar com o grimório vazio, VENCE o jogo`);xFazDepois([{op:'vence'}],{nm:w.n,k:w.k,al:[],x:0,tc:{},sc:{}});}return;}if(!e.bibV){e.bibV=1;xLog('tentou comprar com o grimório vazio: perde o jogo (regra 704.5b)');}}
+"""
+P.append(("/* E18 estáticas do Forge", "function fgAplRed(cs,rd){", FGE, 'antes'))
+# bloqueio: CantBlock / CantBlockBy / travessia ignorada / mínimo e máximo de bloqueadores
+P.append(("{const r0=fgEstBlq(a,c);", "function xBlqErr(a,c){const va=xPT(a),vb=xPT(c),", "function xBlqErr(a,c){/* E18 */{const r0=fgEstBlq(a,c);if(r0)return r0;}const va=xPT(a),vb=xPT(c),", 'troca'))
+P.append(("!fgEstIgnW(w,c)", "if(va.kw.has(w)&&X.eu.campo", "if(va.kw.has(w)&&!fgEstIgnW(w,c)&&X.eu.campo", 'troca'))
+P.append(("/* E18 min/max bloqueadores */", "for(const q of at)if(xPT(q).kw.has('menace')&&e.campo.filter(c=>c.bl===q.k).length===1)return xAv(",
+"/* E18 min/max bloqueadores */for(const q of at){const L=e.campo.filter(c=>c.bl===q.k),n=L.length;if(!n)continue;for(const z of fgEst('MinMaxBlocker',['ValidCard','Min','Max'])){if(!fgEV(q,z.d.ValidCard,z.ctx))continue;const mi=+(z.d.Min||0),mx=z.d.Max!=null?+z.d.Max:99;if(n>=mi&&n<=mx)continue;if(XBOT){(n<mi?L:L.slice(mx)).forEach(c=>c.bl='');xLog(`${q.n}: bloqueio desfeito (${n<mi?'precisa de '+mi+' ou mais':'no máximo '+mx} bloqueador(es), ${z.q.n})`);break;}return xAv(`${q.n}: ${n<mi?'só pode ser bloqueada por '+mi+' ou mais criaturas':'não pode ser bloqueada por mais de '+mx+' criatura(s)'} (${z.q.n}).`);}}\n    ", 'antes'))
+# ataque: CantAttack (sem alvo específico) e CanAttackDefender
+P.append(("||fgEstDef(c))&&!v.pz&&!fgEstAtk(c)", "&&!(c.sk&&!v.kw.has('haste'))&&!v.kw.has('defender')&&!v.pz;}", "&&!(c.sk&&!v.kw.has('haste'))&&(!v.kw.has('defender')||fgEstDef(c))&&!v.pz&&!fgEstAtk(c);}", 'troca'))
+# conjurar: lampejo dado por estática e "não pode conjurar"
+P.append(("fgEstNao(c,z);if(e2)", "const er=xPode(c.semVel?{inst:1}:i);if(er)return xAv(er);",
+"const er=xPode(c.semVel?{inst:1}:fgEstFlash(c)?Object.assign({},i,{inst:1}):i);if(er)return xAv(er);{const e2=fgEstNao(c,z);if(e2)return xAv(e2);}", 'troca'))
+P.append(("if(xPode(fgEstFlash(c)", "pode=(e,c,z)=>{const i=xInfo(c);if(xPode(i))return false;", "pode=(e,c,z)=>{const i=xInfo(c);if(xPode(fgEstFlash(c)?Object.assign({},i,{inst:1}):i)||fgEstNao(c,z))return false;", 'troca'))
+# ativar: CantBeActivated (habilidades e mana)
+P.append(("{const e2=fgEstAtv(c,hb);", "const hb=xHabs(c)[j];if(!hb)return;", "const hb=xHabs(c)[j];if(!hb)return;{const e2=fgEstAtv(c,hb);if(e2)return xAv(e2);}", 'troca'))
+P.append(("if(fgEstAtv(c,hb))return false;", "function xHabOk(c,hb){if(hb.pw)return false;", "function xHabOk(c,hb){if(hb.pw)return false;if(fgEstAtv(c,hb))return false;", 'troca'))
+P.append(("if(c.tap||fgEstMnNao(c))", "function xFontes(e){const f=[];for(const c of e.campo){if(c.tap)continue;", "function xFontes(e){const f=[];for(const c of e.campo){if(c.tap||fgEstMnNao(c))continue;", 'troca'))
+# alvo: CantTarget
+P.append(("if(fgEstAlvo(c,lado,src))", "function xBlinda(c,lado,src){", "function xBlinda(c,lado,src){if(fgEstAlvo(c,lado,src))return true;", 'troca'))
+# vida: CantGainLife
+P.append(("/* E18 não ganha vida */", "if(e.__vv!=null&&e.vida>e.__vv){/* E16 dobra vida */",
+"/* E18 não ganha vida */if(e.__vv!=null&&e.vida>e.__vv){const z=fgEstJog('CantGainLife',xUid());if(z){xLog(`não pode ganhar vida (${z.q.n}): +${e.vida-e.__vv} ignorado`);e.vida=e.__vv;}}if(e.__vv!=null&&e.vida>e.__vv){/* E16 dobra vida */", 'troca'))
+# comprar: CantDraw / grimório vazio
+P.append(("function xCmp1(e){/* E18 */", "function xCmp1(e){const c=e.bib.shift();",
+"function xCmp1(e){/* E18 */if(e===X.eu){const nc=xNaoCompra();if(nc){xLog(`não pôde comprar (${nc})`);return 0;}}if(!e.bib.length){xBibV(e);return 0;}const c=e.bib.shift();", 'troca'))
+P.append(("{if(xCmp1(e))q0++;}", "for(let q=0;q<n;q++)if(e.bib.length){xCmp1(e);q0++;}if(s.rm)it.rem=q0;", "for(let q=0;q<n;q++){if(xCmp1(e))q0++;}if(s.rm)it.rem=q0;", 'troca'))
+P.append(("xTT().cmpD=1;", "else if(e.bib.length){const d=e.bib.shift();d.cT=s.turno;e.mao.push(d);t=' e comprou 1';xMilagre(d);}else t=' e não tinha carta pra comprar (grimório vazio = derrota)';",
+"else if(xNaoCompra())t=` e não pôde comprar (${xNaoCompra()})`;else if(e.bib.length){const d=e.bib.shift();d.cT=s.turno;e.mao.push(d);xTT().cmpD=1;t=' e comprou 1';xMilagre(d);}else{xBibV(e);t=e.bibV?' e não tinha carta pra comprar: perdeu o jogo (grimório vazio)':' e não tinha carta pra comprar';}", 'troca'))
+P.append(("(s.jog||[]).length>2;/* 103.8c */", "const cp=s.turno!==1;", "const cp=s.turno!==1||(s.jog||[]).length>2;/* 103.8c */", 'troca'))
+P.append(("||!!p.bibV));", "(p.vida<=0||(p.dc||0)>=21||(p.ven||0)>=10));", "(p.vida<=0||(p.dc||0)>=21||(p.ven||0)>=10||!!p.bibV));", 'troca'))
+P.append(("bibV:e.bibV||0,", "dc:e.dc,imp:e.imp,", "dc:e.dc,bibV:e.bibV||0,imp:e.imp,", 'troca'))
+P.append(("bibV:a.bibV||0,", "dc:a.dc||0,imp:", "dc:a.dc||0,bibV:a.bibV||0,imp:", 'troca'))
+P.append(("p.bibV?'comprou com o grimório vazio'", "${p.vida<=0?'vida '+p.vida:(p.dc||0)>=21?", "${p.bibV?'comprou com o grimório vazio':p.vida<=0?'vida '+p.vida:(p.dc||0)>=21?", 'troca'))
+P.append(("o 1º mulligan é grátis", "vai pôr ${e.mull} no fundo", "vai pôr ${xMax()>2?e.mull-1:e.mull} no fundo${xMax()>2&&e.mull===1?' (na mesa de 3+ o 1º mulligan é grátis)':''}", 'troca'))
+# xVarre: grimório vazio com anjo, comandante volta (903.9a) e anexos ilegais (704.5m/n)
+P.append(("/* E18 sba */", "\n  if(!X.op)return mud;",
+r"""
+  /* E18 sba */if(e.bibV&&xNaoPerde(e)){e.bibV=0;xLog('não perdeu por comprar com o grimório vazio (não pode perder o jogo)');}
+  for(const z of ['cem','exi'])for(const c of e[z].slice()){if(!c.cmd||c.ph||c.cmdN)continue;if(XBOT||c.cmdP===1){e[z].splice(e[z].indexOf(c),1);delete c.cmdP;delete c.exS;delete c.exAte;e.cmdz.push(c);xLog(`${c.n} (comandante) voltou pra zona de comando`);mud=1;}else if(!c.cmdP){c.cmdP=2;setTimeout(()=>{if(!e[z].includes(c))return;if(confirm(`${c.n} (seu comandante) foi pro ${z==='cem'?'cemitério':'exílio'}. Mandar pra zona de comando?`))c.cmdP=1;else c.cmdN=1;if(xVarre())xSobe();xPintaEu();},250);}}
+  for(const c of e.campo.slice()){if(!c.an||/^P:/.test(c.an)||c.bst||c.rcf||c.mut||c.fd)continue;const i=xInfo(c);if(!i.aura&&!i.equip)continue;if(!xExiste(c.an))continue;const t=xAchaK(c.an);if(!t||t===c)continue;let ruim='';
+    if(i.equip){if(!xCri(t))ruim='não é criatura';else if(xProtDe(t,c))ruim='tem proteção';if(ruim){c.an='';xLog(`${c.n} soltou de ${t.n} (${ruim})`);mud=1;}continue;}
+    const ti=xInfo(t);if(i.enc==='creature'&&!xCri(t))ruim='não é mais criatura';else if(i.enc==='land'&&!ti.land)ruim='não é terreno';else if(i.enc==='artifact'&&!/Artifact/.test(ti.tipo||'')&&!t.art)ruim='não é artefato';else if(i.enc==='planeswalker'&&!ti.pw)ruim='não é planeswalker';else if(xProtDe(t,c))ruim='tem proteção';
+    if(ruim){xLog(`${c.n} foi pro cemitério: ${t.n} ${ruim} (aura ilegal)`);xMorre(c);mud=1;}}
+  if(!X.op)return mud;""", 'troca'))
+# 903.9b: comandante que iria pra mão ou grimório pode ir pra zona de comando
+P.append(("/* E18 903.9b */", "function xSai(c,z){if(z==='cem')return xMorre(c);",
+"function xSai(c,z){if(z==='cem')return xMorre(c);/* E18 903.9b */if(c.cmd&&(z==='bib'||z==='mao')&&(XBOT?z==='bib':confirm(`${c.n} (comandante) iria pra ${z==='mao'?'mão':'o grimório'}. Mandar pra zona de comando?`))){xLog(`${c.n} (comandante) foi pra zona de comando em vez de ${z==='mao'?'mão':'grimório'}`);z='cmdz';}", 'troca'))
+# 704.6c: 21 de dano do MESMO comandante (parceiros contam separado)
+P.append(("g.cmK[a.c.n]", "if(a.c.cmd)g.cmd+=r;", "if(a.c.cmd){g.cmd+=r;g.cmK=g.cmK||{};g.cmK[a.c.n]=(g.cmK[a.c.n]||0)+r;}", 'troca'))
+P.append(("const K0=g.cmK", "if(g.cmd){e.dcm=e.dcm||{};e.dcm[g.de]=(e.dcm[g.de]||0)+g.cmd;e.dc=Math.max(e.dc||0,...Object.values(e.dcm));}",
+"if(g.cmd){e.dcm=e.dcm||{};const K0=g.cmK||{'':g.cmd};for(const [n0,v0] of Object.entries(K0)){const kk=n0?g.de+'|'+n0:g.de;e.dcm[kk]=(e.dcm[kk]||0)+v0;}e.dc=Math.max(e.dc||0,...Object.values(e.dcm));}", 'troca'))
+# combate: dano pela resistência (Doran) e dano como se não bloqueada (Thorn Elemental)
+P.append(("fgEstTou(c)?v.t:v.p", "P:(pvOk(c,u)||c.nCD===(s.turno||0))?0:Math.max(0,v.p),", "P:(pvOk(c,u)||c.nCD===(s.turno||0))?0:Math.max(0,fgEstTou(c)?v.t:v.p),", 'troca'))
+P.append(("||fgEstSemB(a)){bate", "if(!bs.length){bate(a,r);deu=r;}", "if(!bs.length||fgEstSemB(a)){bate(a,r);deu=r;}", 'troca'))
+# terreno: CantPlayLand
+P.append(("/* E18 não joga terreno */", "function xTerMax(){", "function xTerMax(){/* E18 não joga terreno */if(fgEst('CantPlayLand',['Player','ValidCard','Origin']).some(z=>fgJogV(xUid(),z.d.Player||'Player',z.u,z.q)&&(!z.d.ValidCard||z.d.ValidCard==='Land')&&(!z.d.Origin||z.d.Origin==='Hand')))return 0;", 'troca'))
+
+
+# ---------- E19. Contínuas do Forge (613) que o texto não pegava: bônus/penalidade de P/R e habilidades em criaturas de todos ou dos oponentes
+# (Elesh Norn "-2/-2 nos oponentes", Night of Souls' Betrayal, Slivers, Crusade, Bad Moon...). "you control", equipamento, aura e "esta criatura" continuam pelo texto. ----------
+P.append(("function fgCont(){", "function fgAplRed(cs,rd){", r"""/* E19 contínuas do Forge (613): cache curto + trava de recursão (Affected com poder chama xPT) */
+function fgCont(){const s=X.sala||{},sig=fgCampos().map(([cp])=>cp.map(q=>q.k+(q.fd?'f':'')).join('.')).join(',')+'|'+(s.turno||0)+'|'+(s.vez||'')+'|'+(s.fase||0);const C=X.__fct;if(C&&C.sig===sig&&Date.now()-C.t<150)return C.L;
+  const L=[],pv=X.__inCont;X.__inCont=1;try{for(const z of fgEst('Continuous',['Affected','AddPower','AddToughness','AddKeyword','AffectedZone'])){const d=z.d,af=String(d.Affected||'');if(!af||(d.AffectedZone&&d.AffectedZone!=='Battlefield'))continue;
+      if(/YouCtrl|Self|EquippedBy|EnchantedBy|AttachedBy|ChosenCard|Remembered|Imprinted|Targeted|ChosenType|ChosenPlayer|wasCast|attacking|blocking/.test(af))continue;if(!/Creature|Sliver/.test(af))continue;
+      const num=v=>{if(v==null||v==='')return 0;if(/^[+-]?\d+$/.test(v))return +v;let n=null;try{n=fgConta(v,z.ctx);}catch(er){}return typeof n==='number'?n:null;};const ap=num(d.AddPower),at=num(d.AddToughness);if(ap===null||at===null)continue;
+      const kw=String(d.AddKeyword||'').split('&').map(x=>x.trim().toLowerCase()).filter(x=>x&&KWS.includes(x));if(!ap&&!at&&!kw.length)continue;L.push({af,ap,at,kw,ctx:z.ctx,q:z.q});}}finally{X.__inCont=pv;}
+  X.__fct={sig,t:Date.now(),L};return L;}
+""", 'antes'))
+P.append(("/* E19 contínuas */", "  /* bônus de emblema */", "  /* E19 contínuas */if(!X.__inCont&&(xInfo(c).cri||c.tok||xCri(c))){const L=fgCont();if(L.length){X.__inCont=1;try{for(const z of L)if(fgEV(c,z.af,z.ctx)){p+=z.ap;t+=z.at;z.kw.forEach(x=>kw.add(x));}}finally{X.__inCont=0;}}}\n  /* bônus de emblema */", 'troca'))
+
+
+# ---------- E20. Regras completas, rodada 2: estáticas da própria carta e características definidas (604.3/613: Tarmogoyf, Wild Nacatl, Knight of Malice, Markov Crusader...),
+# limite de mão (402.2/514.1: Reliquary Tower, Spellbook), Seedborn Muse (502.3), hexproof/shroud de jogador (702.11d/702.18: Leyline of Sanctity),
+# "ataca todo combate se puder" (508.1d), "não pode atacar você" e Propaganda/Ghostly Prison (508.1g/h: pagar pra atacar) ----------
+P.append(("function xSelfE(c){", "function fgAplRed(cs,rd){", r"""/* E20 estáticas da própria carta / característica definida (lidas do Forge, avaliadas na hora) */
+const XSE=new Map(),XSE_OK=new Set(['AffectedDefined','Affected','CharacteristicDefining','AddPower','AddToughness','AddKeyword','SetPower','SetToughness','AffectedZone']);
+function xSelfE(c){if(!c||(c.tok&&!c.cp)||c.fd||c.__se)return null;const st=fgDe(c);if(!st||!st.S)return null;const ck=c.n+(c.face?'|v':'');let L=XSE.get(ck);
+  if(L===undefined){L=[];for(const l of st.S){if(!/Mode\$ Continuous/.test(l))continue;const {d}=fgPP(l);if(!(d.AffectedDefined==='Self'||d.CharacteristicDefining==='True'||/^(Card|Creature)\.Self$/.test(d.Affected||'')))continue;
+      if(Object.keys(d).some(k=>!FGE_OK.has(k)&&!XSE_OK.has(k)))continue;if(d.AffectedZone&&d.AffectedZone!=='Battlefield')continue;if(!['AddPower','AddToughness','AddKeyword','SetPower','SetToughness'].some(k=>d[k]!=null))continue;L.push(d);}
+    if(!L.length)L=null;XSE.set(ck,L);}
+  if(!L)return null;const naC=fgCampos().find(([cp])=>cp.includes(c)),u=naC?naC[1]:xUid(),ctx={eu:u,src:c.k,sv:st.sv||{}},vz=(X.sala||{}).vez,o={sp:null,st:null,ap:0,at:0,kw:[]};
+  c.__se=1;const av0=fgAv;let av=0;fgAv=()=>{av++;};
+  try{for(const d of L){if(!naC&&d.CharacteristicDefining!=='True')continue;if(d.Affected&&!/^(Card|Creature)\.Self$/.test(d.Affected)&&!fgValid(c,d.Affected,ctx))continue;
+      if(d.Condition&&!((d.Condition==='PlayerTurn'&&vz===u)||(d.Condition==='NotPlayerTurn'&&vz&&vz!==u)))continue;
+      av=0;let cd=null;try{const d2=Object.assign({},d);delete d2.Condition;cd=fgCond(d2,ctx);}catch(er){cd=null;}if(cd!==true||av)continue;
+      const num=v=>{if(v==null||v==='')return null;if(/^[+-]?\d+$/.test(v))return +v;let n=null;try{n=fgConta(v,ctx);}catch(er){}return (typeof n==='number'&&!av)?n:null;};
+      const sp=num(d.SetPower),sT=num(d.SetToughness),ap=num(d.AddPower),at=num(d.AddToughness);if((d.SetPower!=null&&sp===null)||(d.SetToughness!=null&&sT===null)||(d.AddPower!=null&&ap===null)||(d.AddToughness!=null&&at===null))continue;
+      if(sp!==null)o.sp=sp;if(sT!==null)o.st=sT;o.ap+=ap||0;o.at+=at||0;String(d.AddKeyword||'').split('&').map(x=>x.trim().toLowerCase()).filter(x=>x&&KWS.includes(x)).forEach(x=>o.kw.push(x));}}
+  finally{fgAv=av0;delete c.__se;}return o;}
+/* E20 limite de mão: 7, "no maximum hand size", "maximum hand size is N", "+N" */
+function xMaoMax(){const e=X.eu;if(!e)return 7;if(e.semMax)return 1e9;let n=7,ad=0;for(const z of fgEst('Continuous',['Affected','SetMaxHandSize','RaiseMaxHandSize'])){if(!fgJogV(xUid(),z.d.Affected,z.u,z.q))continue;const sm=z.d.SetMaxHandSize,rm=z.d.RaiseMaxHandSize;if(sm==='Unlimited')return 1e9;if(sm!=null&&/^\d+$/.test(sm))n=+sm;if(rm!=null){let v=/^-?\d+$/.test(rm)?+rm:null;if(v===null)try{v=fgConta(rm,z.ctx);}catch(er){}if(typeof v==='number')ad+=v;}}return Math.max(0,n+ad);}
+/* E20 jogador com hexproof/shroud (Leyline of Sanctity, Orbs of Warding, Aegis of the Gods) */
+function fgPJHex(u){return fgEst('Continuous',['Affected','AddKeyword']).some(z=>{if(!/^(You|Player|Opponent)/.test(z.d.Affected||'')||!fgJogV(u,z.d.Affected,z.u,z.q))return false;const ks=String(z.d.AddKeyword||'').split('&').map(x=>x.trim().toLowerCase());return ks.includes('shroud')||(ks.includes('hexproof')&&u!==xUid());});}
+""", 'antes'))
+# xPT: base pela característica definida + bônus da própria carta
+P.append(("const i=xInfo(c),se=xSelfE(c);", "function xPT(c){const i=xInfo(c);let p=", "function xPT(c){const i=xInfo(c),se=xSelfE(c);let p=", 'troca'))
+P.append(("(se&&se.sp!=null?se.sp:i.p)", "c.ani&&c.ani.p!=null?c.ani.p:i.p)+(c.cnt||0)", "c.ani&&c.ani.p!=null?c.ani.p:(se&&se.sp!=null?se.sp:i.p))+(c.cnt||0)", 'troca'))
+P.append(("(se&&se.st!=null?se.st:i.t)", "c.ani&&c.ani.t!=null?c.ani.t:i.t)+(c.cnt||0)", "c.ani&&c.ani.t!=null?c.ani.t:(se&&se.st!=null?se.st:i.t))+(c.cnt||0)", 'troca'))
+P.append(("/* E20 da própria carta */", "  /* E19 contínuas */", "  /* E20 da própria carta */if(se){p+=se.ap;t+=se.at;se.kw.forEach(x=>kw.add(x));}\n  /* E19 contínuas */", 'troca'))
+# limite de mão
+P.append(("e.mao.length>xMaoMax()", "e.mao.length>7&&!e.semMax", "e.mao.length>xMaoMax()", 'todas'))
+P.append(("e.mao.length-xMaoMax()", "e.mao.length-7", "e.mao.length-xMaoMax()", 'todas'))
+# jogador com hexproof/shroud
+P.append(("if(!dano&&fgPJHex(u))", "function xPJBloq(u,src,dano){", "function xPJBloq(u,src,dano){if(!dano&&fgPJHex(u))return true;", 'troca'))
+# Seedborn Muse: desvira no passo de desvirar dos outros
+P.append(("/* E20 Seedborn */", "function xTurno(){const s=X.sala,e=X.eu,me=xUid();if(!s||!e)return;let mud=0;",
+"function xTurno(){const s=X.sala,e=X.eu,me=xUid();if(!s||!e)return;let mud=0;/* E20 Seedborn */if(s.turno&&s.vez&&s.vez!==me&&X.__uoT!==s.turno){X.__uoT=s.turno;const L=fgEst('UntapOtherPlayer',['ValidCard']).filter(z=>z.u===me);if(L.length){let n=0;for(const c of e.campo)if(c.tap&&!c.nd&&L.some(z=>fgEV(c,z.d.ValidCard,z.ctx))){c.tap=0;n++;}if(n){xLog(`desvirou ${n} permanente(s) no turno de ${xNomeU(s.vez)} (${L[0].q.n})`);mud=1;}}}", 'troca'))
+# ataque: ataca se puder, não pode atacar você, pagar pra atacar
+P.append(("/* E20 MustAttack */", "{const me0=xUid(),D=[...new Set(e.campo.filter(c=>c.atk&&/^P:/.test(c.alv||'')).map(c=>c.alv.slice(2)))],OURO=",
+r"""/* E20 MustAttack */{const MA=fgEst('MustAttack',['ValidCreature']);if(MA.length)for(const c of e.campo)if(!c.atk&&xPodeAtk(c)&&MA.some(z=>fgEV(c,z.d.ValidCreature,z.ctx))){c.alv='P:'+xOutro();c.atk=xPT(c).kw.has('vigilance')?1:2;if(c.atk===2)c.tap=1;xLog(`${xNomeF(c)} ataca todo combate se puder: atacou`);}}
+    /* E20 não pode atacar você / pagar pra atacar (Propaganda, Ghostly Prison) */{const ehVc=z=>/(^|,)You(,|$)/.test(String(z.d.Target||'')),CA=fgEst('CantAttack',['ValidCard','Target']).filter(ehVc),CU=fgEst('CantAttackUnless',['ValidCard','Target','Cost']).filter(z=>ehVc(z)&&/^\{?\d+\}?$/.test(String(z.d.Cost||'').trim()));
+      if(CA.length||CU.length){const me1=xUid(),bar=(c,u)=>CA.some(z=>z.u===u&&fgEV(c,z.d.ValidCard,z.ctx));
+        for(const c of e.campo.filter(c=>c.atk&&/^P:/.test(c.alv||''))){const u=c.alv.slice(2);if(!bar(c,u))continue;const o=xVivos().filter(w=>w!==me1&&w!==u&&!bar(c,w))[0];if(o){c.alv='P:'+o;xLog(`${xNomeF(c)} não pode atacar ${xNomeU(u)}: atacou ${xNomeU(o)}`);}else{c.atk=0;c.tap=0;c.alv='';xLog(`${xNomeF(c)} não pode atacar ${xNomeU(u)}`);}}
+        const porU={};for(const c of e.campo.filter(c=>c.atk&&/^P:/.test(c.alv||''))){const u=c.alv.slice(2);for(const z of CU)if(z.u===u&&fgEV(c,z.d.ValidCard,z.ctx)){const o=porU[u]=porU[u]||{n:0,L:new Set(),q:z.q};o.n+=+String(z.d.Cost).replace(/\D/g,'');o.L.add(c);}}
+        for(const [u,o] of Object.entries(porU)){const r=o.n?xPaga(e,xCusto('{'+o.n+'}'),0):{ok:1};if(r.ok&&(XBOT||confirm(`${o.q.n}: pagar {${o.n}} pra atacar ${xNomeU(u)} com ${o.L.size} criatura(s)?`))){const pg=o.n?xAplica(e,r):'';xLog(`pagou {${o.n}} pra atacar ${xNomeU(u)} (${o.q.n})${pg&&pg!=='ok'?' · '+pg:''}`);}else{for(const c of o.L){c.atk=0;c.tap=0;c.alv='';}xLog(`não pagou {${o.n}} (${o.q.n}): ${o.L.size} criatura(s) não atacam ${xNomeU(u)}`);}}}}
+    """, 'antes'))
+
+
+P.append(("/* E20 Tarmogoyf */", "function fgConta(v,ctx,fundo){if(v==null||v==='')return 1;v=String(v).trim().replace(/^\\+/,'');", "function fgConta(v,ctx,fundo){if(v==null||v==='')return 1;v=String(v).trim().replace(/^\\+/,'');/* E20 Tarmogoyf */if(v==='Count$ValidGraveyard Card$CardTypes'){const T=new Set();for(const p of [X.eu,...Object.values(X.ops||{})])for(const c of (p&&p.cem)||[])for(const w of String(xInfo(c).tipo||'').split(/[\\s\u2014-]+/))if(/^(Artifact|Battle|Creature|Enchantment|Instant|Kindred|Tribal|Land|Planeswalker|Sorcery)$/.test(w))T.add(w==='Tribal'?'Kindred':w);return T.size;}", 'troca'))
+
+
+# ---------- E21. Regras completas, rodada 3: gatilho de entrar no campo desligado (Torpor Orb, Hushwing Gryff, Tocatli Honor Guard) e dobrado
+# (Panharmonicon, Yarok, Twinflame Travelers...) (603.2), e "você não pode receber marcadores de veneno" (Melira, Solemnity) ----------
+P.append(("const __dis=fgEst('DisableTriggers'", "xTT().ent.push(c);c.etT=(X.sala||{}).turno;xEtbRep(c);xEtbEsc(c);xP3Etb(c);if(!c.tok||c.cp)xGatilho(c);",
+"xTT().ent.push(c);c.etT=(X.sala||{}).turno;xEtbRep(c);xEtbEsc(c);xP3Etb(c);const __dis=fgEst('DisableTriggers',['ValidCause','ValidMode','Destination']).find(z=>/ChangesZone/.test(z.d.ValidMode||'ChangesZone')&&(!z.d.Destination||/Battlefield/.test(z.d.Destination))&&fgEV(c,z.d.ValidCause||'Card',z.ctx));const __PH=__dis?[]:fgEst('Panharmonicon',['ValidMode','ValidCard','ValidCause','Destination']).filter(z=>z.u===xUid()&&/ChangesZone/.test(z.d.ValidMode||'')&&(!z.d.Destination||/Battlefield/.test(z.d.Destination))&&fgEV(c,z.d.ValidCause||'Card',z.ctx));if(__dis)xLog(`${c.n} entrou sem disparar gatilhos (${__dis.q.n})`);else if(!c.tok||c.cp){xGatilho(c);for(const z of __PH)if(fgEV(c,z.d.ValidCard||'Card',z.ctx)){xLog(`${z.q.n}: o gatilho de ${c.n} dispara mais uma vez`);xGatilho(c);}}", 'troca'))
+P.append(("X.__phZ=__z,xGatCampo(", "\n  xGatCampo(/Whenever (another |a |an |one or more )?((?:nontoken )?[A-Za-z -]*?)s? (?:enters?(?: the battlefield)? under your control",
+"\n  for(const __z of (__dis?[]:[null,...__PH]))X.__phZ=__z,xGatCampo(/Whenever (another |a |an |one or more )?((?:nontoken )?[A-Za-z -]*?)s? (?:enters?(?: the battlefield)? under your control", 'troca'))
+P.append(("const __pz=X.__phZ;", "function xGatCampo(re,rot,f,menos,tc){let n=0;", "function xGatCampo(re,rot,f,menos,tc){const __pz=X.__phZ;X.__phZ=null;let n=0;", 'troca'))
+P.append(("if(__pz&&!fgEV(c,", "for(const c of X.eu.campo.slice()){if(c===menos||(c.tok&&!c.cp))continue;", "for(const c of X.eu.campo.slice()){if(c===menos||(c.tok&&!c.cp))continue;if(__pz&&!fgEV(c,__pz.d.ValidCard||'Card',__pz.ctx))continue;", 'troca'))
+P.append(("/* E21 veneno */", "xGanhouVida(e.vida-e.__vv);}e.__vv=e.vida;",
+"xGanhouVida(e.vida-e.__vv);}e.__vv=e.vida;/* E21 veneno */if(e.__vn!=null&&(e.ven||0)>e.__vn){const z=fgEst('CantPutCounter',['ValidPlayer','CounterType','ValidCard']).find(z=>z.d.ValidPlayer&&fgJogV(xUid(),z.d.ValidPlayer,z.u,z.q)&&(!z.d.CounterType||/Poison/i.test(z.d.CounterType)));if(z){xLog(`não pode receber marcadores de veneno (${z.q.n}): +${(e.ven||0)-e.__vn} ignorado`);e.ven=e.__vn;}}e.__vn=e.ven||0;", 'troca'))
+
+
 def aplica(s):
     feitos, pulados, falhou = [], [], []
     for marca, anc, novo, modo in P:
