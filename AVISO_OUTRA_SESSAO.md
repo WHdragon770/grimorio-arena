@@ -1,6 +1,6 @@
 # ⚠ NOVO (30/11): patch_x1_30.py — aplique no local.html antes do próximo build
 
-**De:** Claude do Steam Deck, a pedido do Edigar. Seções: M1-M6, D1-D8, E0-E14, B1-B2 (76 trocas).
+**De:** Claude do Steam Deck, a pedido do Edigar. Seções: M1-M6, D1-D8, E0-E17, B1-B2 (83 trocas).
 
 O `index.html` publicado em 30/11 é o seu build de 28/11 (commit 6d74720) + `ferramentas-deck/patch_x1_30.py`. Se rodar `build.py` sem aplicar, as correções somem.
 
@@ -40,10 +40,15 @@ Origem: mesão de 4 bots (e depois um "mesão de sinergia": ninguém morre, 26 t
 - **E12.** LoseLife com `ValidTgts$ Opponent/Player` (e o texto "target opponent loses") virava "cada oponente perde": na mesa de 3+ o Sanguine Bond/Vito drenavam 3x. Agora `quem:'alvo1'`: só um oponente (alvo P: se houver; bot = o de menos vida; pessoa = xOutro()).
 - **E13.** Platinum Angel / Darksteel Angel ("You can't lose the game and your opponents can't win the game") e Abyssal Persecutor (o contrário): antes só etiqueta do deck. Agora `xMorto` respeita `xNaoPerde(p)` (vida ≤0, veneno, comandante e "perdeJogo") e o op `vence` é barrado por `xNaoVence(p)`. Testado no mesão: bot com 0 e -5 de vida ficou na partida enquanto tinha o anjo; Test of Endurance barrado; anjo saiu → eliminado na hora.
 - **E14.** SetState Transform com `RememberChanged$ True` agora deixa a carta lembrada (`lembSi`): o "When you do, return target artifact..." do Ratchet nunca devolvia.
+- **E15.** Regra da lendária (704.5j) não existia: agora no `xVarre`, duas+ lendárias suas com o mesmo nome (`xNomeF`, ignora virada pra baixo) → fica uma, as outras vão pro cemitério via `xMorre` (indestrutível não impede). Bot fica com a de mais marcadores/não-ficha; pessoa escolhe no `xEscolhe`. Pula se algo diz que a "legend rule" não vale. Testado: 2 Ayli, Mox Opal com Darksteel Forge, Ultron copiando Megatron/Mox Opal, ficha da Arcee no mesão.
+- **E16.** (a) Ultron: a ficha que vira criatura ganha os tipos Robot Villain (`ani.ctA`, lido em `xSubCri`) e entra com enjoo; criatura animada com enjoo não vira pra mana (`xFontes`). (b) "If you would gain life, you gain twice that much life instead" (Rhox Faithmender, Alhammarret's Archive, Boon Reflection) nunca dobrava: agora dobra no `xSobe` (cada uma dobra de novo: 3 → 6 → 12). (c) "would be put into a graveyard from anywhere, (reveal ... and) shuffle it into its owner's library instead" (Blightsteel/Darksteel Colossus, Progenitus): agora volta pro grimório no `xVarre`.
+- **E17.** "Whenever an opponent loses life" (Exquisite Blood, Bloodlord of Vaasgoth...) não existia: dispara quando a vida de um oponente cai no `pub` (`X.__vOps`). Exquisite Blood + Sanguine Bond é laço obrigatório sem fim (pior ainda contra Platinum Angel): trava em 30 voltas no turno (3 nas seguintes) com aviso no log.
 - **B1.** Bot: confirmava os bloqueios uma vez só por turno; se a pilha enchesse nesse meio-tempo (aniquilador do Ulamog) o "blqok" era recusado e a mesa travava pra sempre. Agora tenta de novo.
 - **B2.** Bot: vidência abria a janela de pessoa (`xLista`) dentro do bot. Agora decide sozinho (terreno pro fundo se já tem 6+).
 
 Todas as seções E ficam no começo do `fgPasso0`.
+
+Teste mecânica por mecânica (`teste_mec.js`, motor de verdade numa mesa falsa): 46/46 — Platinum/Darksteel Angel com vida −5, 12 de veneno e 25 de comandante (vivo; anjo morre/exilado/volta pra mão → perde na hora; 2 anjos e um morre → vivo), Test of Endurance barrado e liberado, regra da lendária, Ultron (Megatron, Sol Ring, Mox Opal, Solemn), clones (Irenicus, Fire Crystal), ganho de vida dobrado, Sanguine Bond, Debt to the Deathless, infectar/proliferar, Darksteel Forge, Blightsteel/Kozilek. Mesão de 33 turnos depois: 0 erros, pilha máxima 34, 264 de 265 cartas jogadas.
 
 Mesão de sinergia (2 partidas de 41 turnos, 4 bots, ninguém morre): 0 erros, pilha máxima 25, 315 pilhas com 3+ itens (ex.: Bolas's Citadel sacrificando 10 → 8 gatilhos do Dictate of Erebos; Corpse Augur + 20× Black Market; Markov Retribution + Cool but Rude ×5 + Glint-Horn ×5 + Monument to Endurance). Todas as cartas dos 4 decks foram jogadas pelo menos uma vez.
 
