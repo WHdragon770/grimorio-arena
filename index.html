@@ -1868,6 +1868,8 @@ function pipsDe(s){const out=[];(String(s||'').match(/\{[^}]+\}/g)||[]).forEach(
 /* Efeitos que nao da pra ler com seguranca so pelo texto */
 const ESP={
  'Mox Opal':{opal:1},'Mox Amber':{amber:1},
+ "Chef's Kiss":{pr:{r:1,ctr:1,k:'ctr'}},'Return the Favor':{pr:{r:1,ctr:1,k:'ctr'}},'Flare of Duplication':{rem:1},
+ 'Daily Bugle Newspaper':{cada:1},'Idol of Oblivion':{cada:1},'Springleaf Drum':{mana:1,cor:'WUBRG'},'Dead // Gone':{cmc:1},
  'Cradle Clearcutter':{g:2,c:1,mana:1,p:1,pip:['G']},
  'Cloud Key':{dis:['a',1]},'Semblance Anvil':{dis:['a',2],imp:1},
  'Mycosynth Golem':{myco:1},'Metalwork Colossus':{metal:1},
@@ -1902,6 +1904,8 @@ function modelo(r){
   m.inc=cu.c===0;
   m.p=m.cri?(parseInt(r[4],10)||0):0;
   m.t=m.cri?(parseInt(r[5],10)||1):0;
+  /* veiculo com crew conta como criatura (o deck que joga veiculo tem quem tripule) */
+  if(!m.cri&&/\bVehicle\b/.test(tl)&&parseInt(r[4],10)>0){m.cri=true;m.veic=1;m.p=parseInt(r[4],10);m.t=parseInt(r[5],10)||1;}
   if(mt&&r[10]&&/^\d+$/.test(String(r[10][3]||'')))m.p=parseInt(r[10][3],10);
   const inst=/\bInstant\b/.test(tl)||/(?:^|\n)flash\b/i.test(txt);
 
@@ -3248,7 +3252,7 @@ async function tiraPub(id){const ch=st.get('pubs',{});if(!ch[id])return false;
     const j=await r.json();if(j.ok){delete ch[id];st.set('pubs',ch);}return !!j.ok;}catch(e){return false;}}
 
 let RES=null;
-function acharDB(n){const k=norm(n);let r=IX.get(k);if(!r&&ALIAS.has(k))r=IX.get(norm(ALIAS.get(k)));if(!r&&NX.has(k))r=IX.get(norm(NX.get(k)));return r||null;}
+function acharDB(n){const k=norm(n);let r=IX.get(k);if(!r&&ALIAS.has(k))r=IX.get(norm(ALIAS.get(k)));if(!r&&NX.has(k))r=IX.get(norm(NX.get(k)));if(!r&&/[^/]\/[^/]/.test(n))r=IX.get(norm(n.replace(/\s*\/\s*/,' // ')));return r||null;}
 
 /* ---------- dados ---------- */
 async function carrega(){
