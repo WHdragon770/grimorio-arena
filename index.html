@@ -1868,7 +1868,10 @@ function pipsDe(s){const out=[];(String(s||'').match(/\{[^}]+\}/g)||[]).forEach(
 /* Efeitos que nao da pra ler com seguranca so pelo texto */
 const ESP={
  'Mox Opal':{opal:1},'Mox Amber':{amber:1},
- "Chef's Kiss":{pr:{r:1,ctr:1,k:'ctr'}},'Return the Favor':{pr:{r:1,ctr:1,k:'ctr'}},'Flare of Duplication':{rem:1},
+ "Chef's Kiss":{rb:{n:2}},'Return the Favor':{rb:{n:1,ab:1,x:1},pr:null},
+ "God-Pharaoh's Statue":{drT:1,taxa:2},'Pithing Needle':{remEtb:1,ndl:1},"Peter Parker's Camera":{cam:3},
+ 'Prophetic Ravings':{rav:1},'Unlicensed Hearse':{cri:true,veic:1,p:0,t:0,hearse:1},'Vault 21: House Gambit':{dr:1,loot:1,tes:1},
+ 'Plundering Barbarian':{tes:1},'Flare of Duplication':{rem:1},
  'Daily Bugle Newspaper':{cada:1},'Idol of Oblivion':{cada:1},'Springleaf Drum':{mana:1,cor:'WUBRG'},'Dead // Gone':{cmc:1},
  'Cradle Clearcutter':{g:2,c:1,mana:1,p:1,pip:['G']},
  'Cloud Key':{dis:['a',1]},'Semblance Anvil':{dis:['a',2],imp:1},
@@ -1974,6 +1977,13 @@ function modelo(r){
   if(/ferocious[^.]*you gain 4 life for each creature you control with power 4/.test(low))m.ferocious=1;
   if(/whenever you gain life, you may convert/.test(low))m.ratch=1;
   if(/gain control of slicer/.test(low))m.slicer=1;
+  {const g=low.match(/whenever an? ([a-z]+) you control becomes tapped, create a treasure/);if(g)m.tapTes=g[1];}
+  if(!m.sp&&/whenever this (?:creature|vehicle) attacks[^.\n]*create a treasure/.test(low))m.atkTes=1;
+  {const g=low.match(/other ([a-z]+?)(?:e?s)? you control get \+(\d+)\/\+\d+/);if(g&&!/^(?:creature|artifact|permanent)$/.test(g[1])&&!/until end of turn/.test(low))m.anthT={t:g[1].replace(/v$/,'f'),p:+g[2]};}
+  if(/creatures you control are every creature type/.test(low))m.mwood=1;
+  m.chg=/(?:^|\n)changeling\b/.test(low)?1:0;
+  if(/tap two untapped artifacts you control: untap target artifact/.test(low))m.omen=1;
+  if(/(?:^|\n)convoke\b/.test(low))m.cvk=1;
 
   if(/ward \{\d\}/.test(kw))m.ward=1;
   if(m.cri&&(/flying|trample|menace/.test(kw)||/can't be blocked/.test(low)))m.ev=1;
@@ -2009,7 +2019,7 @@ function modelo(r){
   if(!m.sp&&/whenever [^.\n]*attacks?[^.\n]*(?:exile|destroy) (?:up to one )?(?:other )?target|whenever [^.\n]*attack[^.\n]*damage to any target/.test(low))m.remAtk=.3;
   if(m.sp){
     if(/destroy all nonartifact creatures/.test(low))m.wip={na:1};
-    else if(/destroy all (?:creatures|nonland permanents|other creatures)|exile all (?:creatures|nonland permanents)|damage to each (?:untapped )?creature|all creatures get -\d+\/-\d+|each player sacrifices all creatures/.test(low))m.wip={na:0};
+    else if(/destroy all (?:creatures|nonland permanents|other creatures)|exile all (?:creatures|nonland permanents)|damage to each (?:untapped )?creature|all creatures get -\d+\/-\d+|each player sacrifices all creatures/.test(low))m.wip={na:0,dv:/each untapped creature/.test(low)?1:0};
     if(/costs \{1\} less to cast for each creature on the battlefield/.test(low))m.blas=1;
     if(/\bimprovise\b/.test(low))m.impv=1;
   }
@@ -2141,11 +2151,20 @@ function rotulo(m){
   if(m.wip)return{k:'Wipe',d:m.wip.na?'mata as criaturas que não são artefato (as suas ficam)':'mata todas as criaturas; lançado quando a mesa está mais forte'};
   if(m.wake)return{k:'Recursão',d:'devolve todos os artefatos do cemitério'};
   if(m.tut)return{k:'Tutor',d:`busca ${{a:'artefato',c:'criatura',e:'encantamento',ae:'artefato ou encantamento',i:'mágica','*':'qualquer carta'}[m.tut.t]||'carta'}${m.tut.topo?' pro topo':m.tut.campo?' direto pro campo':' pra mão'}`};
+  if(m.rb)return{k:'Reativa',d:m.rb.n>1?'rouba a remoção de alguém e lança 2 vezes nos oponentes':'desvia a remoção de alguém pros oponentes'};
   if(m.r)return{k:'Reativa',d:'Não é lançada: o efeito não é lido'};
   if(m.mana||m.ramp||m.opal||m.amber||m.tithe)return{k:'Mana',d:m.mana?`+${m.mana} de mana${m.cor===ANY?' de qualquer cor':m.cor?' ('+m.cor.split('').join('/')+')':' incolor'}`:m.ramp?`+${m.ramp} terreno`:'condicional'};
   if(m.dis){const a={'*':'tudo',a:'artefato',h:'histórico',c:'criatura',C:'incolor',n:'não criatura'}[m.dis[0]];return{k:'Redutor',d:`${a} custa ${m.dis[1]} a menos`};}
   if(m.hexA||m.hexAO||m.hexC||m.boots||m.indA||m.indC||m.wardAO)return{k:'Proteção',d:'Em campo: '+(m.boots?'comandante equipado não pode ser alvo':m.indA?'artefatos indestrutíveis':m.indC?'criaturas indestrutíveis':m.wardAO?'outros artefatos com ward':'suas peças não podem ser alvo')+(m.p?`; ${m.p} de poder`:'')};
   if(m.dr||m.sham||m.ret||m.gat||m.cada||m.tome||m.slate||m.me||m.ugin||m.clamp)return{k:'Compra',d:m.dr?`compra ${m.dr}`:m.gat?'compra por gatilho':m.sham||m.ret?'compra variável':m.tome?'compra por ativação':m.clamp?'compra quando criatura morre':'compra todo turno'};
+  if(m.mwood)return{k:'Valor',d:'suas criaturas viram de todos os tipos (conta pra tribo do comandante e combos)'};
+  if(m.omen)return{k:'Valor',d:'desvira artefato; peça de combo (mana infinita com artefatos certos)'};
+  if(m.rav)return{k:'Compra',d:'troca a pior carta da mão por uma nova todo turno'};
+  if(m.cam)return{k:'Valor',d:'copia 3 vezes o efeito de entrada das suas criaturas'};
+  if(m.drT)return{k:'Ameaça',d:'1 em cada oponente por turno e as mágicas deles custam 2 a mais'};
+  if(m.tapTes||m.atkTes)return{k:'Mana',d:m.tapTes?`tesouro cada vez que ${m.tapTes} vira`:'tesouro ao atacar'};
+  if(m.ndl)return{k:'Remoção',d:'trava a habilidade da melhor peça (não criatura) do oponente'};
+  if(m.hearse)return{k:'Ameaça',d:'cresce 2 por turno comendo o cemitério'};
   if(m.clock)return{k:'Mana',d:'desvira seus artefatos no turno dos outros: sobra mana pra responder'};
   if(m.reani)return{k:'Recursão',d:'traz criatura do cemitério pro campo'};
   if(m.regrow)return{k:'Recursão',d:`volta ${m.regrow} carta do cemitério pra mão`};
@@ -2165,7 +2184,7 @@ function rotulo(m){
 /* carta com texto que o motor nao leu */
 function naoModelado(m){
   if(m.land||!m.txt||m.r||(m.cri&&m.p>0))return false;
-  if(m.mana||m.ramp||m.dis||m.dr||m.sham||m.ret||m.gat||m.cada||m.tok||m.tome||m.slate||m.me||m.ugin||m.uin||m.opal||m.amber||m.myco||m.metal||m.bronze||m.magnus||m.tithe||m.pr||m.rem||m.remEtb||m.remAtk||m.wip||m.wake||m.iron||m.tut||m.hexA||m.hexAO||m.hexC||m.boots||m.indA||m.indC||m.wardAO||m.clock||m.clamp||m.plat||m.morte||m.lant||m.reani||m.regrow||m.daMao||m.casc||m.landf||m.tes||m.dreno||m.aris||m.mill||m.loot||m.doGy)return false;
+  if(m.mana||m.ramp||m.dis||m.dr||m.sham||m.ret||m.gat||m.cada||m.tok||m.tome||m.slate||m.me||m.ugin||m.uin||m.opal||m.amber||m.myco||m.metal||m.bronze||m.magnus||m.tithe||m.pr||m.rem||m.remEtb||m.remAtk||m.wip||m.wake||m.iron||m.tut||m.hexA||m.hexAO||m.hexC||m.boots||m.indA||m.indC||m.wardAO||m.clock||m.clamp||m.plat||m.morte||m.mwood||m.omen||m.rb||m.rav||m.cam||m.drT||m.tapTes||m.atkTes||m.ndl||m.hearse||m.lant||m.reani||m.regrow||m.daMao||m.casc||m.landf||m.tes||m.dreno||m.aris||m.mill||m.loot||m.doGy)return false;
   return m.txt.replace(/\b(Flying|Haste|Vigilance|Trample|Reach|Lifelink|Menace|First strike|Double strike|Deathtouch|Indestructible|Defender|Hexproof|Ward \{\d\})\b[,\s]*/gi,'').trim().length>0;
 }
 
@@ -2648,7 +2667,9 @@ function arena(Ds,seed,cfg){
   const opsDe=p=>P.filter(o=>o.vivo&&o!==p);
   const tem=(p,f)=>p.perm.some(x=>!x.tok&&p.M[x.i][f]);
   const anth=p=>{let s=0;for(const x of p.perm)if(!x.tok&&p.M[x.i].anth)s+=p.M[x.i].anth;return s;};
-  const poderDe=(p,x)=>{if(!x.cri)return 0;const m=x.tok?null:p.M[x.i];let b=x.p;if(m&&m.bronze)b=p.perm.filter(y=>!y.tok&&p.M[y.i].a).length;let v=Math.max(0,b+anth(p)+(x.tmp||0));if(m&&m.ds)v*=2;return v;};
+  const ehTipo=(p,x,t)=>!x.tok&&(p.M[x.i].chg||(p.M[x.i].tl||'').toLowerCase().includes(t)||tem(p,'mwood'));
+  const anthT=(p,x)=>{let s=0;for(const y of p.perm){if(y.tok||y===x)continue;const a=p.M[y.i].anthT;if(a&&ehTipo(p,x,a.t))s+=a.p;}return s;};
+  const poderDe=(p,x)=>{if(!x.cri)return 0;const m=x.tok?null:p.M[x.i];let b=x.p;if(m&&m.bronze)b=p.perm.filter(y=>!y.tok&&p.M[y.i].a).length;let v=Math.max(0,b+anth(p)+anthT(p,x)+(x.tmp||0));if(m&&m.ds)v*=2;return v;};
   const resDe=(p,x)=>x.t+anth(p)+(x.tmp||0)-(x.dano||0);
   const forca=p=>{let s=0;for(const x of p.perm)if(x.cri)s+=poderDe(p,x);return s;};
   const nomeC=(p,i)=>p.M[i].frente||p.M[i].nome;
@@ -2692,9 +2713,11 @@ function arena(Ds,seed,cfg){
     if(c.metal)for(const x of p.perm)if(!x.tok&&p.M[x.i].a&&!p.M[x.i].cri)des+=p.M[x.i].g+p.M[x.i].c;
     if(c.myco)des+=p.perm.filter(x=>!x.tok&&p.M[x.i].a).length;
     if(c.idol)des+=p.perm.filter(x=>x.cri&&!x.tap&&!x.sick).length;
+    let cv=0;if(c.cvk){cv=Math.min(Math.max(0,c.g-des),p.perm.filter(x=>x.cri&&!x.tap).length);des+=cv;}
     let g=Math.max(0,c.g-des)+(ehCmd?p.tax:0);
+    for(const o of P)if(o!==p&&o.vivo)for(const y of o.perm)if(!y.tok&&o.M[y.i].taxa)g+=o.M[y.i].taxa;
     if(c.x)g+=2;
-    return{g,pip:c.pip||[]};
+    return{g,pip:c.pip||[],cv};
   }
   const tem1=(u,x)=>{for(const ch of x)if(u.indexOf(ch)>=0)return true;return false;};
   function casa(pip,U){
@@ -2710,6 +2733,7 @@ function arena(Ds,seed,cfg){
     let g=tot-c.pip.length;U.sort((a,b)=>(a.o==='tes')-(b.o==='tes')||a.s.length-b.s.length);
     while(g-->0&&U.length)fora.push(U.shift());
     for(const f of fora){if(f.o==='tes')p.tes--;else if(f.o.cri!==undefined){f.o.usou=(f.o.usou||0)+1;if(!f.n||f.o.usou>=f.n)f.o.tap=true;}else f.o.tap=true;}
+    if(c.cv){let k=c.cv;for(const x of p.perm.filter(y=>y.cri&&!y.tap).sort((a,b)=>poderDe(p,a)-poderDe(p,b))){if(k--<=0)break;x.tap=true;}}
     return true;
   }
   const pagaG=(p,U,k)=>{if(U.length<k)return false;U.sort((a,b)=>a.s.length-b.s.length);for(const f of U.splice(0,k)){if(f.o==='tes')p.tes--;else f.o.tap=true;}return true;};
@@ -2765,12 +2789,13 @@ function arena(Ds,seed,cfg){
     if(m.mana&&!x.cri)v+=1;if(m.plat||m.myco||m.tithe)v+=4;if(m.indA||m.indC||m.hexC||m.hexA)v+=3;
     return v;
   }
-  function tipoRem(m){const l=(m.txt||'').toLowerCase();
+  function tipoRem(m){const l=(m.txt||'').toLowerCase();if(m.ndl)return'n';
     if(/target (?:nonland )?permanent/.test(l))return'*';if(/target artifact or creature|target creature or artifact/.test(l))return'ac';
     if(/target artifact or enchantment|target enchantment or artifact/.test(l))return'ae';
     if(/target (?:attacking |tapped |nontoken )?creature|any target|creature or planeswalker|that creature/.test(l))return'c';
     if(/target artifact/.test(l))return'a';if(/target enchantment/.test(l))return'e';return'*';}
   function serve(o,x,tp){if(tp==='*')return true;const m=x.tok?{}:o.M[x.i];
+    if(tp==='n')return !x.tok&&!x.cri&&(m.pw||/(?:^|\n)[^\n:"]*\}[^\n:"]*: (?!Add)/.test(m.txt||''));
     return (tp.includes('c')&&x.cri)||(tp.includes('a')&&m.a)||(tp.includes('e')&&m.ench);}
   function melhorAlvo(p,soCri,tp){
     let b=null,bv=2.5;tp=tp||'*';
@@ -2801,13 +2826,39 @@ function arena(Ds,seed,cfg){
       diz(o.k,'resp',`${NOM[o.k]} responde com ${nomeC(o,c)} e se protege`);return m.pr;}
     return null;
   }
+  let roubando=0;
+  function rouba(p,alvo,origem){
+    const mo=p.M[origem];if(!mo||roubando)return false;
+    for(const q of [alvo.o,...opsDe(p).filter(o=>o!==alvo.o)]){if(!q.vivo)continue;
+      if(q!==alvo.o&&valor(alvo.o,alvo.x)<3)continue;
+      for(const c of q.mao){const m=q.M[c];if(!m.rb||(!mo.sp&&!m.rb.ab))continue;
+        if(!pode(q,c,q.aberta,false,m.rb.x||0))continue;paga(q,c,q.aberta,false,m.rb.x||0);
+        q.mao.splice(q.mao.indexOf(c),1);q.gy.push(c);if(q===alvo.o)q.st.salvo++;
+        diz(q.k,'resp',`${NOM[q.k]} ${m.rb.n>1?'rouba':'desvia'} ${nomeC(p,origem)} com ${nomeC(q,c)}`);
+        roubando=1;const ex=/exile/i.test(mo.txt||'');
+        for(let j=0;j<m.rb.n;j++){const a=melhorAlvo(q,false,tipoRem(mo));if(!a)break;if(salva(a.o,'r',a.x))continue;
+          if(indes(a.o,a.x)&&!ex)continue;diz(q.k,'remo',`${nomeC(p,origem)} tira ${a.x.tok?a.x.nome:nomeC(a.o,a.x.i)} de ${NOM[a.o.k]}`,-1,a.o.k);morre(a.o,a.x,ex,q.k);q.st.rem++;}
+        roubando=0;return true;}
+    }
+    return false;
+  }
+  function copiaPropria(p,origem){
+    /* Chef's Kiss / Return the Favor na propria remocao: mais uma remocao */
+    const mo=p.M[origem];if(!mo||roubando||!(mo.sp||mo.remEtb)||mo.ndl)return;
+    for(const c of p.mao){const m=p.M[c];if(!m.rb||(!mo.sp&&!m.rb.ab))continue;
+      const a=melhorAlvo(p,false,tipoRem(mo));if(!a||valor(a.o,a.x)<4)return;
+      const U=fontes(p);if(!pode(p,c,U,false,m.rb.x||0))continue;paga(p,c,U,false,m.rb.x||0);
+      p.mao.splice(p.mao.indexOf(c),1);p.gy.push(c);diz(p.k,'magia',`${nomeC(p,c)} copia ${nomeC(p,origem)}`);
+      roubando=1;remove(p,a,origem);roubando=0;return;}
+  }
   function remove(p,alvo,origem){
     const {o,x}=alvo;
+    if(rouba(p,alvo,origem))return false;
     if(salva(o,'r',x))return false;
     const ex=/exile/i.test(p.M[origem]?.txt||'');
     if(indes(o,x)&&!ex){diz(p.k,'remo',`${nomeC(p,origem)} em ${x.tok?x.nome:nomeC(o,x.i)}, mas é indestrutível`);return false;}
     diz(p.k,'remo',`${nomeC(p,origem)} tira ${x.tok?x.nome:nomeC(o,x.i)} de ${NOM[o.k]}`,origem,o.k);
-    morre(o,x,ex,p.k);p.st.rem++;return true;
+    morre(o,x,ex,p.k);p.st.rem++;copiaPropria(p,origem);return true;
   }
   function instantaneaNoAtaque(def,atk,atacantes){
     /* defensor usa remocao instantanea no maior atacante */
@@ -2824,7 +2875,7 @@ function arena(Ds,seed,cfg){
     diz(p.k,'wipe',`a mesa é limpa${na?' (menos artefatos)':''}`,i);p.st.wip++;
     for(const o of vivos()){
       const pr=o!==p&&salva(o,'w');
-      for(const x of o.perm.slice()){if(!x.cri)continue;if(na&&!x.tok&&o.M[x.i].a)continue;
+      for(const x of o.perm.slice()){if(!x.cri)continue;if(na&&!x.tok&&o.M[x.i].a)continue;if(m.wip.dv&&x.tap)continue;
         if(pr&&(pr.k==='fase'||pr.k==='hi'||pr.ind||pr.volta))continue;
         if(indes(o,x))continue;morre(o,x,false,p.k);}
     }
@@ -2859,6 +2910,10 @@ function arena(Ds,seed,cfg){
       if(m.ramp){for(let j=0;j<m.ramp;j++)p.terr.push({cor:p.ci||'',tap:true,b:1});}
       if(m.tok)ficha(p,m.tokN||1,m.tokP||1,m.tokT||1);
       if(m.remEtb){const a=melhorAlvo(p,false,tipoRem(m));if(a)remove(p,a,i);}
+      if(m.cam)x.film=m.cam;
+      if((m.remEtb&&!m.ndl)||m.tes||m.dr||m.tok){const cm=p.perm.find(y=>!y.tok&&y.film>0&&!y.tap);const U=cm&&fontes(p);
+        if(cm&&U.length>=2&&(!m.remEtb||melhorAlvo(p,false,tipoRem(m)))){pagaG(p,U,2);cm.tap=true;cm.film--;diz(p.k,'magia',`${nomeC(p,cm.i)} copia o efeito de ${nomeC(p,i)}`);
+          if(m.remEtb){const a=melhorAlvo(p,false,tipoRem(m));if(a)remove(p,a,i);}else if(m.tes)p.tes+=m.tes;else if(m.dr)compra(p,m.dr);else ficha(p,m.tokN||1,m.tokP||1,m.tokT||1);}}
       if(m.tut)tutor(p,m.tut);
       if(m.mill)moe(p,m.mill);if(m.reani)reanima(p,i);if(m.regrow)volta(p,m.regrow,i);if(m.loot)descarta(p);if(m.tes)p.tes+=m.tes;if(m.dreno)drena(p,m.dreno);if(m.daMao&&!m.daMao.ativ)daMao(p,m.daMao.t,i,m.daMao.sac);
       if(m.iron){const j=p.gy.findIndex(j=>p.M[j].a&&!p.M[j].sp);if(j>=0){const c=p.gy.splice(j,1)[0];entra(p,c);diz(p.k,'magia',`devolve ${nomeC(p,c)} do cemitério`);}}
@@ -2881,7 +2936,8 @@ function arena(Ds,seed,cfg){
     if(m.r||(m.pr&&!m.wip))return -1;
     const fo=forca(p),maxO=Math.max(0,...opsDe(p).map(forca)),cedo=T<=6;
     if(m.wip){const na=m.wip.na;let meu=0,deles=0;
-      for(const o of vivos())for(const x of o.perm){if(!x.cri)continue;if(na&&!x.tok&&o.M[x.i].a)continue;if(o===p)meu+=poderDe(o,x)+1;else deles+=poderDe(o,x)+1;}
+      let cv=m.cvk?custo(p,i).cv:0;
+      for(const o of vivos())for(const x of o.perm.slice().sort((a,b)=>poderDe(o,b)-poderDe(o,a))){if(!x.cri)continue;if(na&&!x.tok&&o.M[x.i].a)continue;if(m.wip.dv&&x.tap)continue;if(o===p&&m.wip.dv&&cv>0){cv--;continue;}if(o===p)meu+=poderDe(o,x)+1;else deles+=poderDe(o,x)+1;}
       return deles>=meu+8&&deles>=10?9+deles/5:-1;}
     if(m.sp&&m.rem){const a=melhorAlvo(p,false,tipoRem(m));if(!a)return -1;if(/\bInstant\b/.test(m.tl)&&valor(a.o,a.x)<5)return -1;return 4+valor(a.o,a.x)/2;}
     if(m.wake)return p.gy.filter(j=>p.M[j].a&&!p.M[j].sp).length>=3?8:-1;
@@ -2901,6 +2957,7 @@ function arena(Ds,seed,cfg){
     if(m.reani){const j=forteGy(p,true);if(j<0&&m.sp)return -1;v+=j<0?0:3+(p.M[j].cmc||0)*0.8;}
     if(m.regrow){const j=forteGy(p,false);if(j<0&&m.sp)return -1;v+=j<0?0:2+m.regrow;}
     if(m.daMao){const big=p.mao.filter(q=>!p.M[q].sp&&!p.M[q].land&&(p.M[q].cmc||0)>=5).length;if(!big&&m.sp)return -1;v+=m.daMao.ativ?4+big*2:big*3;}
+    if(m.rav)v+=p.perm.some(x=>x.cri)?3:-2;if(m.cam)v+=2;if(m.drT)v+=2+opsDe(p).length*1.2;if(m.hearse)v+=2;if(m.tapTes)v+=3;if(m.atkTes)v+=2;if(m.anthT)v+=1+p.perm.filter(x=>ehTipo(p,x,m.anthT.t)).length*m.anthT.p*0.7;
     if(m.casc)v+=3;if(m.landf)v+=cedo?5:2;if(m.tes)v+=(cedo?4:1.5)+m.tes;if(m.dreno)v+=m.dreno*opsDe(p).length*0.6;if(m.aris)v+=3;if(m.mill)v+=m.mill*0.2;if(m.loot)v+=1;
     if(ehCmd===true&&p.cmdI===i)v+=4;
     if(fo+6<maxO&&m.cri)v+=1.5;
@@ -2956,6 +3013,9 @@ function arena(Ds,seed,cfg){
      for(const x of at){const m=!x.tok&&p.M[x.i];if(m&&m.remAtk&&R()<.6){const a=melhorAlvo(p,true,'*');if(a)remove(p,a,x.i);if(m.prowl&&R()<.5)compra(p,1,'Prowl');}}}
     diz(p.k,'ataque',`${NOM[p.k]} ataca ${NOM[alvo.k]} com ${at.length} criatura${at.length>1?'s':''} (${at.reduce((s,x)=>s+poderDe(p,x),0)} de poder)`,-1,alvo.k);
     for(const x of at)if(!(x.tok?false:/vigilance/i.test(p.M[x.i].txt.split('\n')[0])))x.tap=true;
+    {let nt=0;for(const y of p.perm){if(y.tok)continue;const tt=p.M[y.i].tapTes;if(tt)nt+=at.filter(x=>ehTipo(p,x,tt)).length;}
+     for(const x of at)if(!x.tok&&p.M[x.i].atkTes)nt++;
+     if(nt){p.tes+=nt;diz(p.k,'magia',`${NOM[p.k]} ganha ${nt} tesouro${nt>1?'s':''} no ataque`);}}
     let livres=blq.slice();const inc=at.reduce((s,x)=>s+poderDe(p,x),0);
     let dano=0,cmdDano=0;
     for(const x of at){
@@ -3020,6 +3080,9 @@ function arena(Ds,seed,cfg){
       if(m.ugin&&!x.uMana){x.uL=(x.uL||7)+2;compra(p,1,nomeC(p,x.i));ganha(p,3);
         if(x.uL>=11&&!x.uU){x.uU=1;x.uL-=11;const ok=[];for(let j=p.lib.length-1;j>=0;j--){const mm=p.M[p.lib[j]];if(!mm.land&&!mm.sp&&!mm.pw&&!(mm.pip&&mm.pip.length)){ok.push(p.lib[j]);p.lib.splice(j,1);}}for(const j of ok){const e=entra(p,j);e.sick=false;}diz(p.k,'magia',`${nomeC(p,x.i)}: -11 solta ${ok.length} artefatos incolores`);}}
       if(m.tithe)p.tes+=Math.round(opsDe(p).length*0.6);
+      if(m.drT)drena(p,m.drT);
+      if(m.rav&&p.perm.some(y=>y.cri)&&p.mao.length){descarta(p);compra(p,1);}
+      if(m.hearse){const g=Math.min(2,P.reduce((s,o)=>s+o.gy.length,0)-(x.com||0));if(g>0){x.com=(x.com||0)+g;x.p+=g;x.t+=g;}}
       if(m.tokR&&/upkeep|end step/.test(m.txt.toLowerCase()))ficha(p,m.tokR.n,m.tokR.p,m.tokR.t);
       if(m.tome&&p.mao.length<3&&!x.tomeU){x.tomeU=(x.tomeU||0)+1;if(x.tomeU<=4)compra(p,1,nomeC(p,x.i));}}
     if(!p.vivo)return;
@@ -3511,7 +3574,9 @@ function pintaAnalise(){
   const vs=R.vs.filter(x=>x.j).sort((a,b)=>a.wr-b.wr);
   const cart=R.cartas.filter(c=>!M[c.i].land&&c.viu>=Math.max(15,R.n*.06));
   const top=cart.slice().sort((a,b)=>b.imp-a.imp).slice(0,10),pior=cart.slice().sort((a,b)=>a.imp-b.imp).slice(0,10);
-  const presas=cart.filter(c=>c.presa>.35).sort((a,b)=>b.presa-a.presa).slice(0,8);
+  const reat=c=>M[c.i].rb||(M[c.i].pr&&!M[c.i].p);
+  const presas=cart.filter(c=>c.presa>.35&&!reat(c)).sort((a,b)=>b.presa-a.presa).slice(0,8);
+  const guard=cart.filter(c=>c.presa>.35&&reat(c)).sort((a,b)=>b.presa-a.presa);
   const porT=Object.entries(R.porT).map(([t,n])=>[+t,n]);const mxT=Math.max(1,...porT.map(x=>x[1]));
   $('#a-saida').innerHTML=`
   <div class="kpis">
@@ -3530,6 +3595,7 @@ function pintaAnalise(){
   <div class="painel"><h3>Cartas que mais ajudam</h3><p class="nota">Igual ao 17lands: vitória nas partidas em que a carta passou pela sua mão, contra as partidas em que não passou. Impacto em pontos percentuais.</p>${tabCartas(top)}</div>
   <div class="painel"><h3>Cartas que menos ajudam</h3><p class="nota">Candidatas a sair. Com poucas partidas o ruído é de uns ±${f1(100/Math.sqrt(R.n*.3))} pontos, então rode 1000 antes de cortar.</p>${tabCartas(pior)}</div>
   ${presas.length?`<div class="painel"><h3>Presas na mão</h3><p class="nota">Ficaram na mão até o fim em boa parte das partidas: caras demais, sem cor, ou o motor não achou uso.</p><div class="linha">${presas.map(c=>`<button class="chip" data-carta="${h(M[c.i].nome)}">${h(M[c.i].frente)} <span class="fraca">${pct(c.presa)}</span></button>`).join('')}</div></div>`:''}
+  ${guard.length?`<div class="painel"><h3>Guardadas pra reagir</h3><p class="nota">Respostas que só saem quando um oponente faz algo; ficar na mão até o fim é normal nelas.</p><div class="linha">${guard.map(c=>`<button class="chip" data-carta="${h(M[c.i].nome)}">${h(M[c.i].frente)} <span class="fraca">${pct(c.presa)}</span></button>`).join('')}</div></div>`:''}
   <p class="nota fraca">O motor joga no estilo mesão casual: lança o que vale mais, ataca quem dá pra matar ou quem está na frente, segura remoção instantânea pro maior atacante e contra-mágica pro que for perigoso. Combos de 2 ou 3 cartas conhecidos (${COMBOS.length}) ganham a mesa na hora. Não lê interação fina de cada carta.</p>`;
 }
 function tabCartas(v){const M=EU.M;
