@@ -8433,7 +8433,9 @@ function xLista(z,tit,n,busca){X.lst={z,tit,n:n||0,busca:!!busca};const dl=bDlg(
 function xAcha(z,k){if(z.startsWith('op')){const q=z.slice(2);for(const u of [xOutro(),...Object.keys(X.ops||{})]){const c=((X.ops[u]||{})[q]||[]).find(c=>c.k===k);if(c)return c;}return null;}return ((X.eu&&X.eu[z])||[]).find(c=>c.k===k);}
 function xListaPinta(){const L=X.lst,dl=$('#x1-dlg');if(!L||!dl)return;const op=L.z.startsWith('op');
   const l=op?((X.op||{})[L.z.slice(2)]||[]):L.n?X.eu.bib.slice(0,L.n):X.eu[L.z];
-  const ds={bib:[['mao','Mão'],['campo','Campo'],['cem','Cemitério'],['exi','Exílio'],['topo','Topo'],['fundo','Fundo']],cem:[['mao','Mão'],['campo','Campo'],['exi','Exílio'],['topo','Topo'],['fundo','Fundo']],exi:[['mao','Mão'],['campo','Campo'],['cem','Cemitério'],['topo','Topo'],['fundo','Fundo']]}[L.z]||[];
+  const ds0={bib:[['mao','Mão'],['campo','Campo'],['cem','Cemitério'],['exi','Exílio'],['topo','Topo'],['fundo','Fundo']],cem:[['mao','Mão'],['campo','Campo'],['exi','Exílio'],['topo','Topo'],['fundo','Fundo']],exi:[['mao','Mão'],['campo','Campo'],['cem','Cemitério'],['topo','Topo'],['fundo','Fundo']]}[L.z]||[];
+  /* sem roubo: olhar cemitério/exílio é só leitura; vidência/topo = topo/fundo; vigiar = topo/cemitério */
+  const ds=L.busca?ds0:L.n?ds0.filter(([o])=>o==='topo'||(o==='fundo'&&!/^Vigiar/.test(L.tit))||(o==='cem'&&/^Vigiar/.test(L.tit))):[];
   const lista=L.busca?[...l].sort((a,b)=>a.n.localeCompare(b.n)):l;
   dl.innerHTML=`<div class="b-dlgtop"><h3>${h(L.tit)} <small class="fraca">(${l.length})</small></h3><button class="b-x" data-xfecha aria-label="Fechar">✕</button></div>
    ${L.n?'<p class="nota">A primeira é a do topo. Topo/Fundo põe de volta na ordem que você clicar.</p>':''}
