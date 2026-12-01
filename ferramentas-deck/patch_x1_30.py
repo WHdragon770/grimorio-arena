@@ -491,7 +491,7 @@ r"""/* E20 MustAttack */{const MA=fgEst('MustAttack',['ValidCreature']);if(MA.le
       if(CA.length||CU.length){const me1=xUid(),bar=(c,u)=>CA.some(z=>z.u===u&&fgEV(c,z.d.ValidCard,z.ctx));
         for(const c of e.campo.filter(c=>c.atk&&/^P:/.test(c.alv||''))){const u=c.alv.slice(2);if(!bar(c,u))continue;const o=xVivos().filter(w=>w!==me1&&w!==u&&!bar(c,w))[0];if(o){c.alv='P:'+o;xLog(`${xNomeF(c)} não pode atacar ${xNomeU(u)}: atacou ${xNomeU(o)}`);}else{c.atk=0;c.tap=0;c.alv='';xLog(`${xNomeF(c)} não pode atacar ${xNomeU(u)}`);}}
         const porU={};for(const c of e.campo.filter(c=>c.atk&&/^P:/.test(c.alv||''))){const u=c.alv.slice(2);for(const z of CU)if(z.u===u&&fgEV(c,z.d.ValidCard,z.ctx)){const o=porU[u]=porU[u]||{n:0,L:new Set(),q:z.q};o.n+=+String(z.d.Cost).replace(/\D/g,'');o.L.add(c);}}
-        for(const [u,o] of Object.entries(porU)){const r=o.n?xPaga(e,xCusto('{'+o.n+'}'),0):{ok:1};if(r.ok&&(XBOT||confirm(`${o.q.n}: pagar {${o.n}} pra atacar ${xNomeU(u)} com ${o.L.size} criatura(s)?`))){const pg=o.n?xAplica(e,r):'';xLog(`pagou {${o.n}} pra atacar ${xNomeU(u)} (${o.q.n})${pg&&pg!=='ok'?' · '+pg:''}`);}else{for(const c of o.L){c.atk=0;c.tap=0;c.alv='';}xLog(`não pagou {${o.n}} (${o.q.n}): ${o.L.size} criatura(s) não atacam ${xNomeU(u)}`);}}}}
+        for(const [u,o] of Object.entries(porU)){let r=o.n?xPaga(e,xCusto('{'+o.n+'}'),0):{ok:1};if(!r.ok&&XBOT&&o.L.size>1){const per=o.n/o.L.size,LL=[...o.L].sort((x,y)=>xPT(y).p-xPT(x).p);for(let m=LL.length-1;m>=1;m--){const r2=xPaga(e,xCusto('{'+Math.ceil(per*m)+'}'),0);if(r2.ok){for(const c of LL.slice(m)){c.atk=0;c.tap=0;c.alv='';o.L.delete(c);}o.n=Math.ceil(per*m);r=r2;xLog(`${o.q.n}: pagou só por ${m} atacante(s)`);break;}}}if(r.ok&&(XBOT||confirm(`${o.q.n}: pagar {${o.n}} pra atacar ${xNomeU(u)} com ${o.L.size} criatura(s)?`))){const pg=o.n?xAplica(e,r):'';xLog(`pagou {${o.n}} pra atacar ${xNomeU(u)} (${o.q.n})${pg&&pg!=='ok'?' · '+pg:''}`);}else{for(const c of o.L){c.atk=0;c.tap=0;c.alv='';}xLog(`não pagou {${o.n}} (${o.q.n}): ${o.L.size} criatura(s) não atacam ${xNomeU(u)}`);}}}}
     """, 'antes'))
 
 
@@ -501,13 +501,98 @@ P.append(("/* E20 Tarmogoyf */", "function fgConta(v,ctx,fundo){if(v==null||v===
 # ---------- E21. Regras completas, rodada 3: gatilho de entrar no campo desligado (Torpor Orb, Hushwing Gryff, Tocatli Honor Guard) e dobrado
 # (Panharmonicon, Yarok, Twinflame Travelers...) (603.2), e "você não pode receber marcadores de veneno" (Melira, Solemnity) ----------
 P.append(("const __dis=fgEst('DisableTriggers'", "xTT().ent.push(c);c.etT=(X.sala||{}).turno;xEtbRep(c);xEtbEsc(c);xP3Etb(c);if(!c.tok||c.cp)xGatilho(c);",
-"xTT().ent.push(c);c.etT=(X.sala||{}).turno;xEtbRep(c);xEtbEsc(c);xP3Etb(c);const __dis=fgEst('DisableTriggers',['ValidCause','ValidMode','Destination']).find(z=>/ChangesZone/.test(z.d.ValidMode||'ChangesZone')&&(!z.d.Destination||/Battlefield/.test(z.d.Destination))&&fgEV(c,z.d.ValidCause||'Card',z.ctx));const __PH=__dis?[]:fgEst('Panharmonicon',['ValidMode','ValidCard','ValidCause','Destination']).filter(z=>z.u===xUid()&&/ChangesZone/.test(z.d.ValidMode||'')&&(!z.d.Destination||/Battlefield/.test(z.d.Destination))&&fgEV(c,z.d.ValidCause||'Card',z.ctx));if(__dis)xLog(`${c.n} entrou sem disparar gatilhos (${__dis.q.n})`);else if(!c.tok||c.cp){xGatilho(c);for(const z of __PH)if(fgEV(c,z.d.ValidCard||'Card',z.ctx)){xLog(`${z.q.n}: o gatilho de ${c.n} dispara mais uma vez`);xGatilho(c);}}", 'troca'))
+"xTT().ent.push(c);c.etT=(X.sala||{}).turno;xEtbRep(c);xEtbEsc(c);xP3Etb(c);const __dis=fgEst('DisableTriggers',['ValidCause','ValidMode','Destination','ValidCard']).find(z=>/ChangesZone/.test(z.d.ValidMode||'ChangesZone')&&(!z.d.Destination||/Battlefield/.test(z.d.Destination))&&fgEV(c,z.d.ValidCause||'Card',z.ctx)&&(!z.d.ValidCard||fgEV(c,String(z.d.ValidCard).replace(/\\+inZoneBattlefield/g,''),z.ctx)));const __PH=__dis?[]:fgEst('Panharmonicon',['ValidMode','ValidCard','ValidCause','Destination']).filter(z=>z.u===xUid()&&/ChangesZone/.test(z.d.ValidMode||'')&&(!z.d.Destination||/Battlefield/.test(z.d.Destination))&&fgEV(c,z.d.ValidCause||'Card',z.ctx));if(__dis){if(xEtbTx(xInfo(c).tx||'',c.n))xLog(`${c.n} entrou sem disparar gatilhos (${__dis.q.n})`);}else if(!c.tok||c.cp){xGatilho(c);if(!xInfo(c).saga&&xEtbTx(xInfo(c).tx||'',c.n))for(const z of __PH)if(fgEV(c,z.d.ValidCard||'Card',z.ctx)){xLog(`${z.q.n}: o gatilho de ${c.n} dispara mais uma vez`);xGatilho(c);}}", 'troca'))
 P.append(("X.__phZ=__z,xGatCampo(", "\n  xGatCampo(/Whenever (another |a |an |one or more )?((?:nontoken )?[A-Za-z -]*?)s? (?:enters?(?: the battlefield)? under your control",
 "\n  for(const __z of (__dis?[]:[null,...__PH]))X.__phZ=__z,xGatCampo(/Whenever (another |a |an |one or more )?((?:nontoken )?[A-Za-z -]*?)s? (?:enters?(?: the battlefield)? under your control", 'troca'))
 P.append(("const __pz=X.__phZ;", "function xGatCampo(re,rot,f,menos,tc){let n=0;", "function xGatCampo(re,rot,f,menos,tc){const __pz=X.__phZ;X.__phZ=null;let n=0;", 'troca'))
 P.append(("if(__pz&&!fgEV(c,", "for(const c of X.eu.campo.slice()){if(c===menos||(c.tok&&!c.cp))continue;", "for(const c of X.eu.campo.slice()){if(c===menos||(c.tok&&!c.cp))continue;if(__pz&&!fgEV(c,__pz.d.ValidCard||'Card',__pz.ctx))continue;", 'troca'))
 P.append(("/* E21 veneno */", "xGanhouVida(e.vida-e.__vv);}e.__vv=e.vida;",
 "xGanhouVida(e.vida-e.__vv);}e.__vv=e.vida;/* E21 veneno */if(e.__vn!=null&&(e.ven||0)>e.__vn){const z=fgEst('CantPutCounter',['ValidPlayer','CounterType','ValidCard']).find(z=>z.d.ValidPlayer&&fgJogV(xUid(),z.d.ValidPlayer,z.u,z.q)&&(!z.d.CounterType||/Poison/i.test(z.d.CounterType)));if(z){xLog(`não pode receber marcadores de veneno (${z.q.n}): +${(e.ven||0)-e.__vn} ignorado`);e.ven=e.__vn;}}e.__vn=e.ven||0;", 'troca'))
+
+
+# ---------- E22. Regras completas, rodada 4: jogar do topo do grimório (Future Sight, Bolas's Citadel, Courser of Kruphix, Mystic Forge...: MayPlay em Library),
+# "não pode ser sacrificado" (Sigarda, Tajuru Preserver, Hithlain Rope: CantSacrifice), "dano não pode ser prevenido" (Leyline of Punishment, Questing Beast: CantPreventDamage),
+# habilidade dada a um grupo (Cryptolith Rite, Goldspan Dragon, Great Divide Guide, Slivers: AddAbility) e regra do mundo (704.5k) ----------
+P.append(("function xTopoPode(c){", "function fgAplRed(cs,rd){", r"""/* E22 jogar do topo do grimório */
+const XTP_OK=['Affected','AffectedZone','MayPlay','MayLookAt','MayPlayLimit','MayPlayAltManaCost','MayPlayWithoutManaCost','MayPlayWithFlash','MayPlayDontGrantZonePermissions'];
+function xTopoPode(c){const e=X.eu;if(!e||!c||e.bib[0]!==c)return null;const me=xUid(),T=xTT(),L=[];
+  for(const z of fgEst('Continuous',XTP_OK)){if(z.u!==me||z.d.MayPlay!=='True'||!/Library/.test(z.d.AffectedZone||'')||!/TopLibrary/.test(z.d.Affected||''))continue;
+    if(z.d.MayPlayLimit&&((T.topo||{})[z.q.k]||0)>=+z.d.MayPlayLimit)continue;
+    const sp=String(z.d.Affected).split(',').map(a=>a.trim().replace(/\+TopLibrary\b/,'').replace(/\.TopLibrary\+/,'.').replace(/\.TopLibrary$/,'')).join(',');if(!fgEV(c,sp,z.ctx))continue;
+    const am=z.d.MayPlayAltManaCost;if(am&&am!=='PayLife<ConvertedManaCost>')continue;L.push(Object.assign({},z,{alt:am?'vida':'',gr:z.d.MayPlayWithoutManaCost==='True'?1:0,fl:z.d.MayPlayWithFlash==='True'?1:0}));}
+  return L.find(z=>z.gr)||L.find(z=>!z.alt)||L[0]||null;}
+async function xTopoJoga(c){const e=X.eu,z=xTopoPode(c);if(!z)return xAv('Essa carta do topo não pode ser jogada agora.');const i=xInfo(c),ld=i.land&&!i.cri,mv=xMVc(c);
+  if(!ld&&z.alt==='vida'&&!z.gr&&e.vida<mv)return xAv(`${z.q.n}: precisa de ${mv} de vida pra pagar.`);
+  if(!ld&&(z.alt||z.gr))c.cuAlt='{0}';if(z.fl)c.semVel=1;try{await xConjura('bib',c.k);}finally{delete c.cuAlt;delete c.semVel;}
+  if(e.bib.includes(c))return;const T=xTT();T.topo=T.topo||{};T.topo[z.q.k]=(T.topo[z.q.k]||0)+1;
+  if(!ld&&z.alt==='vida'&&!z.gr){e.vida-=mv;xLog(`${z.q.n}: pagou ${mv} de vida em vez da mana de ${c.n}`);}
+  xLog(`${ld?'jogou':'conjurou'} ${c.n} do topo do grimório (${z.q.n})`);xSobe();xPintaEu();}
+function xTopoHtml(){const e=X.eu,c=e&&e.bib&&e.bib[0];if(!c)return '';const z=xTopoPode(c);if(!z)return '';return `<div class="x1-cmd"><small>Topo do grimório · dá pra jogar (${h(z.q.n)}${z.alt?': paga vida':''})</small>${xC(c,'bib')}</div>`;}
+/* E22 não pode ser sacrificado: k = 'op' (efeito de oponente), 'custo' (custo seu), 'ef' (efeito seu) */
+function xNaoSac(c,k){for(const z of fgEst('CantSacrifice',['ValidCard','ValidCause','ForCost'])){if(z.d.ForCost==='True'&&k!=='custo')continue;if(z.d.ForCost==='False'&&k==='custo')continue;
+    const vc=String(z.d.ValidCause||'');if(/OppCtrl/.test(vc)&&(k!=='op'||!X.eu.campo.includes(c)||z.u!==xUid()))continue;if(/YouCtrl/.test(vc)&&k==='op')continue;
+    if(fgEV(c,z.d.ValidCard||'Card',z.ctx))return z;}return null;}
+const xSacOk=k=>c=>{const z=xNaoSac(c,k);return !z;};
+/* E22 dano não pode ser prevenido */
+function fgSemPrev(fc,cb){const L=fgEst('CantPreventDamage',['IsCombat','ValidSource']);if(!L.length)return false;
+  if(!fc&&X.__dsn)for(const [cp] of fgCampos()){fc=cp.find(q=>q.n===X.__dsn);if(fc)break;}
+  return L.some(z=>(z.d.IsCombat!=='True'||cb)&&(!z.d.ValidSource||(!!fc&&fgEV(fc,z.d.ValidSource,z.ctx))));}
+/* E22 habilidade dada a um grupo (AddAbility): vira ani.gan (o mesmo caminho da habilidade dada por efeito) */
+const XGS=new Map();
+function xGanStD(z){const ks=String(z.d.AddAbility).split('&').map(x=>x.trim()).filter(Boolean),key=z.q.n+'|'+ks.join('&');if(XGS.has(key))return XGS.get(key);const sv=(fgDe(z.q)||{}).sv||{},A=[],MN=[],tx=[];let ok=true;
+  for(const nm of ks){const q=fgPP(sv[nm]||'');if(q.k==='AB'&&q.api==='Mana'&&String(q.d.Cost||'').trim()==='T'&&Object.keys(q.d).every(k=>/^(AB|Cost|Produced|Amount|SpellDescription)$/.test(k))&&/^1?$/.test(q.d.Amount||'')){const pr=String(q.d.Produced||'');if(pr==='Any')MN.push('W','U','B','R','G');else if(/^[WUBRGC]$/.test(pr))MN.push(pr);else if(/^Combo [WUBRGC]( [WUBRGC])*$/.test(pr))MN.push(...pr.slice(6).split(' '));else{ok=false;break;}tx.push(fgDescr(q.d,sv));continue;}
+    if(q.k!=='AB'||!q.api||q.api==='Mana'||q.d.ActivationZone||q.d.Planeswalker){ok=false;break;}const cu=fgCusto(q.d.Cost);if(cu.nao){ok=false;break;}let st=[];try{st=fgCadeia(q.d,q.api,{eu:z.u,src:z.q.k,sv,ganF:1});}catch(er){st=[{op:'nao'}];}if(!st.length||st.some(o=>o.op==='nao')){ok=false;break;}A.push(sv[nm]);tx.push(fgDescr(q.d,sv));}
+  let g=null;if(ok){const vs={},fila=[...A];while(fila.length){const l=fila.shift();for(const w of String(l).match(/[A-Za-z][A-Za-z0-9_]*/g)||[])if(sv[w]!=null&&vs[w]==null){vs[w]=sv[w];fila.push(sv[w]);}}
+    g={id:'s'+[...key].reduce((h,ch)=>(h*31+ch.charCodeAt(0))|0,7).toString(36),tx:tx.join('\n'),T:[],A,sv:vs,mn:[...new Set(MN)]};}XGS.set(key,g);return g;}
+function xGanStA(){const e=X.eu;if(!e)return 0;const L=fgEst('Continuous',['Affected','AffectedDefined','AddAbility','AddPower','AddToughness','AddKeyword']).filter(z=>z.d.AddAbility&&(z.d.Affected||/^(Equipped|Enchanted)$/.test(z.d.AffectedDefined||''))&&(!z.d.AffectedDefined||/^(Equipped|Enchanted)$/.test(z.d.AffectedDefined)));let mud=0;
+  for(const c of e.campo){if(c.fd||(c.ani&&c.ani.gan&&!c.ani.gS)||(c.ani&&c.ani.sem)||(c.tok&&!c.cp))continue;const gs=[];
+    for(const z of L){if(z.d.AffectedDefined&&z.q.an!==c.k)continue;if(z.d.Affected&&!fgEV(c,z.d.Affected,z.ctx))continue;const g=xGanStD(z);if(g&&!gs.includes(g))gs.push(g);}
+    let g=gs.length===1?gs[0]:gs.length?{id:gs.map(x=>x.id).join('+'),tx:gs.map(x=>x.tx).join('\n'),T:[],A:gs.flatMap(x=>x.A),sv:Object.assign({},...gs.map(x=>x.sv)),mn:[...new Set(gs.flatMap(x=>x.mn))]}:null;
+    const cur=c.ani&&c.ani.gS?c.ani.gan:null;if((cur&&cur.id)===(g&&g.id))continue;mud=1;
+    if(g)c.ani=Object.assign({kw:[]},c.ani||{},{gan:g,gS:1});else if(c.ani){delete c.ani.gan;delete c.ani.gS;if(Object.keys(c.ani).every(k=>k==='kw'&&!c.ani.kw.length))delete c.ani;}}
+  return mud;}
+""", 'antes'))
+# mana entre aspas ("Creatures you control have "{T}: Add ..."") não é da própria carta
+P.append(("/* E22 aspas */", "if(!/\\{T\\}/.test(cu)||", "/* E22 aspas */if(cu.includes('\"'))continue;if(!/\\{T\\}/.test(cu)||", 'troca'))
+# habilidade dada + regra do mundo no xVarre
+P.append(("/* E22 ganha */", "  /* E18 sba */", r"""  /* E22 ganha */if(xGanStA())mud=1;
+  /* E22 mundo 704.5k */{const W=e.campo.filter(c=>!c.fd&&/\bWorld\b/.test(xInfo(c).tipo||''));if(W.length){const all=fgCampos().flatMap(([cp])=>cp.filter(q=>!q.fd&&/\bWorld\b/.test(xInfo(q).tipo||'')));if(all.length>1){const mx=Math.max(...all.map(q=>q.wts||0)),nM=all.filter(q=>(q.wts||0)===mx).length;for(const c of W)if((c.wts||0)<mx||nM>1){xLog(`regra do mundo (704.5k): ${c.n} foi pro cemitério`);xMorre(c);mud=1;}}}}
+""", 'antes'))
+P.append(("c.wts=Date.now();", "c.etT=(X.sala||{}).turno;xEtbRep(c);", "c.etT=(X.sala||{}).turno;c.wts=Date.now();xEtbRep(c);", 'troca'))
+# tela: carta do topo jogável aparece embaixo da mão; limite de mão no rótulo
+P.append(("${xTopoHtml()}", "<div class=\"x1-mao\">${e.mao.map(c=>xC(c,'mao')).join('')||'<p class=\"nota\">Mão vazia</p>'}</div>", "<div class=\"x1-mao\">${e.mao.map(c=>xC(c,'mao')).join('')||'<p class=\"nota\">Mão vazia</p>'}</div>${xTopoHtml()}", 'troca'))
+P.append(("e.mao.length>xMaoMax()?' · <b", "e.mao.length>7?' · <b class=\"x1-ruim\">passou de 7", "e.mao.length>xMaoMax()?' · <b class=\"x1-ruim\">passou do limite (${xMaoMax()})", 'troca'))
+P.append(("o.push(['topoC'", "function xOpcoes(z,c){const e=X.eu,s=X.sala||{},o=[],i=xInfo(c),me=xUid();",
+"function xOpcoes(z,c){const e=X.eu,s=X.sala||{},o=[],i=xInfo(c),me=xUid();if(z==='bib'&&c===e.bib[0]){const tz=xTopoPode(c);if(tz)o.push(['topoC',i.land&&!i.cri?'▶ Jogar terreno do topo':`▶ Conjurar do topo ${tz.gr?'de graça':tz.alt?'pagando '+xMVc(c)+' de vida':i.custo?xSym(h(i.custo)):''}`]);}", 'troca'))
+P.append(("if(op==='topoC')", "if(op==='cast')return xConjura(z,k);", "if(op==='topoC')return xTopoJoga(c);if(op==='cast')return xConjura(z,k);", 'troca'))
+# bot: terreno e mágica do topo
+P.append(("/* E22 bot topo */", "if(e.ter<xTerMax()){const ts=e.mao.filter(c=>{const i=xInfo(c);return i.land&&!i.cri;});if(ts.length){await xConjura('mao',ts[0].k);return 1;}}",
+"if(e.ter<xTerMax()){const ts=e.mao.filter(c=>{const i=xInfo(c);return i.land&&!i.cri;});if(ts.length){await xConjura('mao',ts[0].k);return 1;}}/* E22 bot topo */{const tp=e.bib[0];if(tp&&e.ter<xTerMax()&&xInfo(tp).land&&!xInfo(tp).cri&&xTopoPode(tp)){await xTopoJoga(tp);if(!e.bib.includes(tp))return 1;}}", 'troca'))
+P.append(("...(e.bib[0]&&!xInfo(e.bib[0]).land", "const l=[...e.mao.map(c=>['mao',c]),...e.cmdz.map(c=>['cmdz',c])]", "const l=[...e.mao.map(c=>['mao',c]),...e.cmdz.map(c=>['cmdz',c]),...(e.bib[0]&&!xInfo(e.bib[0]).land&&xTopoPode(e.bib[0])?[['bib',e.bib[0]]]:[])]", 'troca'))
+P.append(("if(z==='bib'){const tz=xTopoPode(c);", "const pode=(e,c,z)=>{const i=xInfo(c);if(xPode(fgEstFlash(c)?Object.assign({},i,{inst:1}):i)||fgEstNao(c,z))return false;",
+"const pode=(e,c,z)=>{const i=xInfo(c);if(xPode(fgEstFlash(c)?Object.assign({},i,{inst:1}):i)||fgEstNao(c,z))return false;if(z==='bib'){const tz=xTopoPode(c);if(!tz)return false;if(tz.gr)return true;if(tz.alt)return e.vida>xMVc(c)+8;}", 'troca'))
+P.append(("if(z==='bib'){const e=X.eu,n=e.bib.length;", "async function solta(z,c,o={}){", "async function solta(z,c,o={}){if(z==='bib'){const e=X.eu,n=e.bib.length;mal=o.mal!=null?o.mal:ehMal(xInfo(c).tx,c.n);X.__bs=1;try{await xTopoJoga(c);}finally{X.__bs=0;mal=0;}return e.bib.length<n;}", 'troca'))
+# não pode ser sacrificado
+P.append(("e.campo.filter(xSacOk('op')).map(q=>({c:q,lado:'Seu'})));c=e.campo.find(q=>q.k===k&&",
+"e.campo.map(q=>({c:q,lado:'Seu'})));c=e.campo.find(q=>q.k===k);}\n    if(!c)c=e.campo.slice().sort((a,b)=>pe(a)-pe(b))[0];xLog(`sacrificou ${c.n} (aniquilador)`)",
+"e.campo.filter(xSacOk('op')).map(q=>({c:q,lado:'Seu'})));c=e.campo.find(q=>q.k===k&&!xNaoSac(q,'op'));}\n    if(!c)c=e.campo.filter(xSacOk('op')).sort((a,b)=>pe(a)-pe(b))[0];if(!c){xLog(`aniquilador: nada que possa ser sacrificado`);break;}xLog(`sacrificou ${c.n} (aniquilador)`)", 'troca'))
+P.append(("let L=e.campo.filter(ok).filter(xSacOk(", "let L=e.campo.filter(ok);if(!L.length){if(v.descSe", "let L=e.campo.filter(ok).filter(xSacOk(v.de&&v.de!==xUid()?'op':'ef'));if(!L.length){if(v.descSe", 'troca'))
+P.append(("const L=e.campo.filter(c=>!S.includes(c)).filter(xSacOk('op'));", "const L=e.campo.filter(c=>!S.includes(c));if(!L.length)break;", "const L=e.campo.filter(c=>!S.includes(c)).filter(xSacOk('op'));if(!L.length)break;", 'troca'))
+P.append(("v.tp.includes(x))).filter(xSacOk('op'));", "const L=e.campo.filter(c=>xTiposC(c).some(x=>v.tp.includes(x)));", "const L=e.campo.filter(c=>xTiposC(c).some(x=>v.tp.includes(x))).filter(xSacOk('op'));", 'troca'))
+P.append(("!xInfo(c).land&&!xNaoSac(c,'op')).sort((a,b)=>val(a)-val(b))", "const P=e.campo.filter(c=>!xInfo(c).land).sort((a,b)=>val(a)-val(b));if(P.length){xMorre(P[0]);feito.push('sacrificou '+P[0].n)", "const P=e.campo.filter(c=>!xInfo(c).land&&!xNaoSac(c,'op')).sort((a,b)=>val(a)-val(b));if(P.length){xMorre(P[0]);feito.push('sacrificou '+P[0].n)", 'troca'))
+P.append(("!(g.cu.sac&&y===c)&&!xNaoSac(y,'custo'))", "const l=e.campo.filter(y=>fgValid(y,x.v,ctx)&&!(g.cu.sac&&y===c)).map(y=>({c:y,lado:'Seu'}));", "const l=e.campo.filter(y=>fgValid(y,x.v,ctx)&&!(g.cu.sac&&y===c)&&!xNaoSac(y,'custo')).map(y=>({c:y,lado:'Seu'}));", 'troca'))
+P.append(("L=e.campo.filter(q=>xFiltro(f,q)&&!xNaoSac(q,'custo'));", "L=e.campo.filter(q=>xFiltro(f,q));if(L.length<n)return xAv(`${c.n}: precisa sacrificar", "L=e.campo.filter(q=>xFiltro(f,q)&&!xNaoSac(q,'custo'));if(L.length<n)return xAv(`${c.n}: precisa sacrificar", 'troca'))
+P.append(("fgValid(c,s.v||'Permanent',ctx)&&!xNaoSac(c,'ef'))", "const L=e.campo.filter(c=>fgValid(c,s.v||'Permanent',ctx));if(!L.length){xLog(`${nm}: nada pra sacrificar", "const L=e.campo.filter(c=>fgValid(c,s.v||'Permanent',ctx)&&!xNaoSac(c,'ef'));if(!L.length){xLog(`${nm}: nada pra sacrificar", 'troca'))
+P.append(("catch(er){return false;}}).filter(xSacOk('ef'))", "case 'sacOu':{const L=e.campo.filter(c=>{try{return fgValid(c,s.v.replace('StrictlyOther','Other'),{eu:me,src:it.k||'',sv:{}});}catch(er){return false;}})", "case 'sacOu':{const L=e.campo.filter(c=>{try{return fgValid(c,s.v.replace('StrictlyOther','Other'),{eu:me,src:it.k||'',sv:{}});}catch(er){return false;}}).filter(xSacOk('ef'))", 'troca'))
+P.append(("x!=='Battle')).filter(xSacOk('ef'));", "const L=e.campo.filter(c=>xTiposC(c).some(x=>x!=='Battle'));if(!L.length)return fim();", "const L=e.campo.filter(c=>xTiposC(c).some(x=>x!=='Battle')).filter(xSacOk('ef'));if(!L.length)return fim();", 'troca'))
+P.append(("e.campo.filter(art).filter(xSacOk('ef'))", "const L=e.campo.filter(art);if(!L.length){xLog(`${it.nm}: sem artefato pra sacrificar`)", "const L=e.campo.filter(art).filter(xSacOk('ef'));if(!L.length){xLog(`${it.nm}: sem artefato pra sacrificar`)", 'troca'))
+P.append(("/* E22 sacV */", "\n        L.forEach(c=>xMorre(c));feito.push(L.length?'sacrificou '+L.map(c=>c.n).join(', '):'nada pra sacrificar');break;}", "\n        /* E22 sacV */{const L0=L.filter(c=>!xNaoSac(c,'ef'));L.length=0;L.push(...L0);}L.forEach(c=>xMorre(c));feito.push(L.length?'sacrificou '+L.map(c=>c.n).join(', '):'nada pra sacrificar');break;}", 'troca'))
+# dano não pode ser prevenido
+P.append(("if(fgSemPrev(fc,cb))return false;", "if(!fc&&!cb&&X.__dsn)for(const cp of", "if(fgSemPrev(fc,cb))return false;if(!fc&&!cb&&X.__dsn)for(const cp of", 'troca'))
+P.append(("function xEscD(tc,tu,n){if(!(n>0))return n;if(fgSemPrev(", "function xEscD(tc,tu,n){if(!(n>0))return n;", "function xEscD(tc,tu,n){if(!(n>0))return n;if(fgSemPrev(null,0))return n;", 'troca'))
+P.append(("(xPJBloq(u,a.c.n,1)&&!fgSemPrev(a.c,1))", "if(xPJBloq(u,a.c.n,1)||xPvD(null,u,a.c,1))r=0;", "if((xPJBloq(u,a.c.n,1)&&!fgSemPrev(a.c,1))||xPvD(null,u,a.c,1))r=0;", 'troca'))
+P.append(("(!xProtDe(t.c,f.c)||fgSemPrev(f.c,1))", "&&!xProtDe(t.c,f.c)&&!xSurP(t,f)&&!xPvD(t.c,null,f.c,1)", "&&(!xProtDe(t.c,f.c)||fgSemPrev(f.c,1))&&!xSurP(t,f)&&!xPvD(t.c,null,f.c,1)", 'troca'))
+P.append(("if(xPJBloq(t.slice(2),'',1)&&!fgSemPrev(", "if(xPJBloq(t.slice(2),'',1)){xLog(`${xNomeU(t.slice(2))} tem proteção: dano prevenido`);return;}", "if(xPJBloq(t.slice(2),'',1)&&!fgSemPrev(null,0)){xLog(`${xNomeU(t.slice(2))} tem proteção: dano prevenido`);return;}", 'troca'))
 
 
 def aplica(s):
