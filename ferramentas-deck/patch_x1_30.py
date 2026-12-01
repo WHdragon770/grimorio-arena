@@ -311,6 +311,37 @@ P.append(("if(s.lembSi)it.lemb=", "case 'transforma':{const c=e.campo.find(q=>q.
 "case 'transforma':{const c=e.campo.find(q=>q.k===it.k);if(c){xConv(c);if(s.lembSi)it.lemb=[...(it.lemb||[]),c];feito.push('transformou');}", 'troca'))
 
 
+# ---------- E15. Regra da lendária (704.5j): não existia. Duas+ permanentes lendárias suas com o mesmo nome: fica com uma, as outras vão pro cemitério (conta como morrer; indestrutível não impede) ----------
+P.append(("/* E15 lendária */", "if(m){xLog(c.n+' morreu');xMorre(c);mud=1;}}",
+r"""if(m){xLog(c.n+' morreu');xMorre(c);mud=1;}}
+  /* E15 lendária */if(!e.campo.some(q=>/legend rule["”]? doesn't apply/i.test(String(xInfo(q).tx||'')))){const G={};for(const c of e.campo){if(c.fd)continue;const i=xInfo(c);if(!/\bLegendary\b/.test(String(i.tipo||''))&&!(c.tok&&c.cp&&/\bLegendary\b/.test(String((xInfo(Object.assign({},c,{tok:0}))||{}).tipo||''))))continue;const nm=xNomeF(c);(G[nm]=G[nm]||[]).push(c);}
+    for(const [nm,L] of Object.entries(G)){if(L.length<2)continue;const vl=c=>(c.tok?0:100)+(c.cnt||0)*3+(c.tap?0:1)+Object.values(c.mk||{}).reduce((a,b)=>a+(+b||0),0);
+      const fica=(c)=>{for(const q of L)if(q!==c&&e.campo.includes(q)){xLog(`regra da lendária: ${nm} repetida, ${q.tok?'a ficha ':''}${q.n} foi pro cemitério`);xMorre(q);}xSobe();xPintaEu();};
+      if(XBOT){fica(L.slice().sort((a,b)=>vl(b)-vl(a))[0]);mud=1;}
+      else{X.__lendP=X.__lendP||{};const ch=L.map(q=>q.k).sort().join(',');if(X.__lendP[ch])continue;X.__lendP[ch]=1;setTimeout(async()=>{let k=null;try{k=await xEscolhe(`Regra da lendária: você controla ${L.length} ${nm}. Qual fica? (as outras vão pro cemitério)`,L.map(q=>({c:q,lado:'Seu'})));}catch(er){}const c=L.find(q=>q.k===k)||L.slice().sort((a,b)=>vl(b)-vl(a))[0];delete X.__lendP[ch];fica(c);xVarre();},200);}}}""", 'troca'))
+
+
+# ---------- E16. Achados do teste mecânica por mecânica ----------
+# a) Ultron: a ficha que vira criatura ganha os tipos Robot Villain e entra com enjoo; criatura animada com enjoo não vira pra mana
+P.append(("q.ani.ctA=", "const pg=xAplica(e,r);const q=xCopiaF(c);if(!xCri(q))xEfCarta(q,'anima',0,{p:s.p,t:s.t,kws:[],cri:1,perm:1});",
+"const pg=xAplica(e,r);const q=xCopiaF(c);if(!xCri(q)){xEfCarta(q,'anima',0,{p:s.p,t:s.t,kws:[],cri:1,perm:1});if(q.ani)q.ani.ctA=String(s.ty||'').split(',').filter(w=>w&&w!=='Creature').join(' ');}q.sk=1;", 'troca'))
+P.append(("if(c.ani&&c.ani.ctA)return", "function xSubCri(c){const i=xInfo(c);",
+"function xSubCri(c){const i=xInfo(c);if(c.ani&&c.ani.ctA)return String(c.ani.ctA).split(/\\s+/).filter(Boolean);", 'troca'))
+P.append(("if((i.cri||xCri(c))&&c.sk&&", "if(i.cri&&c.sk&&!xPT(c).kw.has('haste'))continue;",
+"if((i.cri||xCri(c))&&c.sk&&!xPT(c).kw.has('haste'))continue;", 'troca'))
+# b) Rhox Faithmender / Alhammarret's Archive / Boon Reflection: "If you would gain life, you gain twice that much life instead" (cada um dobra)
+P.append(("/* E16 dobra vida */", "if(e.__vv!=null&&e.vida>e.__vv)xGanhouVida(e.vida-e.__vv);e.__vv=e.vida;",
+"if(e.__vv!=null&&e.vida>e.__vv){/* E16 dobra vida */const kd=e.campo.filter(c=>!c.fd&&/If you would gain life, you gain twice that much life instead/i.test(String(xInfo(c).tx||''))).length;if(kd){const g=e.vida-e.__vv,ex=g*(Math.pow(2,Math.min(kd,10))-1);e.vida+=ex;xLog(`ganho de vida dobrado (${kd}x): +${g} virou +${g+ex}`);}xGanhouVida(e.vida-e.__vv);}e.__vv=e.vida;", 'troca'))
+# c) Blightsteel/Darksteel Colossus, Progenitus...: "If X would be put into a graveyard from anywhere, reveal it and shuffle it into its owner's library instead"
+P.append(("/* E16 volta pro grimório */", "for(const c of e.cem)if(/When this card is put into a graveyard from anywhere, (?:its owner shuffles",
+"/* E16 volta pro grimório */for(const c of e.cem.slice())if(/would be put into a graveyard from anywhere, (?:reveal [^.]+? and )?shuffle it into its owner's library instead/i.test(String(xInfo(c).tx||''))){e.cem.splice(e.cem.indexOf(c),1);e.bib.push(xReset(c));xEmb(e.bib);xLog(`${c.n} foi embaralhado no grimório em vez de ir pro cemitério`);mud=1;}\n   for(const c of e.cem)if(/When this card is put into a graveyard from anywhere, (?:its owner shuffles", 'troca'))
+
+
+# ---------- E17. "Whenever an opponent loses life" (Exquisite Blood, Sanguine Bond do outro lado do combo, Bloodlord...): não existia gatilho. Cada jogador vê a vida dos oponentes cair (pub) e dispara. Trava de laço infinito: 30 por turno. ----------
+P.append(("/* E17 oponente perdeu vida */", "q.forEach(d=>{if(d.id!==me)X.ops[d.id]=d.data();});xDgVigia();",
+"""const v0=X.__vOps||{};q.forEach(d=>{if(d.id!==me)X.ops[d.id]=d.data();});/* E17 oponente perdeu vida */{const nv0={};for(const [u,p] of Object.entries(X.ops)){nv0[u]=p.vida;const a=v0[u];if(a!=null&&p.vida<a&&X.eu){const dif=a-p.vida,tn=(X.sala||{}).turno||0;X.__lacoT=X.__lacoT===tn?tn:(X.__lacoN=0,tn);if(X.eu.campo.some(c=>/^Whenever an opponent loses life/im.test(xNorm(xInfo(c).tx||'',c.n)))){if(++X.__lacoN>(X.__lacoTrip?3:30)){if(!X.__lacoTrip||X.__lacoN===4){X.__lacoTrip=1;xLog('⚠ laço obrigatório sem fim (oponente perde vida → gatilho): parei o laço neste turno (30 voltas na 1ª vez, 3 nas seguintes). Na regra de papel seria empate.');}}else xGatCampo(/^Whenever an opponent loses life(?: during your turn)?, ([^\\n]+)$/im,xNomeU(u)+' perdeu '+dif+' de vida',null,null,{vida:dif,tku:u,ganhou:dif});}}}X.__vOps=nv0;}xDgVigia();""", 'troca'))
+
+
 def aplica(s):
     feitos, pulados, falhou = [], [], []
     for marca, anc, novo, modo in P:
