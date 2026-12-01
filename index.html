@@ -8571,7 +8571,7 @@ for(const nm of ['xPintaEu','xPintaOp']){const f0=eval(nm);eval(nm+'=function(..
 (function(){if(!XBOT)return;
   window.firebase=window.firebase||{firestore:{FieldValue:{arrayUnion:(...a)=>({__au:a})}}};
   window.prompt=()=>null;window.confirm=()=>true;window.alert=()=>{};
-  const DECK=new URLSearchParams(location.search).get('deck');let ocupado=0,mal=0;
+  const DECK=new URLSearchParams(location.search).get('deck');let ocupado=0,mal=0;let mkOk=0;const atv={};
   const pt=c=>xPT(c),txt=c=>String(xInfo(c).tx||'');let pref='',stAlvo='',dmgN=0;
   const qd=(tx,n)=>{try{const d=xEfeitos(tx,n).find(s=>s.op==='dano');return d?(+d.n||0):0;}catch(e){return 0;}};
   const MAL=new Set(['destroi','exila','dano','vira','volta','anula','perde','mill']),BOM=new Set(['pump','cnt','desvira','ganha','compra','ficha','busca','scry','vida','todos']);
@@ -8615,7 +8615,7 @@ for(const nm of ['xPintaEu','xPintaOp']){const f0=eval(nm);eval(nm+'=function(..
       for(const [hb,j] of hs.map((hb,j)=>[hb,j])){if(hb.pw||hb.sac||!xHabOk(c,hb))continue;const o=ops(hb.tx,c.n);if(!o.length||o.every(x=>x==='pump'))continue;
         if(!xPaga(e,xCusto(hb.mana||''),0).ok)continue;mal=o.some(x=>MAL.has(x));
         if(mal&&!(X.op&&(X.op.campo||[]).some(q=>xCri(q)))&&!/any target|player/.test(hb.tx))continue;
-        dmgN=qd(hb.tx,c.n);const n=(X.sala.pilha||[]).length;try{await xAtiva(c.k,j);}finally{mal=0;dmgN=0;}if(c.tap||(X.sala.pilha||[]).length>n)return 1;}}
+        {const kA=s.turno+'|'+c.k+'|'+j;atv[kA]=(atv[kA]||0)+1;if(atv[kA]>3)continue;}dmgN=qd(hb.tx,c.n);const n=(X.sala.pilha||[]).length;try{await xAtiva(c.k,j);}finally{mal=0;dmgN=0;}if(c.tap||(X.sala.pilha||[]).length>n)return 1;}}
     return 0;}
   async function joga(){const e=X.eu;
     if(e.ter<xTerMax()){const ts=e.mao.filter(c=>{const i=xInfo(c);return i.land&&!i.cri;});if(ts.length){await xConjura('mao',ts[0].k);return 1;}}/* E22 bot topo */{const tp=e.bib[0];if(tp&&e.ter<xTerMax()&&xInfo(tp).land&&!xInfo(tp).cri&&xTopoPode(tp)){await xTopoJoga(tp);if(!e.bib.includes(tp))return 1;}}
@@ -8646,7 +8646,7 @@ for(const nm of ['xPintaEu','xPintaOp']){const f0=eval(nm);eval(nm+'=function(..
   async function passo(){const s=X.sala,e=X.eu;if(!s||!X.un.length||!IX.size)return;
     if(!e){if(!BK.lst.some(d=>d.id===DECK))try{BK.lst=JSON.parse(parent.eval('JSON.stringify(BK.lst)'));}catch(er){}
       xComeca(DECK||(BK.lst.find(d=>d.cmd&&d.c&&d.c.length)||{}).id);return;}
-    if(!s.turno)return;if(X.fim)return;
+    if(!s.turno){if(!mkOk){mkOk=1;const nt=()=>e.mao.filter(c=>xInfo(c).land).length;for(let i=0;i<2&&(nt()<2||nt()>5);i++)xBotao('mull');const q=xMax()>2?e.mull-1:e.mull;for(let i=0;i<q&&e.mao.length;i++){const muitos=nt()>3,l=e.mao.filter(c=>!!xInfo(c).land===muitos).sort((x,y)=>muitos?0:xMVc(y)-xMVc(x));const c=l[0]||e.mao[e.mao.length-1];e.mao.splice(e.mao.indexOf(c),1);e.bib.push(c);}if(e.mull){xLog(`pôs ${q} no fundo do grimório`);xSobe();}}return;}if(X.fim)return;
     if(xMorto(e)){if(xMax()>2)return;X.fim=1;xLog('🏳 perdeu. Boa! Pra jogar de novo: Sair da sala › Jogar contra o bot.');return;}
     if(xOpsL().length&&xOpsL().every(u=>xMorto(X.ops[u]))&&xOpsL().length>=((X.sala.jog||[]).length-1)){X.fim=1;xLog('🏆 ganhou a partida. Pra revanche: Sair da sala › Jogar contra o bot.');return;}
     const P=s.pilha||[];
@@ -8666,7 +8666,9 @@ for(const nm of ['xPintaEu','xPintaOp']){const f0=eval(nm);eval(nm+'=function(..
     if(f===2){ataca();return xBotao('atkok');}
     if(f===4){while(e.mao.length>7){e.mao.sort((a,b)=>custoT(a)-custoT(b));const c=e.mao.pop();e.cem.push(xReset(c));xLog('descartou '+c.n);}xSobe();
       setTimeout(()=>xBotao('passa'),300);}}
-  setInterval(async()=>{if(ocupado)return;ocupado=1;try{await passo();}catch(er){console.log('bot',er);}ocupado=0;},1100);
+  let ocT=0,vgK='',vgT=0;setInterval(async()=>{const now=Date.now();if(ocupado){if(now-ocT>25000){console.log('bot','vigia: passo preso, soltando');ocupado=0;}return;}
+  {const s=X.sala||{};const k=[s.turno,s.vez,s.fase,(s.pilha||[]).length,s.cb,(X.eu||{}).mao&&X.eu.mao.length,(X.eu||{}).campo&&X.eu.campo.length].join();if(k!==vgK){vgK=k;vgT=now;}else if(s.turno&&s.vez===xUid()&&!s.cb&&!(s.pilha||[]).length&&now-vgT>40000&&!document.querySelector('dialog[open]')){vgT=now;console.log('bot','vigia: parado 40s, avançando');try{(s.fase||0)>=4?xBotao('passa'):xBotao('fase');}catch(er){}return;}}
+  const my=ocT=now;ocupado=1;try{await passo();}catch(er){console.log('bot',er);}if(ocT===my)ocupado=0;},1100);
 })();
 
 /* AUTO: passa sozinho até a etapa Final (botão ⏩) */
