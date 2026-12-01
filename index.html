@@ -1981,6 +1981,20 @@ function modelo(r){
   if(!m.sp&&/whenever this (?:creature|vehicle) attacks[^.\n]*create a treasure/.test(low))m.atkTes=1;
   {const g=low.match(/other ([a-z]+?)(?:e?s)? you control get \+(\d+)\/\+\d+/);if(g&&!/^(?:creature|artifact|permanent)$/.test(g[1])&&!/until end of turn/.test(low))m.anthT={t:g[1].replace(/v$/,'f'),p:+g[2]};}
   if(/creatures you control are every creature type/.test(low))m.mwood=1;
+  /* redução por cor / tipo escolhido (Ruby Medallion, Hazoret's Monument, Herald's Horn, Urza's Incubator) */
+  if(!m.dis){const q=txt.match(/(?:^|\n)(?:(?:White|Blue|Black|Red|Green) )?(creature |artifact |noncreature )?spells(?: you cast)?(?: of the chosen type)? cost \{(\d+)\} less to cast/i);if(q)m.dis=[{'creature ':'c','artifact ':'a','noncreature ':'n'}[(q[1]||'').toLowerCase()]||'*',+q[2]];}
+  /* compra que gira toda volta: Rhystic Study, Mystic Remora, Black Market Connections, dano de combate compra */
+  if(!m.cada&&(/whenever an opponent casts a (?:noncreature )?spell, you may draw a card/.test(low)||/buy information[^\n]*draw a card/.test(low)||/whenever (?:a|one or more) creatures? you control deals? combat damage to a player, (?:you may )?draw a card/.test(low)))m.cada=1;
+  /* encantamento puxa carta (Enchantress) */
+  if(!m.gat&&/whenever you cast an enchantment spell, (?:you may )?draw a card/.test(low))m.gat={t:'e',cast:1};
+  /* aura de terreno que dá mana extra (Wild Growth, Utopia Sprawl, Overgrowth, Fertile Ground) */
+  if(!m.mana){const q=txt.match(/whenever enchanted (?:land|Forest|Island|Swamp|Mountain|Plains) is tapped for mana, its controller adds an additional (one mana[^.\n]*|(?:\{[^}]+\})+)/i);if(q){m.mana=/^one mana/i.test(q[1])?1:(q[1].match(/\{/g)||[]).length;m.cor=/any color|chosen color/i.test(q[1])?ANY:corDe(q[1]);}}
+  /* equipamento/aura que dá poder: vai na criatura principal (Rancor, Ancestral Mask, Sword of ...) */
+  {const q=txt.match(/(?:Equipped|Enchanted) creature gets \+(\d+)\/\+\d+( for each)?/);if(q&&!m.cri)m.eqB=q[2]?(+q[1])*2:+q[1];}
+  /* dobra fichas (Doubling Season, Parallel Lives, Anointed Procession) */
+  if(/(?:create|creates) twice that many (?:of those )?tokens/.test(low))m.dobraT=1;
+  /* haste pra todas (Rhythm of the Wild riot, Concordant Crossroads) */
+  if(/(?:creatures you control|nontoken creatures you control|all creatures) have (?:haste|riot)/.test(low))m.hasteT=1;
   m.chg=/(?:^|\n)changeling\b/.test(low)?1:0;
   if(/tap two untapped artifacts you control: untap target artifact/.test(low))m.omen=1;
   if(/(?:^|\n)convoke\b/.test(low))m.cvk=1;
@@ -2085,7 +2099,7 @@ const CLAUSULAS=[
  [/(?:destroy|exile) target|deals? [^.]*damage to (?:target|any)|tap target creature|put a \+1\/\+1 counter on target creature you control, then it deals/i,m=>m.rem||m.remEtb||m.remAtk],
  [/hexproof|\bward\b|shroud/i,m=>m.pr||m.hexA||m.hexAO||m.hexC||m.boots||m.wardAO||m.hex||m.ward],
  [/indestructible/i,m=>m.ind||m.indA||m.indC||m.pr],
- [/equip \{|equipped creature/i,m=>m.boots],
+ [/equip \{|equipped creature/i,m=>m.boots||m.eqB],
  [/create (?:a|one|two|\d+) [^.]*(?:token|treasure)|whenever an opponent draws a card/i,m=>m.tok||m.morte||m.tithe],
  [/more than meets the eye|convert/i,m=>m.mtmte],
  [/power is equal to the number of artifacts/i,m=>m.bronze],
@@ -2096,7 +2110,8 @@ const CLAUSULAS=[
  [/activate only if you control three or more artifacts/i,m=>m.opal],
  [/^exile .*protection\.?$|^exile teferi/i,m=>m.pr],
  [/distribute four \+1\/\+1 counters/i,m=>m.p>=8],
-[/other artifact creatures you control have haste|gain haste until end of turn/i,m=>m.hasteA||m.wake],
+[/other artifact creatures you control have haste|gain haste until end of turn/i,m=>m.hasteA||m.hasteT||m.wake],
+  [/(?:Equipped|Enchanted) creature gets \+\d/,m=>m.eqB],[/twice that many (?:of those )?tokens/i,m=>m.dobraT],
  [/when this creature dies, you may draw a card/i,m=>m.mdraw],
  [/costs \{1\} less to cast for each attacking creature/i,m=>m.idol],
  [/deals combat damage to a player, you may cast your commander/i,m=>m.geode],
@@ -2184,7 +2199,7 @@ function rotulo(m){
 /* carta com texto que o motor nao leu */
 function naoModelado(m){
   if(m.land||!m.txt||m.r||(m.cri&&m.p>0))return false;
-  if(m.mana||m.ramp||m.dis||m.dr||m.sham||m.ret||m.gat||m.cada||m.tok||m.tome||m.slate||m.me||m.ugin||m.uin||m.opal||m.amber||m.myco||m.metal||m.bronze||m.magnus||m.tithe||m.pr||m.rem||m.remEtb||m.remAtk||m.wip||m.wake||m.iron||m.tut||m.hexA||m.hexAO||m.hexC||m.boots||m.indA||m.indC||m.wardAO||m.clock||m.clamp||m.plat||m.morte||m.mwood||m.omen||m.rb||m.rav||m.cam||m.drT||m.tapTes||m.atkTes||m.ndl||m.hearse||m.lant||m.reani||m.regrow||m.daMao||m.casc||m.landf||m.tes||m.dreno||m.aris||m.mill||m.loot||m.doGy)return false;
+  if(m.mana||m.ramp||m.dis||m.dr||m.sham||m.ret||m.gat||m.cada||m.tok||m.tome||m.slate||m.me||m.ugin||m.uin||m.opal||m.amber||m.myco||m.metal||m.bronze||m.magnus||m.tithe||m.pr||m.rem||m.remEtb||m.remAtk||m.wip||m.wake||m.iron||m.tut||m.hexA||m.hexAO||m.hexC||m.boots||m.indA||m.indC||m.wardAO||m.clock||m.clamp||m.plat||m.morte||m.mwood||m.omen||m.rb||m.rav||m.cam||m.drT||m.tapTes||m.atkTes||m.ndl||m.hearse||m.hasteT||m.eqB||m.dobraT||m.lant||m.reani||m.regrow||m.daMao||m.casc||m.landf||m.tes||m.dreno||m.aris||m.mill||m.loot||m.doGy)return false;
   return m.txt.replace(/\b(Flying|Haste|Vigilance|Trample|Reach|Lifelink|Menace|First strike|Double strike|Deathtouch|Indestructible|Defender|Hexproof|Ward \{\d\})\b[,\s]*/gi,'').trim().length>0;
 }
 
@@ -2266,7 +2281,7 @@ function jogo(D,base,R,T,ops){
     const c=M[n];
     for(const b of bat){if(b===n||!M[b].gat)continue;const g=M[b].gat;
       if(g.cast&&!lanc)continue;
-      const ok=g.t==='*'||(g.t==='c'&&c.cri)||(g.t==='a'&&c.a)||(g.t==='ac'&&c.a&&c.cri)||(g.t==='h'&&c.hist)||(g.t==='n'&&!c.cri);
+      const ok=g.t==='*'||(g.t==='c'&&c.cri)||(g.t==='a'&&c.a)||(g.t==='ac'&&c.a&&c.cri)||(g.t==='h'&&c.hist)||(g.t==='n'&&!c.cri)||(g.t==='e'&&c.ench);
       if(!ok)continue;
       if(g.uma){if(est.uma)continue;est.uma=1;}
       compra(1);
@@ -2683,10 +2698,11 @@ function arena(Ds,seed,cfg){
   const vivos=()=>P.filter(p=>p.vivo);
   const opsDe=p=>P.filter(o=>o.vivo&&o!==p);
   const tem=(p,f)=>p.perm.some(x=>!x.tok&&p.M[x.i][f]);
+  const eqB=p=>{let s=0;for(const x of p.perm)if(!x.tok&&p.M[x.i].eqB)s+=p.M[x.i].eqB;return s;};
   const anth=p=>{let s=0;for(const x of p.perm)if(!x.tok&&p.M[x.i].anth)s+=p.M[x.i].anth;return s;};
   const ehTipo=(p,x,t)=>!x.tok&&(p.M[x.i].chg||(p.M[x.i].tl||'').toLowerCase().includes(t)||tem(p,'mwood'));
   const anthT=(p,x)=>{let s=0;for(const y of p.perm){if(y.tok||y===x)continue;const a=p.M[y.i].anthT;if(a&&ehTipo(p,x,a.t))s+=a.p;}return s;};
-  const poderDe=(p,x)=>{if(!x.cri)return 0;const m=x.tok?null:p.M[x.i];let b=x.p;if(m&&m.bronze)b=p.perm.filter(y=>!y.tok&&p.M[y.i].a).length;let v=Math.max(0,b+anth(p)+anthT(p,x)+(x.tmp||0));if(m&&m.ds)v*=2;return v;};
+  const poderDe=(p,x)=>{if(!x.cri)return 0;const m=x.tok?null:p.M[x.i];let b=x.p;if(m&&m.bronze)b=p.perm.filter(y=>!y.tok&&p.M[y.i].a).length;let v=Math.max(0,b+anth(p)+anthT(p,x)+(x.tmp||0)+(x===p.perm.find(y=>y.cri)?eqB(p):0));if(m&&m.ds)v*=2;return v;};
   const resDe=(p,x)=>x.t+anth(p)+(x.tmp||0)-(x.dano||0);
   const forca=p=>{let s=0;for(const x of p.perm)if(x.cri)s+=poderDe(p,x);return s;};
   const nomeC=(p,i)=>p.M[i].frente||p.M[i].nome;
@@ -2758,10 +2774,10 @@ function arena(Ds,seed,cfg){
   /* ---------- permanentes e morte ---------- */
   function entra(p,i,ehCmd){
     const m=p.M[i];
-    const x={i,cri:!!m.cri,p:m.p||0,t:m.t||0,sick:!(m.has||(m.a&&m.cri&&tem(p,'hasteA'))),tap:false,cmd:!!ehCmd,tok:false};
+    const x={i,cri:!!m.cri,p:m.p||0,t:m.t||0,sick:!(m.has||tem(p,'hasteT')||(m.a&&m.cri&&tem(p,'hasteA'))),tap:false,cmd:!!ehCmd,tok:false};
     p.perm.push(x);return x;
   }
-  function ficha(p,n,pw,tg,nome){for(let j=0;j<n;j++)p.perm.push({i:-1,nome:nome||`Ficha ${pw}/${tg}`,cri:true,p:pw,t:tg,sick:true,tap:false,tok:true});}
+  function ficha(p,n,pw,tg,nome){if(tem(p,'dobraT'))n*=2;for(let j=0;j<n;j++)p.perm.push({i:-1,nome:nome||`Ficha ${pw}/${tg}`,cri:true,p:pw,t:tg,sick:true,tap:false,tok:true});}
   function drena(p,n){for(const o of opsDe(p)){o.vida-=n;o.ultDano=p.k;p.st.dano+=n;o.st.danoRec+=n;}}
   function forteGy(p,soCri){let b=-1,bv=-1;for(const j of p.gy){const c=p.M[j];if(c.land||c.sp||(soCri&&!c.cri))continue;const v=(c.cmc||0)+(c.p||0)*0.5+(c.cada||c.gat||c.dis?3:0);if(v>bv){bv=v;b=j;}}
     if(!soCri)for(const j of p.gy){const c=p.M[j];if(c.sp&&!c.r&&b<0)b=j;}return b;}
