@@ -1663,7 +1663,7 @@ Grimório Arena</div>
   <div class="painel conceito">
     <h3>Conceito do deck</h3>
     <p class="nota">Conte a ideia do deck. As trocas vão seguir isso: carta que encaixa no conceito pesa mais pra entrar e menos pra sair.</p>
-    <label for="t-ideia">Qual é a ideia?<textarea id="t-ideia" rows="3" placeholder="Ex.: criaturas artefato grandes; o comandante ataca e joga artefato da mão direto no campo"></textarea></label>
+    <label for="t-ideia">Qual é a ideia?<textarea id="t-ideia" rows="3" placeholder="Ex.: tribal de anões com tesouros; ou criaturas artefato grandes e o comandante joga artefato da mão direto no campo"></textarea></label>
     <div><span class="rot">Temas (leio da ideia, clique pra ligar ou desligar)</span><div class="linha chips" id="t-tags"></div></div>
     <div class="linha">
       <label class="inline" for="t-rigor">Seguir o conceito<select id="t-rigor"><option value="prefere" selected>Preferir (aceita fora se ganhar bem)</option><option value="so">Só dentro do conceito</option><option value="livre">Livre (só o resultado)</option></select></label>
@@ -2614,9 +2614,26 @@ const CONC=[
  ['Remoção','f',/remo[cç][aã]o|remov/i,m=>!!(m.rem||m.remEtb||m.wip)],
  ['Contra-mágica','f',/contra-?m[aá]gica|counterspell/i,m=>!!(m.pr&&m.pr.ctr)],
  ['Proteção','f',/prote[cç]|hexproof|indestrut/i,m=>/hexproof|indestructible|protection|shroud/i.test(m.txt||'')],
+ ['Tesouros','t',/tesouro|treasure/i,m=>/treasure/i.test(m.txt||'')],
 ];
-const lerConceito=t=>CONC.filter(c=>c[2].test(t||'')).map(c=>c[0]);
-function encaixa(m,tags){if(!tags||!tags.length||m.land)return 1;const T=CONC.filter(c=>tags.includes(c[0])),tm=T.filter(c=>c[1]==='t');
+/* tribo: tag "Tribo:dwarf" = criatura do tipo, changeling ou carta que cita o tipo */
+const TRIBOS=[['dwarf',/an[aã]o|an[õo]es|dwarf|dwarves/],['elf',/elfos?|elves|\belf\b/],['goblin',/goblin/],['zombie',/zumbis?|zombie/],['vampire',/vampir/],['dragon',/drag[aãõo]+e?s?\b|dragon/],['angel',/anjos?|angel/],['human',/humanos?|human/],['soldier',/soldados?|soldier/],['pirate',/piratas?|pirate/],['dinosaur',/dinossauros?|dinosaur/],['merfolk',/trit[aõ]o|trit[õo]es|merfolk/],['cat',/\bgatos?\b|\bcats?\b/],['wolf',/\blobos?\b|wolf|wolves/],['spirit',/esp[ií]ritos?|spirit/],['sliver',/sliver/],['faerie',/fadas?|faerie/],['rat',/\bratos?\b|\brats?\b/],['knight',/cavaleiros?|knight/],['elemental',/elementa/],['wizard',/magos?\b|wizard/],['warrior',/guerreir|warrior/],['snake',/cobras?|serpente|snake/],['squirrel',/esquilo|squirrel/]];
+let TRIBO_EU='';
+const triboRx=x=>new RegExp('\\b(?:'+x+'s?|'+x.replace(/f$/,'ves')+')\\b','i');
+const triboFn=x=>{const r=triboRx(x);return m=>r.test(m.tl||'')||/(?:^|\n)changeling|every creature type|choose a creature type|creature type of your choice/i.test(m.txt||'')||r.test((m.txt||'').replace(/\([^)]*\)/g,''));};
+const concDe=tags=>[...CONC.filter(c=>tags.includes(c[0])),...tags.filter(t=>/^Tribo:/.test(t)).map(t=>[t,'t',null,triboFn(t.slice(6))])];
+const tagNome=t=>String(t).replace(/^Tribo:(.)(.*)/,(_,a,b)=>'Tribo: '+a.toUpperCase()+b);
+const lerConceito=t=>{const o=CONC.filter(c=>c[2].test(t||'')).map(c=>c[0]);const l=(t||'').toLowerCase();
+  for(const [en,rx] of TRIBOS)if(rx.test(l))o.push('Tribo:'+en);
+  const tbe=TRIBO_EU||(typeof EU!=='undefined'&&EU?triboDe(EU):'');
+  if(/tribal|tribo/.test(l)&&tbe&&!o.some(x=>/^Tribo:/.test(x)))o.push('Tribo:'+tbe);
+  if(o.some(x=>/^Tribo:/.test(x))){const k=o.indexOf('Criaturas');if(k>=0&&!/\bcriaturas?\b/.test(l.replace(/tribal/,'')))o.splice(k,1);}
+  return [...new Set(o)];};
+/* tribo do comandante (bonus/tesouro de tipo) ou tipo que aparece em 8+ criaturas */
+function triboDe(D){if(!D)return'';const c=D.cmd&&D.M[D.cmd.i];if(c){const t=(c.anthT&&c.anthT.t)||c.tapTes;if(t&&!/^creature$/.test(t))return t;}
+  const n=new Map();for(const i of D.base){const m=D.M[i];if(!m.cri||!/—/.test(m.tl||''))continue;for(const w of m.tl.split('—')[1].trim().toLowerCase().split(/\s+/))n.set(w,(n.get(w)||0)+1);}
+  const b=[...n.entries()].sort((a,b)=>b[1]-a[1])[0];return b&&b[1]>=8?b[0]:'';}
+function encaixa(m,tags){if(!tags||!tags.length||m.land)return 1;const T=concDe(tags),tm=T.filter(c=>c[1]==='t');
   return (tm.length?tm:T).some(c=>c[3](m))?1:0;}
 /* mais candidatas: as mais usadas nos decks da mesa (na identidade de cor) + as que ele quer testar */
 function maisCand(D,nomes,achar,extras){const ci=D.cmd?(D.M[D.cmd.i].ci||''):'WUBRG',tem=new Set(D.base.map(i=>D.M[i].nome)),ja=new Set(D.cand.map(i=>D.M[i].nome)),ex=[];
@@ -2628,7 +2645,7 @@ function popularOps(Ops){const c=new Map();for(const D of Ops)for(const n of new
   return [...c.entries()].filter(x=>x[1]>=3).sort((a,b)=>b[1]-a[1]).slice(0,80).map(x=>x[0]);}
 function popular(listas){const c=new Map();for(const t of listas)for(const it of new Map(parseLista(t).map(x=>[x.nome,x])).values())c.set(it.nome,(c.get(it.nome)||0)+1);
   return [...c.entries()].filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);}
-if(typeof module!=='undefined')module.exports={popularOps,CONC,lerConceito,encaixa,maisCand,popular,norm,parseLista,modelo,monta,simula,analise,corrida,rotulo,naoModelado,parseCusto,PODS,ARQ,STAPLES,lote,placar,jogo,rngDe};
+if(typeof module!=='undefined')module.exports={popularOps,CONC,lerConceito,encaixa,triboDe,maisCand,popular,norm,parseLista,modelo,monta,simula,analise,corrida,rotulo,naoModelado,parseCusto,PODS,ARQ,STAPLES,lote,placar,jogo,rngDe};
 if(typeof self!=='undefined'&&typeof window==='undefined'&&typeof module==='undefined'){
   self.onmessage=e=>{const{id,tipo,D,N,seed,cfg}=e.data;
     try{let r;
@@ -3262,11 +3279,15 @@ const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 const f1=n=>Number(n).toFixed(1).replace('.',','),pct=n=>Math.round(n*100)+'%',pp=n=>(n>=0?'+':'')+f1(n*100);
 const brl=n=>'R$ '+Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const st={get(k,d){try{const v=localStorage.getItem('ga_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('ga_'+k,JSON.stringify(v));}catch(e){}}};
-let COTA=5.82;
+let DOLAR=5.82,PBASE='liga';try{PBASE=localStorage.getItem('ga_pbase')||'liga'}catch(e){}
+/* Liga: o preço da LigaMagic fica perto de 45% do Scryfall convertido (média medida 01/12) */
+const PFATOR={liga:.45,scry:1};let COTA=DOLAR*PFATOR[PBASE];
+function poeBase(b){PBASE=PFATOR[b]?b:'liga';try{localStorage.setItem('ga_pbase',PBASE)}catch(e){}COTA=DOLAR*PFATOR[PBASE];try{if(EU)pintaDeck();}catch(e){}if(typeof aba==='function'){try{aba();}catch(e){}}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pbase]');if(b){e.preventDefault();poeBase(b.dataset.pbase);}});
 /* dólar ao vivo (AwesomeAPI); 5.82 = do dia da publicação, só se falhar */
-(async()=>{try{const c=JSON.parse(localStorage.getItem('ga_cota')||'null');if(c&&Date.now()-c.t<36e5&&c.v>0){COTA=c.v;return;}}catch(e){}
+(async()=>{try{const c=JSON.parse(localStorage.getItem('ga_cota')||'null');if(c&&Date.now()-c.t<36e5&&c.v>0){DOLAR=c.v;COTA=DOLAR*PFATOR[PBASE];return;}}catch(e){}
   try{const r=await fetch('https://economia.awesomeapi.com.br/json/last/USD-BRL'),j=await r.json(),v=+j.USDBRL.bid;if(!(v>0))return;
-    const mud=Math.abs(v-COTA)>.005;COTA=v;try{localStorage.setItem('ga_cota',JSON.stringify({v,t:Date.now()}));}catch(e){}
+    const mud=Math.abs(v-DOLAR)>.005;DOLAR=v;COTA=DOLAR*PFATOR[PBASE];try{localStorage.setItem('ga_cota',JSON.stringify({v,t:Date.now()}));}catch(e){}
     if(mud&&typeof aba==='function'){try{aba();}catch(e){}}}catch(e){}})();
 const ligaURL=n=>'https://www.ligamagic.com.br/?view=cards/card&card='+encodeURIComponent(String(n).split(' // ')[0]);
 /* fila única do Scryfall: no máximo 2 por segundo, espera e tenta de novo se vier 429 */
@@ -3412,7 +3433,7 @@ async function abreFicha(nome){
     <div class="ff-bloco pt"><span class="rot">Em português <span class="fraca" id="ff-orig">${tem?'· texto oficial impresso':tr?'· tradução automática':''}</span></span>
      ${tem&&of.l?`<p class="nota">${h(of.l)}</p>`:''}<p class="texto" id="ff-pt">${tem?ptTxt(of.t):tr?ptTxt(tr):r[6]?'<span class="fraca">Traduzindo…</span>':'<span class="fraca">sem texto</span>'}</p></div>
     <div class="linha"><span class="chip-f f-${slug(ro.k)}">${h(ro.k)}</span><span class="nota">${h(ro.d)}</span></div>
-    <p class="nota">${usd?`${brl(usd*COTA)} <span class="fraca">(US$ ${usd.toFixed(2)} no Scryfall)</span>`:'sem preço'}</p>
+    <p class="nota">${usd?`${brl(usd*COTA)} <span class="fraca">(${PBASE==='liga'?'estimado Liga · ':''}US$ ${usd.toFixed(2)} no Scryfall)</span>`:'sem preço'}</p>
     <div class="linha links"><a href="https://scryfall.com/search?q=!%22${q}%22" target="_blank" rel="noopener">Scryfall</a><a href="https://www.ligamagic.com.br/?view=cards/card&card=${q}" target="_blank" rel="noopener">LigaMagic</a><a href="https://edhrec.com/cards/${slugE(en)}" target="_blank" rel="noopener">EDHREC</a><a href="https://moxfield.com/search?q=${q}" target="_blank" rel="noopener">Moxfield</a></div>
    </div>`;
   $('#ficha').hidden=false;$('#ficha-x').focus();
@@ -3504,7 +3525,7 @@ function pintaDeck(){
   $('#d-titulo').textContent=D.cmd?cmdNome(D):'Seu deck';
   $('#d-sub').innerHTML=`${pips(corDeck(D))} ${h(pf.arq)} · bracket estimado ${pf.br} · ${pf.gc} game changer${pf.gc===1?'':'s'}${pf.combos.length?' · combo: '+h(pf.combos.map(c=>c.join(' + ')).join('; ')):''}`;
   $('#d-kpis').innerHTML=[
-    (()=>{const P=precoEU(D);return ['Preço do deck',brl(P.s*COTA),P.lo<P.hi?`mais baratas ${brl(P.lo*COTA)} · mais caras ${brl(P.hi*COTA)}`:`US$ ${P.s.toFixed(0)} · dólar a ${f1(COTA)}`];})(),
+    (()=>{const P=precoEU(D);return ['Preço do deck',brl(P.s*COTA),`${P.lo<P.hi?`mais baratas ${brl(P.lo*COTA)} · mais caras ${brl(P.hi*COTA)}`:`US$ ${P.s.toFixed(0)} · dólar a ${f1(DOLAR)}`}<br>${PBASE==='liga'?'estimado pela Liga · <a href="#" data-pbase="scry">ver no Scryfall</a>':'Scryfall em reais · <a href="#" data-pbase="liga">ver estimado da Liga</a>'}`];})(),
     ['Terrenos',pf.terr,`${pf.ramp} de ramp/pedra`],
     ['MV médio',f1(pf.mvm),'sem contar terreno'],
     ['Remoção + wipe',pf.rem+pf.wip,`${pf.ctr} contra-mágica${pf.ctr===1?'':'s'}`],
@@ -3588,12 +3609,12 @@ function pintaAnalise(){
   <div class="duas">
     <div class="painel"><h3>Contra cada deck</h3><p class="nota">Sua vitória nas partidas em que ele estava na mesa. Ponto vermelho = quantas vezes foi ele quem te tirou.</p>
       <div class="vs">${vs.map(x=>`<div class="vs-l"><span class="n">${h(x.nome)}</span><div class="trilho"><i style="width:${(x.wr*100).toFixed(0)}%" class="${x.wr<ref*.8?'ruim':x.wr>ref*1.28?'bom':''}"></i><b class="ref" style="left:25%"></b></div><span class="mono">${pct(x.wr)}</span><span class="mono mat" title="vezes que te tirou">${x.mat?'● '+x.mat:''}</span></div>`).join('')}</div></div>
-    <div class="painel"><h3>Como você perde</h3>${causas.map(([k,n])=>`<div class="vs-l"><span class="n">${h(k)}</span><div class="trilho"><i class="ruim" style="width:${(n/R.n*100).toFixed(0)}%"></i></div><span class="mono">${pct(n/R.n)}</span></div>`).join('')}
+    <div class="painel"><h3>Como você perde</h3><p class="nota">Nas partidas que você perdeu, o que aconteceu primeiro.</p>${causas.map(([k,n])=>`<div class="vs-l"><span class="n">${h(k)}</span><div class="trilho"><i class="ruim" style="width:${(n/R.n*100).toFixed(0)}%"></i></div><span class="mono">${pct(n/R.n)}</span></div>`).join('')}
       <h3 style="margin-top:14px">Turno das suas vitórias</h3>
       <div class="curva baixa">${porT.map(([t,n])=>`<div class="col"><span class="v">${n}</span><i style="height:${(n/mxT*100).toFixed(0)}%"></i><span class="k">${t}</span></div>`).join('')}</div></div>
   </div>
-  <div class="painel"><h3>Cartas que mais ajudam</h3><p class="nota">Igual ao 17lands: vitória nas partidas em que a carta passou pela sua mão, contra as partidas em que não passou. Impacto em pontos percentuais.</p>${tabCartas(top)}</div>
-  <div class="painel"><h3>Cartas que menos ajudam</h3><p class="nota">Candidatas a sair. Com poucas partidas o ruído é de uns ±${f1(100/Math.sqrt(R.n*.3))} pontos, então rode 1000 antes de cortar.</p>${tabCartas(pior)}</div>
+  <div class="painel"><h3>Cartas que mais ajudam</h3><p class="nota">Compara quanto você ganha quando a carta chegou na sua mão com quando ela não apareceu. Vista = em quantas partidas ela apareceu. Impacto positivo = com ela você ganha mais. Lançada = quantas vezes você conseguiu jogar.</p>${tabCartas(top)}</div>
+  <div class="painel"><h3>Cartas que menos ajudam</h3><p class="nota">Candidatas a sair: com elas na mão você ganha menos. Só por sorte o número já varia uns ${f1(100/Math.sqrt(R.n*.3))} pontos pra cima ou pra baixo, então rode 1000 partidas antes de cortar.</p>${tabCartas(pior)}</div>
   ${presas.length?`<div class="painel"><h3>Presas na mão</h3><p class="nota">Ficaram na mão até o fim em boa parte das partidas: caras demais, sem cor, ou o motor não achou uso.</p><div class="linha">${presas.map(c=>`<button class="chip" data-carta="${h(M[c.i].nome)}">${h(M[c.i].frente)} <span class="fraca">${pct(c.presa)}</span></button>`).join('')}</div></div>`:''}
   ${guard.length?`<div class="painel"><h3>Guardadas pra reagir</h3><p class="nota">Respostas que só saem quando um oponente faz algo; ficar na mão até o fim é normal nelas.</p><div class="linha">${guard.map(c=>`<button class="chip" data-carta="${h(M[c.i].nome)}">${h(M[c.i].frente)} <span class="fraca">${pct(c.presa)}</span></button>`).join('')}</div></div>`:''}
   <p class="nota fraca">O motor joga no estilo mesão casual: lança o que vale mais, ataca quem dá pra matar ou quem está na frente, segura remoção instantânea pro maior atacante e contra-mágica pro que for perigoso. Combos de 2 ou 3 cartas conhecidos (${COMBOS.length}) ganham a mesa na hora. Não lê interação fina de cada carta.</p>`;
@@ -3616,8 +3637,8 @@ async function trocas(){
   try{
     const r=await roda('trocas',{Dv:limpo(EU),Ops:Ops.map(limpo),N,seed:777,pares,nOp:RES.nOp},(f,p)=>barra(true,`${f} · ${Math.round(p*pares.length)} de ${pares.length}`,p));
     r.sort((a,b)=>b.d-a.d);
-    $('#a-troca-saida').innerHTML=`<div class="painel"><h3>Trocas testadas</h3><p class="nota">Mesmas ${N} partidas, mesmas mãos, só a carta trocada. "Confirmada" = ganho maior que 1,5× o ruído.${pc.size?' Peças de combo do deck não entram no teste.':''}</p>
-      <div class="rola"><table class="tab"><thead><tr><th>Sai</th><th>Entra</th><th>Diferença</th><th>Ruído</th><th>Deck fica</th><th></th></tr></thead><tbody>${r.map(t=>`<tr><td><button class="lnk" data-carta="${h(M[t.sai].nome)}">${h(t.nSai)}</button></td><td><button class="lnk" data-carta="${h(M[t.entra].nome)}">${h(t.nEntra)}</button></td><td class="mono ${t.d>0?'bom':'ruim'}">${(t.d>=0?'+':'')+f1(t.d)} pts</td><td class="mono fraca">±${f1(t.se)}</td><td class="mono">${(()=>{const P=precoEU(EU).s,v=P-precoCarta(M[t.sai].nome,deckDeEU(EU))+precoCarta(M[t.entra].nome);return brl(v*COTA)+` <small class="${v>P?'ruim':'bom'}">${v>=P?'+':'−'}${brl(Math.abs(v-P)*COTA)}</small>`;})()}</td><td>${t.ok?'<span class="tag t-bom">confirmada</span>':''}</td></tr>`).join('')}</tbody></table></div></div>`;
+    $('#a-troca-saida').innerHTML=`<div class="painel"><h3>Trocas testadas</h3><p class="nota">Joga as mesmas ${N} partidas, com as mesmas mãos, trocando só essa carta. Diferença = quanto a vitória sobe ou desce. Margem = quanto pode ser só sorte. "Confirmada" = subiu bem mais que a margem.${pc.size?' Peças de combo do deck não entram no teste.':''}</p>
+      <div class="rola"><table class="tab"><thead><tr><th>Sai</th><th>Entra</th><th>Diferença</th><th>Margem (sorte)</th><th>Deck fica</th><th></th></tr></thead><tbody>${r.map(t=>`<tr><td><button class="lnk" data-carta="${h(M[t.sai].nome)}">${h(t.nSai)}</button></td><td><button class="lnk" data-carta="${h(M[t.entra].nome)}">${h(t.nEntra)}</button></td><td class="mono ${t.d>0?'bom':'ruim'}">${(t.d>=0?'+':'')+f1(t.d)} pts</td><td class="mono fraca">±${f1(t.se)}</td><td class="mono">${(()=>{const P=precoEU(EU).s,v=P-precoCarta(M[t.sai].nome,deckDeEU(EU))+precoCarta(M[t.entra].nome);return brl(v*COTA)+` <small class="${v>P?'ruim':'bom'}">${v>=P?'+':'−'}${brl(Math.abs(v-P)*COTA)}</small>`;})()}</td><td>${t.ok?'<span class="tag t-bom">confirmada</span>':''}</td></tr>`).join('')}</tbody></table></div></div>`;
   }catch(e){$('#a-troca-saida').textContent='Erro: '+e;}
   barra(false);$('#a-trocas').disabled=false;
 }
@@ -3811,7 +3832,8 @@ let TAGS=null;
 const lsG=k=>{try{return localStorage.getItem('ga_'+k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem('ga_'+k,v)}catch(e){}};
 const listaNomes=t=>(t||'').split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean);
 function lerConc(){const ideia=$('#t-ideia').value.trim();if(!TAGS)TAGS=lerConceito(ideia);return{ideia,tags:TAGS.slice(),rigor:$('#t-rigor').value};}
-function pintaTags(){const box=$('#t-tags');box.innerHTML=CONC.map(c=>`<button class="chip${TAGS.includes(c[0])?' on':''}" data-t="${h(c[0])}" aria-pressed="${TAGS.includes(c[0])}">${h(c[0])}</button>`).join('');
+function pintaTags(){const box=$('#t-tags');TRIBO_EU=triboDe(EU);const tb=[...new Set([...(TRIBO_EU?['Tribo:'+TRIBO_EU]:[]),...TAGS.filter(t=>/^Tribo:/.test(t))])];
+  box.innerHTML=[...CONC.map(c=>c[0]),...tb].map(c=>`<button class="chip${TAGS.includes(c)?' on':''}" data-t="${h(c)}" aria-pressed="${TAGS.includes(c)}">${h(tagNome(c))}</button>`).join('');
   box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=b.dataset.t;TAGS=TAGS.includes(t)?TAGS.filter(x=>x!==t):[...TAGS,t];lsS('tags',JSON.stringify(TAGS));pintaTags();});ader();}
 function ader(){const el=$('#t-ader');if(!EU||!TAGS){el.textContent='';return;}const nl=EU.base.filter(i=>!EU.M[i].land&&!(EU.cmd&&i===EU.cmd.i));
   if(!TAGS.length){el.textContent='Sem tema marcado: as trocas olham só o resultado.';return;}
@@ -3876,12 +3898,12 @@ function desenhaEstudo(E){
   let html='';
   if(K.tags.length||K.ideia){const A=E.ader;
     html+=`<div class="painel relat conc-res"><h3>Conceito usado neste estudo</h3>${K.ideia?`<blockquote class="ideia">${h(K.ideia)}</blockquote>`:''}
-    <div class="linha chips">${K.tags.map(t=>`<span class="chip on">${h(t)}</span>`).join('')}<span class="nota">Regra: ${RG[K.rigor]||K.rigor}</span></div>
+    <div class="linha chips">${K.tags.map(t=>`<span class="chip on">${h(tagNome(t))}</span>`).join('')}<span class="nota">Regra: ${RG[K.rigor]||K.rigor}</span></div>
     ${A?`<p>Cartas no conceito: <b>${A.antes} de ${A.n}</b> hoje, <b class="bom">${A.depois} de ${A.n}</b> com as trocas.</p>`:''}
     <p class="nota fraca">${K.rigor==='so'?'Carta do conceito só sai se entrar outra do conceito.':K.rigor==='prefere'?'Carta do conceito precisa render 2 pts a mais pra ser cortada, e quem encaixa ganha 1,5 pt de vantagem na escolha.':'O conceito só aparece como etiqueta; quem decide é o resultado.'}${K.prot&&K.prot.length?' Cartas travadas por você não entraram no corte.':''}</p></div>`;}
   /* 1. resposta curta */
   html+=`<div class="painel relat"><h3>Resposta curta</h3>`;
-  if(!n){html+=`<p class="veredito">Nenhuma troca passou do ruído. Na mesa típica a lista vence <b>${pct(T.vence)}</b> (justo é ${pct(ref)}) e nenhuma das ${E.cs.length} candidatas melhorou isso com segurança.</p>`;}
+  if(!n){html+=`<p class="veredito">Nenhuma troca melhorou mais do que a sorte explica. Na mesa típica a lista vence <b>${pct(T.vence)}</b> (justo é ${pct(ref)}) e nenhuma das ${E.cs.length} candidatas melhorou isso com segurança.</p>`;}
   else{const fim=ult.vence;
     html+=`<p class="veredito">Na mesa típica sua lista vence <b>${pct(T.vence)}</b>. Com ${n===1?'a troca':'as '+n+' trocas'} abaixo, <b class="bom">${pct(fim)}</b> (justo é ${pct(ref)}).</p>
     <div class="rola"><table class="tab az"><thead><tr><th>#</th><th>Sai</th><th>Entra</th><th>US$</th><th>Conceito</th><th>Por que, em uma linha</th></tr></thead><tbody>
@@ -3926,7 +3948,7 @@ function desenhaEstudo(E){
 
   /* 3. grade */
   const mx=Math.max(1,...E.grade.flat().map(c=>Math.abs(c.d)));
-  html+=`<div class="painel relat"><h3>Trocas testadas</h3><p class="nota">As ${E.fracas.length} cartas que menos valem (linhas) contra ${E.cs.length} candidatas da sua identidade de cor (colunas). Número = pontos de vitória que a troca soma na mesa típica. Azul ganha, vermelho perde, apagado = dentro do ruído.</p>
+  html+=`<div class="painel relat"><h3>Trocas testadas</h3><p class="nota">As ${E.fracas.length} cartas que menos valem (linhas) contra ${E.cs.length} candidatas da sua identidade de cor (colunas). Número = quanto a vitória sobe (ou desce) com a troca. Azul melhora, vermelho piora, apagado = tão pequeno que pode ser sorte.</p>
     <div class="rola"><table class="calor"><thead><tr><th></th>${E.cs.map(c=>`<th><button class="lnk" data-carta="${h(C[c].nome)}"><span>${h(nm(c))}</span></button></th>`).join('')}</tr></thead><tbody>
     ${E.fracas.map((s,a)=>`<tr><th><button class="lnk" data-carta="${h(C[s].nome)}">sai ${h(nm(s))}</button></th>${E.grade[a].map((c,k)=>{const esc=E.esc.some(t=>t.sai===s&&t.entra===E.cs[k]);const al=Math.min(1,Math.abs(c.d)/mx);const cor=c.d>=0?'var(--u)':'var(--mau)';
       return `<td class="${Math.abs(c.d)<=c.se?'apaga':''}${esc?' esc':''}" style="background:color-mix(in srgb,${cor} ${Math.round(al*70)}%,transparent)" title="${h(nm(s))} > ${h(nm(E.cs[k]))}: ${sinal(c.d)} ±${f1(c.se)}">${sinal(c.d)}</td>`;}).join('')}</tr>`).join('')}
@@ -3941,7 +3963,7 @@ function desenhaEstudo(E){
     vn.forEach((nome,r)=>{const y=24+r*H;svg+=`<text x="${L-10}" y="${y+4}" class="rt">${h(nome)}</text>`;
       E.conf.forEach((m,mi)=>{const v=m.vs[r];if(!v)return;const yy=y+(mi-(E.conf.length-1)/2)*6;svg+=`<line x1="${X(v.d-v.se)}" x2="${X(v.d+v.se)}" y1="${yy}" y2="${yy}" style="stroke:${cores[mi]}" class="bigode"/><circle cx="${X(v.d)}" cy="${yy}" r="4.5" style="fill:${cores[mi]}"><title>${h(m.nome)}: ${sinal(v.d)} ±${f1(v.se)}</title></circle>`;});});
     svg+='</svg>';
-    html+=`<div class="painel relat"><h3>Confirmação nas ${E.conf.length} mesas</h3><p class="nota">Cada troca sozinha e somadas, em cada tipo de mesa. Ponto = ganho em pontos de vitória, risco = ruído. Passou do zero com o risco inteiro = confirmada.</p>
+    html+=`<div class="painel relat"><h3>Confirmação nas ${E.conf.length} mesas</h3><p class="nota">Cada troca sozinha e juntas, em cada tipo de mesa. Ponto = quanto a vitória sobe, risco = margem de sorte. Se o risco inteiro fica do lado positivo, a troca está confirmada.</p>
       <div class="leg">${E.conf.map((m,mi)=>`<span><i style="background:${cores[mi]}"></i>${h(m.nome)}</span>`).join('')}</div><div class="rola">${svg}</div>
       <div class="duas"><div class="rola"><h4>Vence</h4><table class="tab az"><thead><tr><th></th>${E.conf.map(m=>`<th>${h(m.nome)}</th>`).join('')}</tr></thead><tbody><tr><td>Sua lista</td>${E.conf.map(m=>`<td class="mono">${pct(m.vence)}</td>`).join('')}</tr>${vn.map((nome,r)=>`<tr><td>${h(nome)}</td>${E.conf.map(m=>`<td class="mono">${pct(m.vs[r].vence)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       <div class="rola"><h4>Morre</h4><table class="tab az"><thead><tr><th></th>${E.conf.map(m=>`<th>${h(m.nome)}</th>`).join('')}</tr></thead><tbody><tr><td>Sua lista</td>${E.conf.map(m=>`<td class="mono">${pct(m.morre)}</td>`).join('')}</tr>${vn.map((nome,r)=>`<tr><td>${h(nome)}</td>${E.conf.map(m=>`<td class="mono">${pct(m.vs[r].morre)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></div>`;
@@ -3951,7 +3973,7 @@ function desenhaEstudo(E){
       <div class="tinfo"><span class="tag ${tag==='SAI'?'t-sai':'t-entra'}">${tag}</span><button class="lnk forte" data-carta="${h(m.nome)}">${h(m.frente)}</button><span class="mono fraca">${dol(usd(m))} ${real(usd(m))?'· ≈ '+real(usd(m)):''}</span><span class="mono">${h(m.custo||'')}</span><span class="fraca">${h(m.tl||'')}</span><p class="oracle">${h(m.txt||'').replace(/\n/g,'<br>')}</p></div></div>`;};
     html+=E.esc.map((t,k)=>{const v=vMap[t.sai]||{v:0,se:0,viu:0,lanc:0,presa:0},S=C[t.sai],N2=C[t.entra];
       const gm=E.conf.map((m,mi)=>`${sinal(ganhoK(k,mi))} na ${m.nome.toLowerCase()}`).join(', ');
-      const pq=`Sem ${h(S.frente)} o deck muda ${sinal(-v.v)} pts de vitória (ruído ±${f1(v.se)}): ${-v.v>v.se?'tirar ela até melhora o deck':v.v<=v.se?'tirar praticamente não muda nada':'faz pouca falta'}. Ela passou pela mão em ${pct(v.viu)} das partidas, foi lançada em ${pct(v.lanc)} das vezes que apareceu e ficou presa na mão até o fim em ${pct(v.presa)}. ${h(N2.frente)} entra como ${h((N2.f||'').toLowerCase())} e, sozinha, soma ${gm}.${K.tags.length?(fitOf(t.entra)?(fitOf(t.sai)?' As duas estão no conceito: troca dentro da ideia do deck.':' Ela entra no conceito no lugar de uma que estava fora.'):(fitOf(t.sai)?' Atenção: ela fica fora do conceito e tira uma carta que estava dentro; só passou porque o ganho foi alto.':' Nenhuma das duas é do conceito; é carta de suporte (mana, compra, remoção).')):''}`;
+      const pq=`Sem ${h(S.frente)} o deck muda ${sinal(-v.v)} pts de vitória (margem de sorte ±${f1(v.se)}): ${-v.v>v.se?'tirar ela até melhora o deck':v.v<=v.se?'tirar praticamente não muda nada':'faz pouca falta'}. Ela passou pela mão em ${pct(v.viu)} das partidas, foi lançada em ${pct(v.lanc)} das vezes que apareceu e ficou presa na mão até o fim em ${pct(v.presa)}. ${h(N2.frente)} entra como ${h((N2.f||'').toLowerCase())} e, sozinha, soma ${gm}.${K.tags.length?(fitOf(t.entra)?(fitOf(t.sai)?' As duas estão no conceito: troca dentro da ideia do deck.':' Ela entra no conceito no lugar de uma que estava fora.'):(fitOf(t.sai)?' Atenção: ela fica fora do conceito e tira uma carta que estava dentro; só passou porque o ganho foi alto.':' Nenhuma das duas é do conceito; é carta de suporte (mana, compra, remoção).')):''}`;
       return `<div class="painel relat troca"><h3>Troca ${k+1}: ${h(S.frente)} &gt; ${h(N2.frente)}</h3><div class="tpar">${lado(t.sai,'SAI')}${lado(t.entra,'ENTRA')}</div><p><b>Por quê:</b> ${pq}</p><button class="discutir" data-k="${k}">Discutir esta troca</button></div>`;}).join('');
 
     /* 6. lista final + limites */
@@ -3977,7 +3999,7 @@ const f1c=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 function ctxEstudo(){const E=EST;if(!E)return 'Ainda não há estudo.';const C=E.cartas,nm=i=>C[i]?C[i].frente:'?',vM={};for(const x of E.valor)vM[x.i]=x;
   const K=E.conc||{},L=[];
   L.push(`Deck: ${E.deck||'?'} (${EST_DE==='exemplo'?'estudo pronto do deck de exemplo':'deck do usuário'}), ${E.N} partidas por teste, mesa de ${(E.nOp||3)+1} jogadores, vida 40. Justo = ${Math.round(100/((E.nOp||3)+1))}%.`);
-  L.push(`Conceito: ${K.ideia||'(não informado)'} | temas: ${(K.tags||[]).join(', ')||'nenhum'} | regra: ${K.rigor||'livre'}${E.ader?` | cartas no conceito ${E.ader.antes}/${E.ader.n} hoje, ${E.ader.depois}/${E.ader.n} com as trocas`:''}`);
+  L.push(`Conceito: ${K.ideia||'(não informado)'} | temas: ${(K.tags||[]).map(tagNome).join(', ')||'nenhum'} | regra: ${K.rigor||'livre'}${E.ader?` | cartas no conceito ${E.ader.antes}/${E.ader.n} hoje, ${E.ader.depois}/${E.ader.n} com as trocas`:''}`);
   L.push('Vitória por mesa (antes > com todas as trocas): '+E.conf.map(m=>{const u=m.vs[m.vs.length-1];return `${m.nome} ${Math.round(m.vence*100)}% > ${u?Math.round(u.vence*100):'-'}%`;}).join('; '));
   L.push('Trocas escolhidas:');
   E.esc.forEach((t,k)=>{const v=vM[t.sai]||{v:0,se:0,viu:0,lanc:0,presa:0};const g=E.conf.map(m=>{const x=m.vs.find(y=>y.nome==='Troca '+(k+1));return `${m.nome} ${x?(x.d>=0?'+':'')+f1c(x.d)+'±'+f1c(x.se):'-'}`;}).join(', ');
@@ -4006,7 +4028,7 @@ const ferr=()=>[
     $('#c-st').textContent=`Testando ${rs[0]} > ${EU.M[ie].nome} (${N} partidas)…`;
     const r=await roda('trocas',{Dv:limpo(EU),Ops:Ops.map(limpo),N,seed:777,pares:[{sai:is,entra:ie}],nOp},(f,p)=>{$('#c-st').textContent=`Testando ${rs[0]} > ${EU.M[ie].nome} · ${Math.round(p*100)}%`;});
     const x=r&&r[0];if(!x)throw new Error('teste não rodou');$('#c-st').textContent='';
-    return `${rs[0]} > ${EU.M[ie].nome}: ${(x.d>=0?'+':'')+f1c(x.d)} pts de vitória (ruído ±${f1c(x.se)}) em ${N} partidas contra ${Ops.length} decks; ${x.d>x.se?'melhora':x.d<-x.se?'piora':'empate dentro do ruído'}.`;}}];
+    return `${rs[0]} > ${EU.M[ie].nome}: ${(x.d>=0?'+':'')+f1c(x.d)} pts de vitória (ruído ±${f1c(x.se)}) em ${N} partidas contra ${Ops.length} decks; ${x.d>x.se?'melhora':x.d<-x.se?'piora':'empate (diferença do tamanho da sorte)'}.`;}}];
 function mdLeve(t){const il=x=>h(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
   let o='',ul=null,p=[];const fp=()=>{if(p.length){o+='<p>'+p.join('<br>')+'</p>';p=[];}},fu=()=>{if(ul){o+='<'+ul.t+'>'+ul.i.join('')+'</'+ul.t+'>';ul=null;}};
   for(const l of String(t).split('\n')){let m;
@@ -4055,7 +4077,7 @@ function achaNoTexto(t){const E=EST,achou=[];let s=' '+norm(t).replace(/[^a-z0-9
   return {ids:achou.map(x=>x.i),fora};}
 function noDeck(i){return EST.valor.some(x=>x.i===i);}
 function ganhoMesas(k){return EST.conf.map(m=>{const x=m.vs.find(y=>y.nome==='Troca '+(k+1));return x?`${m.nome} ${sg(x.d)} (±${f1c(x.se)})`:null;}).filter(Boolean).join(', ');}
-function veredito(d,se){return d>se?'melhora':d<-se?'piora':'empate dentro do ruído';}
+function veredito(d,se){return d>se?'melhora':d<-se?'piora':'empate (diferença do tamanho da sorte)';}
 function sobreTroca(k,discorda){const E=EST,C=E.cartas,nm=i=>C[i]?C[i].frente:'?',t=E.esc[k],v=E.valor.find(x=>x.i===t.sai)||{v:0,se:0,viu:0,lanc:0,presa:0},fit=E.fit||{};
   const forte=t.d>t.se*1.5,L=[];
   L.push(forte?`**Pelos números a troca ${k+1} se paga: ${nm(t.sai)} sai, ${nm(t.entra)} entra.**`:`**A troca ${k+1} é apertada: ${nm(t.sai)} pode ficar sem grande perda.**`);
@@ -4099,7 +4121,7 @@ async function testar(sai,entra){const f=ferr()[1];try{const r=await f.execute({
 let ULT=null;
 const FUN={Mana:'gera mana extra ou acelera, pra baixar as cartas caras antes',Ameaça:'é quem bate e fecha o jogo',Compra:'repõe cartas na mão pra não ficar sem gás',Proteção:'protege suas peças de remoção e wipe',Redutor:'deixa outras mágicas mais baratas',Remoção:'tira a ameaça de um oponente',Reativa:'responde na hora a algo de um oponente',Recursão:'traz de volta o que foi pro cemitério',Wipe:'limpa a mesa',Parada:'segura ataque e protege sua vida',Tutor:'busca a carta que falta',Terreno:'terreno'};
 function mDe(c){if(typeof EU==='undefined'||!EU||!EU.M)return null;for(const k in EU.M){const m=EU.M[k];if(m&&m.nome===c.nome)return m;}return null;}
-function temasDe(c,m){const E=EST,tg=(E.conc&&E.conc.tags)||[],x=m||{tl:c.tl,txt:c.txt};return typeof CONC==='undefined'?[]:CONC.filter(q=>tg.includes(q[0])&&q[3](x)).map(q=>q[0]);}
+function temasDe(c,m){const E=EST,tg=(E.conc&&E.conc.tags)||[],x=m||{tl:c.tl,txt:c.txt};return typeof CONC==='undefined'?[]:concDe(tg).filter(q=>q[3](x)).map(q=>tagNome(q[0]));}
 function achaDeck(t){const ms=deckM();let best=null;
   for(const m of ms){const fr=norm(m.frente.split(' //')[0]),full=norm(m.nome),w=fr.split(/[ ,]/)[0].replace(/'s$/,'');
     const tem=k=>k&&new RegExp('(^|[^a-z0-9])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z0-9]|$)').test(t);
@@ -4195,7 +4217,7 @@ function extras(t,ids){ids=[...ids];const E=EST,C=E.cartas,V=E.valor,nm=i=>C[i]?
     L.push(`**${nm(a)} x ${nm(b)}**`);
     const lin=(i,v)=>`- **${nm(i)}:** ${fnDe(C[i]).toLowerCase()}, ${(E.fit||{})[i]?'no':'fora do'} conceito${v?`, vale ${sg(v.v)} pts, lançada ${pc(v.lanc)}, presa ${pc(v.presa)}`:', não está no deck'}${C[i].usd!=null?`, US$ ${String(C[i].usd).replace('.',',')}`:''}.`;
     L.push(lin(a,va));L.push(lin(b,vb));
-    if(va&&vb){const d=va.v-vb.v,se=Math.hypot(va.se,vb.se);L.push(`**Resultado:** ${Math.abs(d)<=se?`empate dentro do ruído (diferença ${f1c(Math.abs(d))} ±${f1c(se)}).`:`${d>0?nm(a):nm(b)} rende mais, ${f1c(Math.abs(d))} pts de diferença.`}`);}
+    if(va&&vb){const d=va.v-vb.v,se=Math.hypot(va.se,vb.se);L.push(`**Resultado:** ${Math.abs(d)<=se?`empate, pode ser só sorte (diferença ${f1c(Math.abs(d))} ±${f1c(se)}).`:`${d>0?nm(a):nm(b)} rende mais, ${f1c(Math.abs(d))} pts de diferença.`}`);}
     else L.push(`Pra medir no motor: "e se eu tirar ${nm(va?a:b)} e colocar ${nm(va?b:a)}".`);return L.join('\n');}
   // tutor: o que buscar
   if(/buscar|busco|o que (eu )?pego com|tutor/.test(t)){const ms=deckM().filter(m=>m.tut);if(ms.length){for(const m of ms){const tt=m.tut.t,ok=c=>{const tl=c.tl||'';return tt==='*'||(tt==='a'&&/Artifact/.test(tl))||(tt==='e'&&/Enchantment/.test(tl))||(tt==='ae'&&/Artifact|Enchantment/.test(tl))||(tt==='c'&&/Creature/.test(tl))||(tt==='i'&&/Instant|Sorcery/.test(tl));};
