@@ -279,6 +279,15 @@ P.append(("v.q==='trigAlv'", "let n=v.q==='hitDef'?",
 "let n=v.q==='trigAlv'?((it.tc||{}).alC||[]).filter(k=>{const q=X.eu.campo.find(z=>z.k===k);if(!q)return false;try{return fgValid(q,v.v,{eu:xUid(),src:'',sv:{}});}catch(er){return false;}}).length:v.q==='hitDef'?", 'troca'))
 
 
+# ---------- E12. "target opponent/target player loses N life" na mesa de 3+: só UM oponente perde (antes: cada oponente; Sanguine Bond drenava 3x) ----------
+P.append(("quem:'alvo1'", "if(df==='Opponent'||df==='Player.Opponent'||al)return [{op:'perde',n,quem:'op'}];",
+"if(df==='Opponent'||df==='Player.Opponent')return [{op:'perde',n,quem:'op'}];if(al)return [{op:'perde',n,quem:'alvo1'}];", 'troca'))
+P.append(("/* E12 */", "case 'perde':ev({op:'vida',d:-n});",
+"case 'perde':/* E12 */if(s.quem==='alvo1'&&xMax()>2){const us=xOpsL().filter(u=>!xMorto(X.ops[u]));const ta=(it.al||[]).map(String).find(a=>a.startsWith('P:')&&us.includes(a.slice(2)));const u=ta?ta.slice(2):XBOT?us.slice().sort((a,b)=>((X.ops[a]||{}).vida||0)-((X.ops[b]||{}).vida||0))[0]:(us.includes(xOutro())?xOutro():us[0]);if(!u){feito.push('sem oponente');break;}ev({op:'vida',d:-n},u);it.perdeu=(it.perdeu||0)+Math.max(0,+n||0);feito.push(`${xNomeU(u)} perdeu ${n} de vida`);break;}ev({op:'vida',d:-n});", 'troca'))
+P.append(("quem:m[1]==='each player'?'todos':/^target/.test(m[1])?'alvo1':'op'", "L.push({op:'perde',n:xN(m[2]),quem:m[1]==='each player'?'todos':'op'});",
+"L.push({op:'perde',n:xN(m[2]),quem:m[1]==='each player'?'todos':/^target/.test(m[1])?'alvo1':'op'});", 'troca'))
+
+
 def aplica(s):
     feitos, pulados, falhou = [], [], []
     for marca, anc, novo, modo in P:
