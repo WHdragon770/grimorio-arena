@@ -2215,6 +2215,7 @@ function rotulo(m){
 /* carta com texto que o motor nao leu */
 function naoModelado(m){
   if(m.land||!m.txt||m.r||(m.cri&&m.p>0))return false;
+  if(typeof COMBOS!=='undefined'&&COMBOS.some(c=>c.includes(m.nome)))return false;/* peça de combo: a mesa já joga o combo */
   if(m.mana||m.ramp||m.dis||m.dr||m.sham||m.ret||m.gat||m.cada||m.tok||m.tome||m.slate||m.me||m.ugin||m.uin||m.opal||m.amber||m.myco||m.metal||m.bronze||m.magnus||m.tithe||m.pr||m.rem||m.remEtb||m.remAtk||m.wip||m.wake||m.iron||m.tut||m.hexA||m.hexAO||m.hexC||m.boots||m.indA||m.indC||m.wardAO||m.clock||m.clamp||m.plat||m.morte||m.mwood||m.omen||m.rb||m.rav||m.cam||m.drT||m.tapTes||m.atkTes||m.ndl||m.hearse||m.hasteT||m.eqB||m.dobraT||m.lant||m.reani||m.regrow||m.daMao||m.casc||m.landf||m.tes||m.dreno||m.aris||m.landX||m.tapOp||m.mill||m.loot||m.doGy)return false;
   return m.txt.replace(/\b(Flying|Haste|Vigilance|Trample|Reach|Lifelink|Menace|First strike|Double strike|Deathtouch|Indestructible|Defender|Hexproof|Ward \{\d\})\b[,\s]*/gi,'').trim().length>0;
 }
