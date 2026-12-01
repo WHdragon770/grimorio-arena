@@ -8690,9 +8690,11 @@ for(const nm of ['xPintaEu','xPintaOp']){const f0=eval(nm);eval(nm+'=function(..
   function ataca(){const e=X.eu,o=X.op||{},bl=(o.campo||[]).filter(c=>xCri(c)&&!c.tap);let tot=0;const at=[];
     for(const c of e.campo){if(!xPodeAtk(c))continue;const a=pt(c);if(a.p<=0)continue;
       const voa=a.kw.has('flying'),pb=bl.filter(b=>!a.kw.has('unblockable')&&(!voa||pt(b).kw.has('flying')||pt(b).kw.has('reach')));
-      const morre=pb.some(b=>{const v=pt(b);return (v.p>=a.t||v.kw.has('deathtouch'))&&!a.kw.has('indestructible')&&a.p<v.t&&!a.kw.has('deathtouch');});
-      at.push([c,a,morre]);tot+=a.p;}
-    const letal=tot>=(o.vida||40);let n=0;
+      const km=pb.filter(b=>{const v=pt(b);return (v.p>=a.t||v.kw.has('deathtouch'))&&!a.kw.has('indestructible')&&a.p<v.t&&!a.kw.has('deathtouch');}),morre=km.length>0;
+      at.push([c,a,morre,km]);tot+=a.p;}
+    /* cada bloqueador segura 1: se há mais atacantes arriscados que matadores, vai todo mundo; vida baixa = pressiona */
+    const vd=o.vida||40,arr=at.filter(x=>x[2]),mat=new Set(arr.flatMap(x=>x[3]));
+    const letal=tot>=vd||(arr.length&&arr.length>mat.size)||(tot*2>=vd&&at.length>mat.size);let n=0;
     for(const [c,a,morre] of at)if(letal||!morre){c.atk=a.kw.has('vigilance')?1:2;c.alv='P:'+xOutro();if(c.atk===2)c.tap=1;n++;}
     if(n){xSobe();}return n;}
   function bloqueia(){const e=X.eu,o=X.op||{},at=(o.campo||[]).filter(c=>c.atk&&xDefDe(c)===xUid()).sort((a,b)=>pt(b).p-pt(a).p);
