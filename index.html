@@ -1998,14 +1998,14 @@ function modelo(r){
   if(/if you control a commander, you may cast this spell without paying/.test(low))m.gratis=1;
 
   /* remocao e wipe */
-  const remRe=/(?:destroy|exile) target (?:nonland permanent|permanent|creature|artifact or creature|creature or planeswalker|attacking creature|tapped creature|nontoken creature)|deals? (?:\d+|x) damage to (?:target creature|any target)|deals damage equal to its power to target creature|owner of target permanent shuffles it|exile that creature|target creature's controller sacrifices/;
+  const remRe=/(?:destroy|exile) target (?:nonland permanent|permanent|creature|artifact or creature|creature or planeswalker|attacking creature|tapped creature|nontoken creature)|deals? (?:\d+|x) damage to (?:target creature|any target)|deals damage equal to its power to target creature|owner of target (?:permanent|artifact or creature|creature|artifact)[^.\n]*shuffles it|choose target creature or planeswalker\.[^\n]*deals that much damage|exile that creature|target creature's controller sacrifices/;
   const remFr=/destroy target (?:artifact|enchantment|artifact or enchantment)\b|return target (?:nonland permanent|creature)[^.]*to its owner's hand/;
   if(m.sp){if(remRe.test(low))m.rem=1;else if(remFr.test(low))m.rem=.5;}
   else if(/when [^.\n]*enters[^.\n]*(?:destroy|exile) (?:up to one )?target (?:creature|nonland permanent|permanent|artifact)/.test(low))m.remEtb=1;
   if(!m.sp&&/whenever [^.\n]*attacks?[^.\n]*(?:exile|destroy) (?:up to one )?(?:other )?target|whenever [^.\n]*attack[^.\n]*damage to any target/.test(low))m.remAtk=.3;
   if(m.sp){
     if(/destroy all nonartifact creatures/.test(low))m.wip={na:1};
-    else if(/destroy all (?:creatures|nonland permanents|other creatures)|exile all (?:creatures|nonland permanents)|damage to each creature|all creatures get -\d+\/-\d+|each player sacrifices all creatures/.test(low))m.wip={na:0};
+    else if(/destroy all (?:creatures|nonland permanents|other creatures)|exile all (?:creatures|nonland permanents)|damage to each (?:untapped )?creature|all creatures get -\d+\/-\d+|each player sacrifices all creatures/.test(low))m.wip={na:0};
     if(/costs \{1\} less to cast for each creature on the battlefield/.test(low))m.blas=1;
     if(/\bimprovise\b/.test(low))m.impv=1;
   }
@@ -3078,7 +3078,8 @@ const COMBOS=[["Heliod, Sun-Crowned","Walking Ballista"],["Thassa's Oracle","Dem
  ["Krenko, Mob Boss","Skirk Prospector","Impact Tremors"],
  ["Sharuum the Hegemon","Disciple of the Vault","Phyrexian Metamorph"],["Prosper, Tome-Bound","Mayhem Devil","Ashnod's Altar"],["Meren of Clan Nel Toth","Ashnod's Altar","Reassembling Skeleton"],
  
- ["Edgar Markov","Sanguine Bond","Exquisite Blood"],["Isshin, Two Heavens as One","Najeela, the Blade-Blossom"]];
+ ["Edgar Markov","Sanguine Bond","Exquisite Blood"],["Isshin, Two Heavens as One","Najeela, the Blade-Blossom"],
+ ["Magda, Brazen Outlaw","Clock of Omens","Liquimetal Torque"],["Magda, Brazen Outlaw","Clock of Omens","Universal Automaton"],["Magda, Brazen Outlaw","Clock of Omens","Metallic Mimic"],["Magda, Brazen Outlaw","Clock of Omens","Roaming Throne"],["Magda, Brazen Outlaw","Clock of Omens","Adaptive Automaton"],["Magda, Brazen Outlaw","Clock of Omens","Barkform Harvester"],["Magda, Brazen Outlaw","Clock of Omens","Three Tree Mascot"],["Magda, Brazen Outlaw","Clock of Omens","Bloodline Pretender"],["Magda, Brazen Outlaw","Clock of Omens","Liquimetal Coating"],["Magda, Brazen Outlaw","Clock of Omens","Firdoch Core"],["Magda, Brazen Outlaw","Clock of Omens","Ashnod's Transmogrant"],["Magda, Brazen Outlaw","Clock of Omens","Mycosynth Lattice"],["Magda, Brazen Outlaw","Clock of Omens","Silverskin Armor"],["Magda, Brazen Outlaw","Clock of Omens","Phyrexian Metamorph"],["Magda, Brazen Outlaw","Clock of Omens","Thran Forge"],["Magda, Brazen Outlaw","Clock of Omens","Encroaching Mycosynth"],["Magda, Brazen Outlaw","Clock of Omens","Memnarch"],["Magda, Brazen Outlaw","Battered Golem","Maskwood Nexus"],["Magda, Brazen Outlaw","Aggravated Assault"]];
 /* N partidas do deck 0 contra 3 sorteados do grupo de oponentes */
 function torneio(Dv,Ops,N,seed,prog,nOp){nOp=nOp||3;
   const R=rngDe(seed>>>0),Q=[];
@@ -3532,7 +3533,8 @@ function tabCartas(v){const M=EU.M;
     return `<tr><td><button class="lnk" data-carta="${h(m.nome)}">${h(m.frente)}</button></td><td><span class="chip-f f-${slug(rotulo(m).k)}">${h(rotulo(m).k)}</span></td><td class="mono">${c.viu}</td><td class="mono">${pct(c.gih)}</td><td class="mono">${pct(c.nao)}</td><td class="mono ${c.imp>0.02?'bom':c.imp<-0.02?'ruim':''}">${pp(c.imp)}</td><td class="mono">${pct(c.lanc)}</td></tr>`;}).join('')}</tbody></table></div>`;}
 async function trocas(){
   if(!RES)return;const M=EU.M,Ops=RES.ids.map(opDe);
-  const fracas=RES.cartas.filter(c=>!M[c.i].land&&c.i!==(EU.cmd&&EU.cmd.i)&&c.viu>=20).sort((a,b)=>a.imp-b.imp).slice(0,5).map(c=>c.i);
+  const pc=new Set((EU.pf&&EU.pf.combos||[]).flat().map(norm));
+  const fracas=RES.cartas.filter(c=>!M[c.i].land&&!pc.has(norm(M[c.i].nome))&&c.i!==(EU.cmd&&EU.cmd.i)&&c.viu>=20).sort((a,b)=>a.imp-b.imp).slice(0,5).map(c=>c.i);
   await poeFora(EU);const cand=EU.cand.slice(0,30);
   const pares=[];
   /* para cada carta fraca, as 2 candidatas da mesma familia (ou as mais versateis) */
@@ -3544,7 +3546,7 @@ async function trocas(){
   try{
     const r=await roda('trocas',{Dv:limpo(EU),Ops:Ops.map(limpo),N,seed:777,pares,nOp:RES.nOp},(f,p)=>barra(true,`${f} · ${Math.round(p*pares.length)} de ${pares.length}`,p));
     r.sort((a,b)=>b.d-a.d);
-    $('#a-troca-saida').innerHTML=`<div class="painel"><h3>Trocas testadas</h3><p class="nota">Mesmas ${N} partidas, mesmas mãos, só a carta trocada. "Confirmada" = ganho maior que 1,5× o ruído.</p>
+    $('#a-troca-saida').innerHTML=`<div class="painel"><h3>Trocas testadas</h3><p class="nota">Mesmas ${N} partidas, mesmas mãos, só a carta trocada. "Confirmada" = ganho maior que 1,5× o ruído.${pc.size?' Peças de combo do deck não entram no teste.':''}</p>
       <div class="rola"><table class="tab"><thead><tr><th>Sai</th><th>Entra</th><th>Diferença</th><th>Ruído</th><th>Deck fica</th><th></th></tr></thead><tbody>${r.map(t=>`<tr><td><button class="lnk" data-carta="${h(M[t.sai].nome)}">${h(t.nSai)}</button></td><td><button class="lnk" data-carta="${h(M[t.entra].nome)}">${h(t.nEntra)}</button></td><td class="mono ${t.d>0?'bom':'ruim'}">${(t.d>=0?'+':'')+f1(t.d)} pts</td><td class="mono fraca">±${f1(t.se)}</td><td class="mono">${(()=>{const P=precoEU(EU).s,v=P-precoCarta(M[t.sai].nome,deckDeEU(EU))+precoCarta(M[t.entra].nome);return brl(v*COTA)+` <small class="${v>P?'ruim':'bom'}">${v>=P?'+':'−'}${brl(Math.abs(v-P)*COTA)}</small>`;})()}</td><td>${t.ok?'<span class="tag t-bom">confirmada</span>':''}</td></tr>`).join('')}</tbody></table></div></div>`;
   }catch(e){$('#a-troca-saida').textContent='Erro: '+e;}
   barra(false);$('#a-trocas').disabled=false;
