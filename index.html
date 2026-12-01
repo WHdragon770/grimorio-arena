@@ -2008,6 +2008,7 @@ function modelo(r){
   if(!m.sp&&!m.rem&&/sacrifice this (?:enchantment|artifact): (?:destroy|exile) target/.test(low))m.rem=1;
   if(!m.mana&&!m.tes&&/^\{t\}, sacrifice this artifact: add one mana of any color\.?$/.test(low.trim()))m.tes=1;
   if(!m.anth&&/whenever a creature you control attacks, it gets \+1\/\+0 until end of turn for each other attacking/.test(low))m.anth=1;
+  {const q=low.match(/(artifacts and creatures|creatures|nonland permanents) your opponents control enter (?:the battlefield )?tapped/);if(q)m.tapOp=q[1]==='creatures'?'c':'ac';}
   /* haste pra todas (Rhythm of the Wild riot, Concordant Crossroads) */
   if(/(?:creatures you control|nontoken creatures you control|all creatures) have (?:haste|riot)/.test(low))m.hasteT=1;
   m.chg=/(?:^|\n)changeling\b/.test(low)?1:0;
@@ -2214,7 +2215,7 @@ function rotulo(m){
 /* carta com texto que o motor nao leu */
 function naoModelado(m){
   if(m.land||!m.txt||m.r||(m.cri&&m.p>0))return false;
-  if(m.mana||m.ramp||m.dis||m.dr||m.sham||m.ret||m.gat||m.cada||m.tok||m.tome||m.slate||m.me||m.ugin||m.uin||m.opal||m.amber||m.myco||m.metal||m.bronze||m.magnus||m.tithe||m.pr||m.rem||m.remEtb||m.remAtk||m.wip||m.wake||m.iron||m.tut||m.hexA||m.hexAO||m.hexC||m.boots||m.indA||m.indC||m.wardAO||m.clock||m.clamp||m.plat||m.morte||m.mwood||m.omen||m.rb||m.rav||m.cam||m.drT||m.tapTes||m.atkTes||m.ndl||m.hearse||m.hasteT||m.eqB||m.dobraT||m.lant||m.reani||m.regrow||m.daMao||m.casc||m.landf||m.tes||m.dreno||m.aris||m.landX||m.mill||m.loot||m.doGy)return false;
+  if(m.mana||m.ramp||m.dis||m.dr||m.sham||m.ret||m.gat||m.cada||m.tok||m.tome||m.slate||m.me||m.ugin||m.uin||m.opal||m.amber||m.myco||m.metal||m.bronze||m.magnus||m.tithe||m.pr||m.rem||m.remEtb||m.remAtk||m.wip||m.wake||m.iron||m.tut||m.hexA||m.hexAO||m.hexC||m.boots||m.indA||m.indC||m.wardAO||m.clock||m.clamp||m.plat||m.morte||m.mwood||m.omen||m.rb||m.rav||m.cam||m.drT||m.tapTes||m.atkTes||m.ndl||m.hearse||m.hasteT||m.eqB||m.dobraT||m.lant||m.reani||m.regrow||m.daMao||m.casc||m.landf||m.tes||m.dreno||m.aris||m.landX||m.tapOp||m.mill||m.loot||m.doGy)return false;
   return m.txt.replace(/\b(Flying|Haste|Vigilance|Trample|Reach|Lifelink|Menace|First strike|Double strike|Deathtouch|Indestructible|Defender|Hexproof|Ward \{\d\})\b[,\s]*/gi,'').trim().length>0;
 }
 
@@ -2789,10 +2790,12 @@ function arena(Ds,seed,cfg){
   /* ---------- permanentes e morte ---------- */
   function entra(p,i,ehCmd){
     const m=p.M[i];
-    const x={i,cri:!!m.cri,p:m.p||0,t:m.t||0,sick:!(m.has||tem(p,'hasteT')||(m.a&&m.cri&&tem(p,'hasteA'))),tap:false,cmd:!!ehCmd,tok:false};
+    const x={i,cri:!!m.cri,p:m.p||0,t:m.t||0,sick:!(m.has||tem(p,'hasteT')||(m.a&&m.cri&&tem(p,'hasteA'))),tap:tapO(p,m),cmd:!!ehCmd,tok:false};
     p.perm.push(x);return x;
   }
-  function ficha(p,n,pw,tg,nome){if(tem(p,'dobraT'))n*=2;for(let j=0;j<n;j++)p.perm.push({i:-1,nome:nome||`Ficha ${pw}/${tg}`,cri:true,p:pw,t:tg,sick:true,tap:false,tok:true});}
+  /* Blind Obedience / Authority of the Consuls: o que é meu entra virado */
+  function tapO(p,m){return opsDe(p).some(o=>o.perm.some(y=>{if(y.tok)return false;const t=o.M[y.i].tapOp;return t==='ac'?!!(m.cri||m.a):t==='c'&&!!m.cri;}));}
+  function ficha(p,n,pw,tg,nome){if(tem(p,'dobraT'))n*=2;const tp=tapO(p,{cri:1});for(let j=0;j<n;j++)p.perm.push({i:-1,nome:nome||`Ficha ${pw}/${tg}`,cri:true,p:pw,t:tg,sick:true,tap:tp,tok:true});}
   function drena(p,n){for(const o of opsDe(p)){o.vida-=n;o.ultDano=p.k;p.st.dano+=n;o.st.danoRec+=n;}}
   function forteGy(p,soCri){let b=-1,bv=-1;for(const j of p.gy){const c=p.M[j];if(c.land||c.sp||(soCri&&!c.cri))continue;const v=(c.cmc||0)+(c.p||0)*0.5+(c.cada||c.gat||c.dis?3:0);if(v>bv){bv=v;b=j;}}
     if(!soCri)for(const j of p.gy){const c=p.M[j];if(c.sp&&!c.r&&b<0)b=j;}return b;}
