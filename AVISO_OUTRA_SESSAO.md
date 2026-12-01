@@ -1,6 +1,6 @@
 # ⚠ NOVO (30/11): patch_x1_30.py — aplique no local.html antes do próximo build
 
-**De:** Claude do Steam Deck, a pedido do Edigar. Seções: M1-M6, D1-D8, E0-E11, B1-B2 (68 trocas).
+**De:** Claude do Steam Deck, a pedido do Edigar. Seções: M1-M6, D1-D8, E0-E12, B1-B2 (71 trocas).
 
 O `index.html` publicado em 30/11 é o seu build de 28/11 (commit 6d74720) + `ferramentas-deck/patch_x1_30.py`. Se rodar `build.py` sem aplicar, as correções somem.
 
@@ -37,6 +37,7 @@ Origem: mesão de 4 bots (e depois um "mesão de sinergia": ninguém morre, 26 t
 - **E9.** Urza's Saga capítulo I: "This Saga gains {T}: Add {C}" (`c.mnG` no `xManaC`; o texto "This Saga" agora casa com o script).
 - **E10.** Texto Oracle novo com "of their choice" não casava com o TriggerDescription antigo do script: Grave Pact caía no leitor de texto e o gatilho não fazia nada. A comparação agora ignora " of their choice".
 - **E11.** "Whenever you cast a spell that targets one or more creatures [or Vehicles] you control" (Arcee, Acrobatic Coupe): antes disparava em QUALQUER mágica; agora o xConjura guarda os alvos em `X.__alC`, o gatilho só dispara se mirou uma sua e `TriggerObjectsSpellAbilityTargets$Valid` conta quantas (`trigAlv`, via `tc.alC`).
+- **E12.** LoseLife com `ValidTgts$ Opponent/Player` (e o texto "target opponent loses") virava "cada oponente perde": na mesa de 3+ o Sanguine Bond/Vito drenavam 3x. Agora `quem:'alvo1'`: só um oponente (alvo P: se houver; bot = o de menos vida; pessoa = xOutro()).
 - **B1.** Bot: confirmava os bloqueios uma vez só por turno; se a pilha enchesse nesse meio-tempo (aniquilador do Ulamog) o "blqok" era recusado e a mesa travava pra sempre. Agora tenta de novo.
 - **B2.** Bot: vidência abria a janela de pessoa (`xLista`) dentro do bot. Agora decide sozinho (terreno pro fundo se já tem 6+).
 
