@@ -2002,6 +2002,12 @@ function modelo(r){
   if(m.cri&&!m.p&&/enter as a copy of (?:any|target) (?:artifact or creature|creature|nonland permanent)/.test(low)){m.clone=1;m.p=3;m.t=3;}
   if(!m.anth&&/each creature gets \+1\/\+1 for each other creature on the battlefield that shares/.test(low))m.anth=2;
   if(!m.dis){const q=txt.match(/(?:^|\n)Instant and sorcery spells you cast cost \{(\d+)\} less/);if(q)m.dis=['s',+q[1]];}
+  if(!m.sp&&/whenever a creature you control dies, each (?:other player|opponent) sacrifices a creature/.test(low))m.aris='pact';
+  if(/you may play an additional land on each of your turns/.test(low))m.landX=1;
+  if(m.cri&&!m.p&&/enters with x \+1\/\+1 counters/.test(low)){m.p=2;m.t=2;}
+  if(!m.sp&&!m.rem&&/sacrifice this (?:enchantment|artifact): (?:destroy|exile) target/.test(low))m.rem=1;
+  if(!m.mana&&!m.tes&&/^\{t\}, sacrifice this artifact: add one mana of any color\.?$/.test(low.trim()))m.tes=1;
+  if(!m.anth&&/whenever a creature you control attacks, it gets \+1\/\+0 until end of turn for each other attacking/.test(low))m.anth=1;
   /* haste pra todas (Rhythm of the Wild riot, Concordant Crossroads) */
   if(/(?:creatures you control|nontoken creatures you control|all creatures) have (?:haste|riot)/.test(low))m.hasteT=1;
   m.chg=/(?:^|\n)changeling\b/.test(low)?1:0;
@@ -2195,7 +2201,7 @@ function rotulo(m){
   if(m.daMao)return{k:'Trapaça',d:'põe '+(m.daMao.t==='a'?'artefato':m.daMao.t==='c'?'criatura':'permanente')+' da mão direto no campo'+(m.daMao.ativ?' todo turno':'')};
   if(m.casc)return{k:'Valor',d:'cascata: lança outra carta de graça'};
   if(m.landf)return{k:'Valor',d:'landfall: ganha valor a cada terreno'};
-  if(m.aris)return{k:'Valor',d:m.aris==='dr'?'compra quando criatura morre':'drena oponentes quando criatura morre'};
+  if(m.aris)return{k:'Valor',d:m.aris==='dr'?'compra quando criatura morre':m.aris==='pact'?'oponentes sacrificam quando criatura sua morre':'drena oponentes quando criatura morre'};
   if(m.tes)return{k:'Mana',d:`${m.tes} tesouro${m.tes>1?'s':''}`};
   if(m.dreno)return{k:'Ameaça',d:`${m.dreno} em cada oponente`};
   if(m.iron)return{k:'Recursão',d:'devolve 1 artefato do cemitério por turno'};
@@ -2208,7 +2214,7 @@ function rotulo(m){
 /* carta com texto que o motor nao leu */
 function naoModelado(m){
   if(m.land||!m.txt||m.r||(m.cri&&m.p>0))return false;
-  if(m.mana||m.ramp||m.dis||m.dr||m.sham||m.ret||m.gat||m.cada||m.tok||m.tome||m.slate||m.me||m.ugin||m.uin||m.opal||m.amber||m.myco||m.metal||m.bronze||m.magnus||m.tithe||m.pr||m.rem||m.remEtb||m.remAtk||m.wip||m.wake||m.iron||m.tut||m.hexA||m.hexAO||m.hexC||m.boots||m.indA||m.indC||m.wardAO||m.clock||m.clamp||m.plat||m.morte||m.mwood||m.omen||m.rb||m.rav||m.cam||m.drT||m.tapTes||m.atkTes||m.ndl||m.hearse||m.hasteT||m.eqB||m.dobraT||m.lant||m.reani||m.regrow||m.daMao||m.casc||m.landf||m.tes||m.dreno||m.aris||m.mill||m.loot||m.doGy)return false;
+  if(m.mana||m.ramp||m.dis||m.dr||m.sham||m.ret||m.gat||m.cada||m.tok||m.tome||m.slate||m.me||m.ugin||m.uin||m.opal||m.amber||m.myco||m.metal||m.bronze||m.magnus||m.tithe||m.pr||m.rem||m.remEtb||m.remAtk||m.wip||m.wake||m.iron||m.tut||m.hexA||m.hexAO||m.hexC||m.boots||m.indA||m.indC||m.wardAO||m.clock||m.clamp||m.plat||m.morte||m.mwood||m.omen||m.rb||m.rav||m.cam||m.drT||m.tapTes||m.atkTes||m.ndl||m.hearse||m.hasteT||m.eqB||m.dobraT||m.lant||m.reani||m.regrow||m.daMao||m.casc||m.landf||m.tes||m.dreno||m.aris||m.landX||m.mill||m.loot||m.doGy)return false;
   return m.txt.replace(/\b(Flying|Haste|Vigilance|Trample|Reach|Lifelink|Menace|First strike|Double strike|Deathtouch|Indestructible|Defender|Hexproof|Ward \{\d\})\b[,\s]*/gi,'').trim().length>0;
 }
 
@@ -2801,7 +2807,7 @@ function arena(Ds,seed,cfg){
     p.lib.unshift(...fora);if(achou<0)return;diz(p.k,'magia',`cascata: ${nomeC(p,achou)} de graça`,achou);resolve(p,achou,false);}
   function morre(p,x,exila,quem){
     const k=p.perm.indexOf(x);if(k<0)return;p.perm.splice(k,1);
-    if(x.cri)for(const y of p.perm)if(!y.tok&&p.M[y.i].aris){if(p.M[y.i].aris==='dr')compra(p,1);else if(p.M[y.i].aris==='tes')p.tes++;else drena(p,1);}
+    if(x.cri)for(const y of p.perm.slice())if(!y.tok&&p.M[y.i].aris){if(p.M[y.i].aris==='pact'){if((morre.prof=(morre.prof||0)+1)<20)for(const o of opsDe(p)){const v=o.perm.filter(z=>z.cri&&!z.cmd).sort((a,b)=>(a.p+a.t)-(b.p+b.t))[0]||o.perm.find(z=>z.cri);if(v){diz(p.k,'remo',`${nomeC(p,y.i)}: oponente sacrifica ${v.tok?(v.nome||'uma ficha'):nomeC(o,v.i)}`,y.i);morre(o,v,false,p);}}morre.prof--;}else if(p.M[y.i].aris==='dr')compra(p,1);else if(p.M[y.i].aris==='tes')p.tes++;else drena(p,1);}
     if(x.tok)return;
     const m=p.M[x.i];
     if(x.cmd){p.zona=true;p.tax+=2;diz(p.k,'morte',`${nomeC(p,x.i)} volta pra zona de comando (taxa agora +${p.tax})`);}
@@ -3140,6 +3146,7 @@ function arena(Ds,seed,cfg){
       for(const x of p.perm){if(x.tok)continue;const lf=p.M[x.i].landf;if(!lf)continue;
         if(lf==='tok')ficha(p,1,1,1,'Ficha do landfall');else if(lf==='dr')compra(p,1);else if(lf==='cont'){x.p++;x.t++;}else if(lf==='dano')drena(p,1);else if(lf==='vida')ganha(p,2);else if(lf==='mana')p.tes++;}
     }
+    if(tem(p,'landX')){const l2=p.mao.find(i=>p.M[i].land);if(l2!=null){p.mao.splice(p.mao.indexOf(l2),1);const m=p.M[l2];p.terr.push({cor:m.cor||'',tap:/enters (?:the battlefield )?tapped/i.test(m.txt)&&!/unless/i.test(m.txt),i:l2});diz(p.k,'terreno',`terreno extra: ${nomeC(p,l2)} (${p.terr.length} terrenos)`,l2);}}
     {const mi=p.gy.findIndex(j=>p.M[j].metalrec);if(mi>=0&&p.perm.filter(x=>!x.tok&&p.M[x.i].a).length>=6){const sac=p.perm.filter(x=>!x.tok&&p.M[x.i].a&&!p.M[x.i].mana&&!p.M[x.i].cri&&!x.cmd).slice(0,2);if(sac.length===2){for(const s of sac)morre(p,s,true);p.mao.push(p.gy.splice(mi,1)[0]);diz(p.k,'magia','Metalwork Colossus volta pra mão');}}}
     for(const x of p.perm.slice()){if(x.tok||x.tap)continue;const dm=p.M[x.i].daMao;if(!dm||!dm.ativ)continue;const U=fontes(p);if(U.length<2)continue;if(daMao(p,dm.t,x.i,dm.sac)){pagaG(p,U,1);if(/\{t\}/.test(p.M[x.i].txt.toLowerCase()))x.tap=true;}}
     if(combo(p))return;
