@@ -1993,6 +1993,15 @@ function modelo(r){
   {const q=txt.match(/(?:Equipped|Enchanted) creature gets \+(\d+)\/\+\d+( for each)?/);if(q&&!m.cri)m.eqB=q[2]?(+q[1])*2:+q[1];}
   /* dobra fichas (Doubling Season, Parallel Lives, Anointed Procession) */
   if(/(?:create|creates) twice that many (?:of those )?tokens/.test(low))m.dobraT=1;
+  /* planeswalker: +N que compra = compra todo turno; +N que cria ficha = ficha todo turno */
+  if(m.pw){const up=txt.split('\n').filter(l=>/^\+\d+:/.test(l)).join('\n').toLowerCase();
+    if(!m.cada&&/draw (?:a|one) card/.test(up))m.cada=1;
+    {const q=up.match(/create (a|one|two|\d+) (\d+)\/(\d+)/);if(q&&!m.tokR)m.tokR={n:n_(q[1]),p:+q[2],t:+q[3],pw:1};}}
+  if(!m.cada&&/at the beginning of your draw step, you may draw two additional cards/.test(low))m.cada=1;
+  /* clone: entra como cópia da melhor coisa da mesa (conta como criatura média) */
+  if(m.cri&&!m.p&&/enter as a copy of (?:any|target) (?:artifact or creature|creature|nonland permanent)/.test(low)){m.clone=1;m.p=3;m.t=3;}
+  if(!m.anth&&/each creature gets \+1\/\+1 for each other creature on the battlefield that shares/.test(low))m.anth=2;
+  if(!m.dis){const q=txt.match(/(?:^|\n)Instant and sorcery spells you cast cost \{(\d+)\} less/);if(q)m.dis=['s',+q[1]];}
   /* haste pra todas (Rhythm of the Wild riot, Concordant Crossroads) */
   if(/(?:creatures you control|nontoken creatures you control|all creatures) have (?:haste|riot)/.test(low))m.hasteT=1;
   m.chg=/(?:^|\n)changeling\b/.test(low)?1:0;
@@ -2169,7 +2178,7 @@ function rotulo(m){
   if(m.rb)return{k:'Reativa',d:m.rb.n>1?'rouba a remoção de alguém e lança 2 vezes nos oponentes':'desvia a remoção de alguém pros oponentes'};
   if(m.r)return{k:'Reativa',d:'Não é lançada: o efeito não é lido'};
   if(m.mana||m.ramp||m.opal||m.amber||m.tithe)return{k:'Mana',d:m.mana?`+${m.mana} de mana${m.cor===ANY?' de qualquer cor':m.cor?' ('+m.cor.split('').join('/')+')':' incolor'}`:m.ramp?`+${m.ramp} terreno`:'condicional'};
-  if(m.dis){const a={'*':'tudo',a:'artefato',h:'histórico',c:'criatura',C:'incolor',n:'não criatura'}[m.dis[0]];return{k:'Redutor',d:`${a} custa ${m.dis[1]} a menos`};}
+  if(m.dis){const a={'*':'tudo',a:'artefato',h:'histórico',c:'criatura',C:'incolor',n:'não criatura',s:'instantânea/feitiço'}[m.dis[0]];return{k:'Redutor',d:`${a} custa ${m.dis[1]} a menos`};}
   if(m.hexA||m.hexAO||m.hexC||m.boots||m.indA||m.indC||m.wardAO)return{k:'Proteção',d:'Em campo: '+(m.boots?'comandante equipado não pode ser alvo':m.indA?'artefatos indestrutíveis':m.indC?'criaturas indestrutíveis':m.wardAO?'outros artefatos com ward':'suas peças não podem ser alvo')+(m.p?`; ${m.p} de poder`:'')};
   if(m.dr||m.sham||m.ret||m.gat||m.cada||m.tome||m.slate||m.me||m.ugin||m.clamp)return{k:'Compra',d:m.dr?`compra ${m.dr}`:m.gat?'compra por gatilho':m.sham||m.ret?'compra variável':m.tome?'compra por ativação':m.clamp?'compra quando criatura morre':'compra todo turno'};
   if(m.mwood)return{k:'Valor',d:'suas criaturas viram de todos os tipos (conta pra tribo do comandante e combos)'};
@@ -2244,7 +2253,7 @@ function jogo(D,base,R,T,ops){
   function custo(n){
     const c=M[n];if(c.gratis&&mag)return 0;let des=0;
     for(const b of bat){const dd=M[b].dis;if(!dd)continue;const k=dd[0];
-      if(k==='*'||(k==='a'&&c.a)||(k==='C'&&c.inc)||(k==='h'&&(c.hist||c.a))||(k==='c'&&c.cri)||(k==='n'&&!c.cri))des+=dd[1];}
+      if(k==='*'||(k==='a'&&c.a)||(k==='C'&&c.inc)||(k==='h'&&(c.hist||c.a))||(k==='c'&&c.cri)||(k==='n'&&!c.cri)||(k==='s'&&c.sp))des+=dd[1];}
     if(c.myco||(tem('myco')&&c.a&&c.cri))des+=Math.floor(artc());
     if(c.metal)for(const b of bat)if(M[b].a&&!M[b].cri)des+=M[b].g+M[b].c;
     if(c.blas)des+=nCri()+Math.round(sumO()/2.5);
@@ -2740,7 +2749,7 @@ function arena(Ds,seed,cfg){
     const c=p.M[i];if(c.gratis&&p.perm.some(x=>x.cmd))return{g:0,pip:[]};
     let des=0;
     for(const x of p.perm){if(x.tok)continue;const dd=p.M[x.i].dis;if(!dd)continue;const k=dd[0];
-      if(k==='*'||(k==='a'&&c.a)||(k==='C'&&c.inc)||(k==='h'&&(c.hist||c.a))||(k==='c'&&c.cri)||(k==='n'&&!c.cri))des+=dd[1];}
+      if(k==='*'||(k==='a'&&c.a)||(k==='C'&&c.inc)||(k==='h'&&(c.hist||c.a))||(k==='c'&&c.cri)||(k==='n'&&!c.cri)||(k==='s'&&c.sp))des+=dd[1];}
     if(c.blas)des+=P.reduce((s,o)=>s+(o.vivo?o.perm.filter(x=>x.cri).length:0),0);
     if(c.impv)des+=p.perm.filter(x=>!x.tok&&p.M[x.i].a&&!p.M[x.i].mana).length;
     if(c.metal)for(const x of p.perm)if(!x.tok&&p.M[x.i].a&&!p.M[x.i].cri)des+=p.M[x.i].g+p.M[x.i].c;
@@ -3116,7 +3125,7 @@ function arena(Ds,seed,cfg){
       if(m.drT)drena(p,m.drT);
       if(m.rav&&p.perm.some(y=>y.cri)&&p.mao.length){descarta(p);compra(p,1);}
       if(m.hearse){const g=Math.min(2,P.reduce((s,o)=>s+o.gy.length,0)-(x.com||0));if(g>0){x.com=(x.com||0)+g;x.p+=g;x.t+=g;}}
-      if(m.tokR&&/upkeep|end step/.test(m.txt.toLowerCase()))ficha(p,m.tokR.n,m.tokR.p,m.tokR.t);
+      if(m.tokR&&(m.tokR.pw||/upkeep|end step/.test(m.txt.toLowerCase())))ficha(p,m.tokR.n,m.tokR.p,m.tokR.t);
       if(m.tome&&p.mao.length<3&&!x.tomeU){x.tomeU=(x.tomeU||0)+1;if(x.tomeU<=4)compra(p,1,nomeC(p,x.i));}}
     if(!p.vivo)return;
     /* terreno: o que da a cor que falta na mao */
