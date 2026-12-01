@@ -288,6 +288,29 @@ P.append(("quem:m[1]==='each player'?'todos':/^target/.test(m[1])?'alvo1':'op'",
 "L.push({op:'perde',n:xN(m[2]),quem:m[1]==='each player'?'todos':/^target/.test(m[1])?'alvo1':'op'});", 'troca'))
 
 
+# ---------- E13. Platinum Angel e afins: "You can't lose the game and your opponents can't win the game" / Abyssal Persecutor "You can't win the game and your opponents can't lose the game" ----------
+# Antes só aparecia como etiqueta do deck: o jogador perdia normal. Agora o xMorto respeita, e o op 'vence' é barrado.
+P.append(("function xAnjoTx(", "const xMorto=p=>!p||(p.anjoT!=null&&p.anjoT===((X.sala||{}).turno||0)?false:(p.vida<=0||(p.dc||0)>=21||(p.ven||0)>=10));",
+r"""function xAnjoTx(p,re){return ((p&&p.campo)||[]).some(c=>{if(!c||c.fd||(c.ani&&c.ani.sem))return false;try{const tx=String(xInfo(c).tx||'');return /can't (?:lose|win) the game/i.test(tx)&&re.test(xNorm(tx,c.n));}catch(er){return false;}});}
+function xJogs(){return [X.eu,...Object.values(X.ops||{})].filter(Boolean);}
+/* não pode perder: ele controla "You can't lose the game" ou outro controla "Your opponents can't lose the game" */
+function xNaoPerde(p){if(!p)return false;if(xAnjoTx(p,/(?:^|\n|\. )You can't lose the game/im))return true;return xJogs().some(o=>o!==p&&xAnjoTx(o,/your opponents can't lose the game/i));}
+/* não pode vencer: um oponente controla "your opponents can't win the game" ou ele controla "You can't win the game" */
+function xNaoVence(p){if(!p)return '';const a=(p.campo||[]).find(c=>!c.fd&&/can't win the game/i.test(String(xInfo(c).tx||''))&&/(?:^|\n)You can't win the game/im.test(xNorm(xInfo(c).tx||'',c.n)));if(a)return a.n;for(const o of xJogs()){if(o===p)continue;const c=(o.campo||[]).find(q=>!q.fd&&!(q.ani&&q.ani.sem)&&/your opponents can't win the game/i.test(String(xInfo(q).tx||'')));if(c)return c.n;}return '';}
+const xMorto=p=>!p||(p.anjoT!=null&&p.anjoT===((X.sala||{}).turno||0)?false:xNaoPerde(p)?false:(p.vida<=0||(p.dc||0)>=21||(p.ven||0)>=10));""", 'troca'))
+P.append(("const na=xNaoVence(e);if(na)", "case 'vence':ev({op:'perdeJogo',nm:it.nm});feito.push('VENCEU O JOGO');break;",
+"case 'vence':{const na=xNaoVence(e);if(na){feito.push(`ganharia o jogo, mas não pode vencer (${na})`);break;}}ev({op:'perdeJogo',nm:it.nm});feito.push('VENCEU O JOGO');break;", 'troca'))
+P.append(("if(xNaoPerde(e)){xLog(`não perdeu o jogo", "else if(v.op==='perdeJogo'){e.vida=0;xLog(`perdeu o jogo (${v.nm||'efeito'})`);}",
+"else if(v.op==='perdeJogo'){if(xNaoPerde(e)){xLog(`não perdeu o jogo (${v.nm||'efeito'}): você não pode perder`);}else{e.vida=0;xLog(`perdeu o jogo (${v.nm||'efeito'})`);}}", 'troca'))
+
+
+# ---------- E14. SetState Transform com RememberChanged: a carta convertida fica lembrada (Ratchet "When you do, return target artifact..." nunca devolvia) ----------
+P.append(("{op:'transforma',lembSi:1}", "return (d.Mode==='Transform'&&(!d.Defined||d.Defined==='Self'))?[{op:'transforma'}]:nao('estado '+(d.Mode||''));",
+"return (d.Mode==='Transform'&&(!d.Defined||d.Defined==='Self'))?[d.RememberChanged==='True'?{op:'transforma',lembSi:1}:{op:'transforma'}]:nao('estado '+(d.Mode||''));", 'troca'))
+P.append(("if(s.lembSi)it.lemb=", "case 'transforma':{const c=e.campo.find(q=>q.k===it.k);if(c){xConv(c);feito.push('transformou');}",
+"case 'transforma':{const c=e.campo.find(q=>q.k===it.k);if(c){xConv(c);if(s.lembSi)it.lemb=[...(it.lemb||[]),c];feito.push('transformou');}", 'troca'))
+
+
 def aplica(s):
     feitos, pulados, falhou = [], [], []
     for marca, anc, novo, modo in P:
