@@ -1,6 +1,6 @@
 # ⚠ NOVO (30/11): patch_x1_30.py — aplique no local.html antes do próximo build
 
-**De:** Claude do Steam Deck, a pedido do Edigar. Seções: M1-M6, D1-D8, E0-E17, B1-B2 (83 trocas).
+**De:** Claude do Steam Deck, a pedido do Edigar. Seções: M1-M6, D1-D8, E0-E21, B1-B2 (129 trocas).
 
 O `index.html` publicado em 30/11 é o seu build de 28/11 (commit 6d74720) + `ferramentas-deck/patch_x1_30.py`. Se rodar `build.py` sem aplicar, as correções somem.
 
@@ -43,6 +43,14 @@ Origem: mesão de 4 bots (e depois um "mesão de sinergia": ninguém morre, 26 t
 - **E15.** Regra da lendária (704.5j) não existia: agora no `xVarre`, duas+ lendárias suas com o mesmo nome (`xNomeF`, ignora virada pra baixo) → fica uma, as outras vão pro cemitério via `xMorre` (indestrutível não impede). Bot fica com a de mais marcadores/não-ficha; pessoa escolhe no `xEscolhe`. Pula se algo diz que a "legend rule" não vale. Testado: 2 Ayli, Mox Opal com Darksteel Forge, Ultron copiando Megatron/Mox Opal, ficha da Arcee no mesão.
 - **E16.** (a) Ultron: a ficha que vira criatura ganha os tipos Robot Villain (`ani.ctA`, lido em `xSubCri`) e entra com enjoo; criatura animada com enjoo não vira pra mana (`xFontes`). (b) "If you would gain life, you gain twice that much life instead" (Rhox Faithmender, Alhammarret's Archive, Boon Reflection) nunca dobrava: agora dobra no `xSobe` (cada uma dobra de novo: 3 → 6 → 12). (c) "would be put into a graveyard from anywhere, (reveal ... and) shuffle it into its owner's library instead" (Blightsteel/Darksteel Colossus, Progenitus): agora volta pro grimório no `xVarre`.
 - **E17.** "Whenever an opponent loses life" (Exquisite Blood, Bloodlord of Vaasgoth...) não existia: dispara quando a vida de um oponente cai no `pub` (`X.__vOps`). Exquisite Blood + Sanguine Bond é laço obrigatório sem fim (pior ainda contra Platinum Angel): trava em 30 voltas no turno (3 nas seguintes) com aviso no log.
+- **E18.** Regras completas (Comprehensive Rules 2026-11-06), rodada 1, lendo as estáticas do Forge (`S:` linhas, helpers `fgEst`/`fgEV`/`fgJogV`):
+  - 704.5b comprar com grimório vazio perde (Laboratory Maniac/Jace vence); 103.8c quem começa não compra só no 1x1; 1º mulligan grátis em 3+.
+  - 704.5m aura em objeto ilegal (tipo ou proteção) vai pro cemitério; equipamento em não-criatura/protegida se solta.
+  - 903.9a/b comandante no cemitério/exílio/mão/grimório pode voltar pra zona de comando; dano de comandante contado por comandante.
+  - CantBlock/CantBlockBy/MinMaxBlocker (Phyrexian Colossus), CantAttack, CanAttackDefender, IgnoreLandWalk, CantBeCast (Rule of Law, Ashes of the Abhorrent), CastWithFlash (Vedalken Orrery), CantBeActivated (Stony Silence), mana de criatura bloqueada, CantTarget, CantGainLife (Erebos), CantDraw/DrawLimit (Narset), CantPlayLand (Worms of the Earth), dano pela resistência (Doran), dano como se não bloqueada (Thorn Elemental).
+- **E19.** Estáticas contínuas de grupo do Forge (613): `Affected$ Creature...` com AddPower/AddToughness/AddKeyword de qualquer jogador (Glorious Anthem, Elesh Norn, Night of Souls' Betrayal, Crusade, Muscle Sliver), cache curto `fgCont`.
+- **E20.** Estáticas da própria carta e características definidas (604.3): Tarmogoyf (tipos em todos os cemitérios), Wild Nacatl, Knight of Malice, Markov Crusader, Kinetic Augur, Fleecemane (`xSelfE` no `xPT`). Limite de mão `xMaoMax()` (Reliquary Tower, Spellbook). Seedborn Muse. Jogador com hexproof/shroud (Leyline of Sanctity). MustAttack (Juggernaut), "não pode atacar você", Propaganda/Ghostly Prison cobrando {N} por atacante.
+- **E21.** Gatilho de entrar no campo: Torpor Orb/Hushwing Gryff desligam; Panharmonicon/Yarok dobram (da própria carta e "whenever a creature enters"). Melira/Solemnity: não recebe veneno.
 - **B1.** Bot: confirmava os bloqueios uma vez só por turno; se a pilha enchesse nesse meio-tempo (aniquilador do Ulamog) o "blqok" era recusado e a mesa travava pra sempre. Agora tenta de novo.
 - **B2.** Bot: vidência abria a janela de pessoa (`xLista`) dentro do bot. Agora decide sozinho (terreno pro fundo se já tem 6+).
 
@@ -51,6 +59,8 @@ Todas as seções E ficam no começo do `fgPasso0`.
 Teste mecânica por mecânica (`teste_mec.js`, motor de verdade numa mesa falsa): 46/46 — Platinum/Darksteel Angel com vida −5, 12 de veneno e 25 de comandante (vivo; anjo morre/exilado/volta pra mão → perde na hora; 2 anjos e um morre → vivo), Test of Endurance barrado e liberado, regra da lendária, Ultron (Megatron, Sol Ring, Mox Opal, Solemn), clones (Irenicus, Fire Crystal), ganho de vida dobrado, Sanguine Bond, Debt to the Deathless, infectar/proliferar, Darksteel Forge, Blightsteel/Kozilek. Mesão de 33 turnos depois: 0 erros, pilha máxima 34, 264 de 265 cartas jogadas.
 
 Mesão de sinergia (2 partidas de 41 turnos, 4 bots, ninguém morre): 0 erros, pilha máxima 25, 315 pilhas com 3+ itens (ex.: Bolas's Citadel sacrificando 10 → 8 gatilhos do Dictate of Erebos; Corpse Augur + 20× Black Market; Markov Retribution + Cool but Rude ×5 + Glint-Horn ×5 + Monument to Endurance). Todas as cartas dos 4 decks foram jogadas pelo menos uma vez.
+
+Teste de regras (`teste_regras.js`, motor de verdade): 57/57 (ações baseadas em estado 704.5a/b/d/f/g/i/j/m/n, 704.6c, 903.9, estáticas E18-E21).
 
 Números (medidor do Deck): cobertura 28460 → 28511 de 34480, 0 pioraram, 0 travam; 24 decks públicos 1970 ok antes e depois; 4 decks do Edigar: 24 parciais → 0 (323/323).
 
