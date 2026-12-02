@@ -885,6 +885,12 @@ kbd{display:inline-block;padding:0 5px;border:1px solid var(--linha);border-bott
 .x1-pool{display:inline-flex;gap:4px;align-items:center;background:var(--sup2);border-radius:10px;padding:4px 8px;font-size:.85rem}.x1-pool small{color:var(--fraco);font-size:.7rem;margin-right:2px}
 .x1-pool img{width:18px;height:18px;vertical-align:middle}.x1-pool button{min-height:24px;width:24px;padding:0;border-radius:6px;font-size:.7rem}
 #x1-menu img,#x1-log img{width:15px;height:15px;vertical-align:-2px}
+/* E23 css ícones */.x1-kic{position:absolute;left:3px;bottom:4px;display:flex;flex-direction:column-reverse;gap:2px;pointer-events:none;z-index:3}
+.x1-kic i{font-style:normal;display:grid;place-items:center;width:max(15px,calc(var(--cw,86px)*.24));height:max(15px,calc(var(--cw,86px)*.24));font-size:max(9px,calc(var(--cw,86px)*.14));line-height:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a3f4b,#0d0f14);border:1.5px solid #c9a24a;box-shadow:0 1px 3px rgb(0 0 0/.7)}
+.x1-kic i.g{background:radial-gradient(circle at 35% 30%,#3fd27a,#0d5a2c);border-color:#a8ffc8;box-shadow:0 0 6px 1px rgb(80 255 150/.75),0 1px 3px rgb(0 0 0/.7)}
+.x1-kic i.novo{animation:x1KwPop 1.6s ease-out both}
+@keyframes x1KwPop{0%{transform:scale(.2);opacity:0;box-shadow:0 0 0 0 rgb(80 255 150/.9)}25%{transform:scale(1.9);opacity:1;box-shadow:0 0 14px 6px rgb(80 255 150/.9)}55%{transform:scale(1)}100%{transform:scale(1);box-shadow:0 0 6px 1px rgb(80 255 150/.75),0 1px 3px rgb(0 0 0/.7)}}
+@media (prefers-reduced-motion:reduce){.x1-kic i.novo{animation:none}}
 .x1-ptb{position:absolute;bottom:4px;right:4px;background:rgb(0 0 0/.78);color:#fff;border-radius:6px;padding:1px 6px;font-size:.8rem}.x1-ptb.mod{color:#7fe08a}.x1-ptb.fer{box-shadow:0 0 0 2px var(--mau)}
 .x1-sk{position:absolute;top:4px;left:4px;font-style:normal;font-size:.85rem;filter:drop-shadow(0 1px 2px #000)}
 .x1-kd{position:absolute;left:3px;right:3px;bottom:26px;background:rgb(0 0 0/.7);color:#ffe9a8;border-radius:4px;font-size:.62rem;padding:1px 3px;text-align:center}
@@ -5805,6 +5811,8 @@ function fgConta2(b,ctx){let m;const e=X.eu||{campo:[],bib:[],cem:[],mao:[]};if(
   if(m=b.match(/^Count\$Presence_([A-Z][a-z]+)\.(\d+)\.(\d+)$/)){const T=m[1],s0=src();return sim(()=>[...e.campo,...e.mao].some(c=>c!==s0&&new RegExp('\\b'+T+'\\b').test(xInfo(c).tipo||'')),m[2],m[3]);}
   if(m=b.match(/^Count\$wasCastFromExile\.(\d+)\.(\d+)$/))return sim(()=>{const c=src();return !!(c&&c.orig==='exi');},m[1],m[2]);
   return null;}
+/* E23 dono da conta: ctx.eu pode ser outro jogador (estática da carta dele vista no meu cliente) */
+function fgEuP(ctx){const u=ctx&&ctx.eu;if(u&&X.eu&&u!==xUid()&&X.ops&&X.ops[u])return X.ops[u];return X.eu;}
 function fgConta(v,ctx,fundo){if(v==null||v==='')return 1;v=String(v).trim().replace(/^\+/,'');/* E20 Tarmogoyf */if(v==='Count$ValidGraveyard Card$CardTypes'){const T=new Set();for(const p of [X.eu,...Object.values(X.ops||{})])for(const c of (p&&p.cem)||[])for(const w of String(xInfo(c).tipo||'').split(/[\s—-]+/))if(/^(Artifact|Battle|Creature|Enchantment|Instant|Kindred|Tribal|Land|Planeswalker|Sorcery)$/.test(w))T.add(w==='Tribal'?'Kindred':w);return T.size;}if(v==='AFLifeLost')return {q:'perdeu'};{const mm=v.match(/^Count\$TotalManaSpent Treasure(?:\/Plus\.(\d+))?$/);if(mm)return {q:'tesS',p:+(mm[1]||0)};}if(/^-?\d+$/.test(v))return +v;
   if(ctx.dado&&v===ctx.dado)return 'X';if(ctx.dado2&&v===ctx.dado2)return {q:'Y'};
   if(/^[A-Za-z]\w*$/.test(v)&&ctx.sv&&ctx.sv[v]!=null){if((fundo||0)>6)return null;return fgConta(ctx.sv[v],ctx,(fundo||0)+1);}
@@ -5845,19 +5853,19 @@ function fgConta(v,ctx,fundo){if(v==null||v==='')return 1;v=String(v).trim().rep
   if(m=base.match(/^(?:Triggered(?:Card|Attacker)\$Card(Power|Toughness|ManaCost|CMC)|TriggerCount\$(DamageAmount|LifeAmount))$/)){if(fgMods(1,mods)==null){fgAv('conta do Forge ainda não lida: '+v);return null;}return {q:'tc',f:m[2]?(m[2]==='LifeAmount'?'vida':'dano'):{Power:'p',Toughness:'t'}[m[1]]||'mv',md:mods};}
   if(m=base.match(/^(?:Parent)?Targeted\$Card(Power|Toughness|ManaCost|CMC)$/)){if(fgMods(1,mods)==null){fgAv('conta do Forge ainda não lida: '+v);return null;}return {q:'alvo',f:{Power:'p',Toughness:'t'}[m[1]]||'mv',md:mods};}
   if(base==='Count$xPaid')return mods.length?(fgMods(1,mods)==null?null:{q:'X',md:mods}):'X';
-  if(base==='Discarded$Valid Card.nonLand'){if(fgMods(1,mods)==null)return null;return {q:'dscNL',md:mods};}if(base==='DungeonsCompleted$Amount')n=(X.eu&&X.eu.dgOk)||0;else if(m=base.match(/^DungeonsCompleted\$Valid Card\.named(.+)$/)){const nm=m[1];n=((X.eu&&X.eu.dgL)||[]).filter(x=>x===nm).length;}else /* M3 Count$Valid com sufixo */if(m=base.match(/^Count\$Valid(Graveyard|Hand)? (.+?)\$([A-Za-z]+)$/)){const L=(m[1]==='Graveyard'?((X.eu||{}).cem||[]):m[1]==='Hand'?((X.eu||{}).mao||[]):fgTodos()).filter(c=>{try{return fgValid(c,m[2],ctx);}catch(er){return false;}});
+  if(base==='Discarded$Valid Card.nonLand'){if(fgMods(1,mods)==null)return null;return {q:'dscNL',md:mods};}if(base==='DungeonsCompleted$Amount')n=(X.eu&&X.eu.dgOk)||0;else if(m=base.match(/^DungeonsCompleted\$Valid Card\.named(.+)$/)){const nm=m[1];n=((X.eu&&X.eu.dgL)||[]).filter(x=>x===nm).length;}else /* M3 Count$Valid com sufixo */if(m=base.match(/^Count\$Valid(Graveyard|Hand)? (.+?)\$([A-Za-z]+)$/)){const L=(m[1]==='Graveyard'?((fgEuP(ctx)||{}).cem||[]):m[1]==='Hand'?((fgEuP(ctx)||{}).mao||[]):fgTodos()).filter(c=>{try{return fgValid(c,m[2],ctx);}catch(er){return false;}});
     const P=c=>{try{return +xPT(c).p||0;}catch(er){return 0;}},T=c=>{try{return +xPT(c).t||0;}catch(er){return 0;}};
     const F={GreatestCardPower:()=>Math.max(0,...L.map(P)),GreatestCardToughness:()=>Math.max(0,...L.map(T)),GreatestCardManaCost:()=>Math.max(0,...L.map(xMVc)),LeastCardPower:()=>L.length?Math.min(...L.map(P)):0,
       CardPower:()=>L.reduce((a,c)=>a+P(c),0),CardToughness:()=>L.reduce((a,c)=>a+T(c),0),CardManaCost:()=>L.reduce((a,c)=>a+xMVc(c),0),CardTypes:()=>new Set(L.flatMap(c=>String(xInfo(c).tipo||'').replace(/Tribal/g,'Kindred').match(/(Artifact|Battle|Creature|Enchantment|Instant|Kindred|Land|Planeswalker|Sorcery)/g)||[])).size,CardTypesPermanent:()=>new Set(L.flatMap(c=>String(xInfo(c).tipo||'').match(/(Artifact|Battle|Creature|Enchantment|Land|Planeswalker)/g)||[])).size,CreatureType:()=>new Set(L.flatMap(c=>xSubCri(c).filter(x=>x!=='*'))).size,DifferentColorPair:()=>new Set(L.map(c=>[...new Set(String(xInfo(c).custo||'').match(/[WUBRG]/g)||[])].sort().join('')).filter(x=>x.length===2)).size,Colors:()=>new Set(L.flatMap(c=>String(xInfo(c).custo||'').match(/[WUBRG]/g)||[])).size,DifferentCardNames:()=>new Set(L.map(c=>c.n)).size,DifferentCardPower:()=>new Set(L.map(P)).size,DifferentCardManaCost:()=>new Set(L.map(xMVc)).size}[m[3]];
     if(!F){fgAv('conta do Forge ainda não lida: '+v);return null;}n=F();}
   else if(m=base.match(/^Count\$Valid (.+)$/))n=fgTodos().filter(c=>fgValid(c,m[1],ctx)).length;
-  else if(m=base.match(/^Count\$ValidGraveyard (.+)$/))n=((X.eu||{}).cem||[]).filter(c=>fgValid(c,m[1],ctx)).length;
-  else if(m=base.match(/^Count\$ValidHand (.+)$/))n=((X.eu||{}).mao||[]).filter(c=>fgValid(c,m[1],ctx)).length;
-  else if(base==='Count$CardsInYourHand'||base==='Count$InYourHand')n=X.eu.mao.length;
+  else if(m=base.match(/^Count\$ValidGraveyard (.+)$/))n=((fgEuP(ctx)||{}).cem||[]).filter(c=>fgValid(c,m[1],ctx)).length;
+  else if(m=base.match(/^Count\$ValidHand (.+)$/))n=((fgEuP(ctx)||{}).mao||[]).filter(c=>fgValid(c,m[1],ctx)).length;
+  else if(base==='Count$CardsInYourHand'||base==='Count$InYourHand')n=fgEuP(ctx).mao.length;
   else if(base==='PlayerCountOpponents$Amount')n=Math.max(1,Object.keys(X.ops||{}).filter(u=>!xMorto(X.ops[u])).length);
-  else if(base==='Count$InYourYard')n=X.eu.cem.length;
-  else if(base==='Count$YourLifeTotal')n=X.eu.vida;
-  else if(base==='Count$Domain')n=['Plains','Island','Swamp','Mountain','Forest'].filter(t=>X.eu.campo.some(c=>new RegExp('\\b'+t+'\\b').test(xInfo(c).tipo||''))).length;
+  else if(base==='Count$InYourYard')n=fgEuP(ctx).cem.length;
+  else if(base==='Count$YourLifeTotal')n=fgEuP(ctx).vida;
+  else if(base==='Count$Domain')n=['Plains','Island','Swamp','Mountain','Forest'].filter(t=>fgEuP(ctx).campo.some(c=>new RegExp('\\b'+t+'\\b').test(xInfo(c).tipo||''))).length;
   else if(base==='Count$CardPower'||base==='Count$CardToughness'){const c=xAchaK(ctx.src);n=c&&xCri(c)?xPT(c)[base.endsWith('Power')?'p':'t']:0;}
   else if(base==='Count$CardCounters.P1P1'){const c=xAchaK(ctx.src);n=c?Math.max(0,c.cnt||0):0;}
   else if(m=base.match(/^Number\$(-?\d+)$/))n=+m[1];
@@ -8457,10 +8465,16 @@ function xBotao(a){const e=X.eu,s=X.sala||{},me=xUid();if(String(a).startsWith('
 /* ---------- desenhar ---------- */
 const XTQ=new Set();function xTokSrc(c){if(c.img||!c.tok||c.cp)return c.img;const en=FICHEN[c.n]||String(c.n).trim(),k=en+'|'+(c.p??'')+'/'+(c.t??'');if(XTI[k])return XTI[k];if(!XTQ.has(k)&&!(k in XTI)){XTQ.add(k);xTokImg(c.n,c.p,c.t).then(u=>{if(u){try{xPintaEu();xPintaOp();}catch(er){}}});}return '';}
 const xFace=c=>c.tok&&!c.cp&&!xTokSrc(c)?`<span class="x1-tok${c.art?' art':''}"><b>${h(c.n)}</b><small>${c.p!=null?'Ficha de criatura':'Ficha de artefato'}</small>${(c.kw||[]).length?`<small>${c.kw.map(k=>KPT[k]).join(', ')}</small>`:''}</span>`:`<img decoding="sync" src="${h(c.face&&c.img2?c.img2:(c.img||xTokSrc(c)))}" alt="${h(c.n)}">`;
+/* E23 ícones de habilidade */const KIC={flying:'🕊️',reach:'🏹',vigilance:'👁️',haste:'⚡',deathtouch:'☠️',lifelink:'❤️',trample:'🦏','first strike':'🗡️','double strike':'⚔️',menace:'👹',defender:'🧱',indestructible:'💎',hexproof:'🛡️',shroud:'🌫️',infect:'☣️',wither:'🥀',fear:'🖤',intimidate:'😠',shadow:'🌑',skulk:'🐾',horsemanship:'🐎',islandwalk:'🧭',swampwalk:'🧭',forestwalk:'🧭',mountainwalk:'🧭',plainswalk:'🧭',unblockable:'👻',nbloq:'🚫'};
+const XKWV=new Map(),xKwOrd=k=>{const n=KWS.indexOf(k);return n<0?99:n;};
+function xKwChips(c,v,i){const L=[...v.kw].filter(k=>KIC[k]).sort((a,b)=>xKwOrd(a)-xKwOrd(b)),now=Date.now(),ant=XKWV.get(c.k)||{},nv={};
+  const h1=L.map(k=>{const g=!i.kws.has(k),t0=ant[k]!=null&&!!ant[k]===g?ant[k]:(g?now:0);nv[k]=t0;const ag=g?now-t0:9e9,nov=ag<1600;
+    return `<i class="${g?'g':'n'}${nov?' novo':''}"${nov?` style="animation-delay:-${ag}ms"`:''} title="${KPT[k]||k}${g?' (ganhou)':''}">${KIC[k]}</i>`;}).join('');
+  XKWV.set(c.k,nv);return L.length?`<span class="x1-kic" aria-label="${L.map(k=>KPT[k]||k).join(', ')}">${h1}</span>`:'';}
 function xC(c,z){const cp=z==='campo'||z==='opcampo';let b='',cl='';
   if(cp){const i=xInfo(c);
     if(i.cri||xCri(c)){const v=xPT(c);b+=`<b class="x1-ptb${v.mod?' mod':''}${c.dn?' fer':''}" title="${[...v.kw].map(k=>KPT[k]).join(', ')}">${v.p}/<span class="x1-tf">${v.t-(c.dn||0)}</span></b>${c.dn?`<i class="x1-garra" aria-hidden="true" title="${c.dn} de dano"></i>`:''}`;if(c.sk&&!v.kw.has('haste'))b+='<i class="x1-sk" title="Entrou neste turno (enjoo de invocação)">💤</i>';
-      const kd=[...v.kw].filter(k=>!i.kws.has(k));if(kd.length)b+=`<small class="x1-kd">${kd.map(k=>KPT[k]).join(' · ')}</small>`;if(v.pz)cl+=' pz';}
+      b+=xKwChips(c,v,i);if(v.pz)cl+=' pz';}
     if(i.pw&&!i.cri)b+=`<b class="x1-ptb x1-leal" title="Lealdade">◆ ${(c.mk||{}).lealdade??'?'}</b>`;
     if(c.cnt)b+=`<b class="x1-cnt">${c.cnt>0?'+'+c.cnt+'/+'+c.cnt:c.cnt+'/'+c.cnt}</b>`;
     const mk=Object.entries(c.mk||{}).filter(([t])=>t!=='lealdade');if(mk.length)b+=`<span class="x1-mk">${mk.map(([t,n])=>`<i>${h(t)} ${n}</i>`).join('')}</span>`;
