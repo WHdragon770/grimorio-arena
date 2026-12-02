@@ -854,6 +854,24 @@ kbd{display:inline-block;padding:0 5px;border:1px solid var(--linha);border-bott
 #x1-dgav.on{transform:none;opacity:1;pointer-events:auto}#x1-dgav .dgx{position:absolute;top:6px;right:6px}#x1-dgav>small{display:block;text-align:center;font-size:.7rem}
 .dgavt{display:flex;gap:10px;align-items:center;padding-right:26px}.dgavt>div{display:flex;flex-direction:column}.dgavt b{font-size:.86rem}.dgavt small{color:var(--suave);font-size:.76rem}
 @media (prefers-reduced-motion:reduce){.dgs.novo,.dgs.pode{animation:none}#x1-dgav{transition:none}}
+/* I3 css masmorra carta */
+.dgk{position:relative;width:min(100%,360px);aspect-ratio:672/936;margin:10px auto 6px;border-radius:4.8%/3.4%;overflow:hidden;box-shadow:0 10px 30px rgb(0 0 0/.5)}
+.dgk>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;user-select:none}
+.dgk.mini{width:min(100%,230px);margin:4px auto}#x1-dgav .dgk.mini{width:150px}
+.dgz{position:absolute;box-sizing:border-box;border-radius:5px;transition:box-shadow .2s,background .2s,transform .15s}
+.dgz.ja{background:rgb(242 196 106/.10)}
+.dgz.tem{background:rgb(242 196 106/.20);box-shadow:inset 0 0 0 3px var(--ouro),0 0 16px rgb(242 196 106/.8)}
+.dgz.novo{background:rgb(242 196 106/.25);box-shadow:inset 0 0 0 3px var(--ouro);animation:dgPulK 1.1s ease-in-out 3}
+.dgz.pode{cursor:pointer;background:rgb(127 209 255/.16);box-shadow:inset 0 0 0 3px #7fd1ff,0 0 14px rgb(127 209 255/.7);animation:dgPulK 1.6s ease-in-out infinite}
+.dgz.pode:hover,.dgz.pode:focus-visible{outline:none;background:rgb(127 209 255/.32)}
+@keyframes dgPulK{50%{box-shadow:inset 0 0 0 4px var(--ouro),0 0 24px rgb(242 196 106/.95)}}
+.dgk .dgp{top:3px;right:3px}.dgk.mini .dgp i{width:16px;height:16px;font-size:.6rem}
+.dgops{display:flex;flex-direction:column;gap:6px;margin:8px auto 0;width:min(100%,360px)}.dgops button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:8px 12px}.dgops small{font-weight:400;opacity:.85}
+.dgico{height:1.7em;width:auto;vertical-align:middle;border-radius:3px;box-shadow:0 1px 3px rgb(0 0 0/.5)}
+.dgic{background:none;border:0;width:auto;height:auto}.dgic .dgico{height:46px}
+.dgchip .dgico{height:30px;margin-right:4px}
+@media (prefers-reduced-motion:reduce){.dgz.novo,.dgz.pode{animation:none}}
+
 .x1-pt button{min-height:30px;width:30px;padding:0;border-radius:8px}.x1-pt.vd b{color:var(--bom)}.x1-pt.vn b{color:#9c6bff}.x1-pt.dcm b{color:var(--mau)}
 .x1-zonas{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.x1-zonas>span{padding:6px 10px;background:var(--sup2);border-radius:8px;color:var(--suave)}
 .x1-campo{display:grid;gap:8px;min-height:130px;padding:10px;border-radius:10px;background:var(--bg)}
@@ -8539,7 +8557,7 @@ function xPintaFase(){const el=$('#x1-fase');if(!el)return;const s=X.sala||{},me
     else{ac=(f<4?'<button data-x="fase">Próxima fase ▶</button>':'')+'<button class="prim" data-x="passa">Passar turno ⏭</button>';
       if(f===1||f===3)dica=`Fase principal: ${e.ter?'já jogou terreno':'pode jogar 1 terreno'}, conjurar mágicas e equipar. Toque na carta.`;}}
   else{const at=(((X.ops||{})[s.vez]||{}).campo||[]).filter(c=>c.atk&&xDefDe(c)===me);if(s.cb==='blq'&&!at.length&&!(s.bq||[]).includes(me)&&!xMorto(e)&&(s.def?s.def.includes(me):true)){ac='<button class="prim" data-x="blqok">🛡 Seguir (ninguém te atacando)</button>';dica='O atacante saiu do combate. Seguindo…';
-      const ch=s.turno+':'+(s.vez||'');if(X._blqA!==ch){X._blqA=ch;setTimeout(()=>{const S=X.sala||{};if(S.cb==='blq'&&!(S.bq||[]).includes(me))try{xBotao('blqok')}catch(er){}},900);}}
+      const ch=s.turno+':'+(s.vez||'');if(X._blqA!==ch){X._blqA=ch;setTimeout(()=>{/* I1 blq recheca */const S=X.sala||{},a2=(((X.ops||{})[S.vez]||{}).campo||[]).filter(c=>c.atk&&xDefDe(c)===me);if(S.cb==='blq'&&!a2.length&&!(S.bq||[]).includes(me))try{xBotao('blqok')}catch(er){}else if(a2.length)try{xTudo()}catch(er){}},2000);}}
     else if(s.cb==='blq'&&at.length&&!(s.bq||[]).includes(me)){ac='<button class="prim" data-x="blqok">🛡 Bloqueios prontos</button>';
       dica=`<b>${h(xNomeU(s.vez))} atacou você</b> com ${at.map(c=>h(c.n)+' '+xPT(c).p+'/'+xPT(c).t).join(', ')} (total ${at.reduce((t,c)=>t+Math.max(0,xPT(c).p),0)}). Toque nas suas criaturas desviradas pra bloquear.`;}
     else if(s.cb==='blq'){ac='<span class="x1-esp2">Esperando os bloqueios…</span>';dica=xMorto(e)?'Você saiu da partida. Pode assistir.':'';}
@@ -8793,11 +8811,25 @@ const FGDGTX={'Cave Entrance':'Vidência 1.','Goblin Lair':'Cria um Goblin 1/1 v
  'Secret Entrance':'Busca um terreno básico pra mão.','Forge':'Criatura alvo ganha dois marcadores +1/+1.','Lost Well':'Vidência 2.','Trap!':'Jogador alvo perde 5 de vida.','Arena':'Provoca a criatura alvo.','Stash':'Cria um Tesouro.','Archives':'Compre uma carta.','Catacombs':'Cria um Esqueleto 4/1 preto com ameaçar.','Throne of the Dead Three':'Revela 10. Uma criatura entra com 3 marcadores +1/+1 e resistência a magia.'};
 const FGDGCOR=['#e8b24a','#5ca8d8','#e0694c','#62b377','#b58ad8','#d8d0b8'];
 const FGDGIC={'Lost Mine of Phandelver':'⛏','Dungeon of the Mad Mage':'🧙','Tomb of Annihilation':'💀','Undercity':'🏛'};
+/* I2 masmorra carta */
+const FGDGID={'Lost Mine of Phandelver':'59b11ff8-f118-4978-87dd-509dc0c8c932','Dungeon of the Mad Mage':'6f509dbe-6ec7-4438-ab36-e20be46c9922','Tomb of Annihilation':'70b284bd-7a8f-4b60-8238-f746bdc5b236','Undercity':'2c65185b-6cf0-451d-985e-56aa45d9a57d'};
+/* caixa de cada sala na imagem da carta, em % [esquerda, topo, largura, altura], na ordem de FGDG */
+const FGDGBX={'Lost Mine of Phandelver':[[8.2,14.4,83.3,14.6],[8.2,30.1,41.4,18.2],[51.3,30.1,40.2,18.2],[8.2,49.4,25.7,22.8],[35.7,49.4,29.8,22.8],[67,49.4,24.6,22.8],[8.2,73.2,83.3,13.9]],
+ 'Tomb of Annihilation':[[8.2,14.4,83.3,14.4],[8.2,30.1,40.9,18.2],[50.6,30.1,40.9,37.7],[8.2,49.4,40.9,18.5],[8.2,68.9,83.3,18.2]],
+ 'Dungeon of the Mad Mage':[[8.2,14.7,83.3,6.4],[8.2,22.4,83.3,6.6],[8.2,30.1,40.9,14.5],[50.6,30.1,40.9,14.5],[8.2,45.7,83.3,6.6],[8.2,53.4,40.9,14.1],[50.6,53.4,40.9,14.1],[8.2,68.9,83.3,6.4],[8.2,76.4,83.3,10.7]],
+ 'Undercity':[[8.2,19.8,83.3,10.4],[8.2,31.5,40.9,9.9],[51.3,31.5,40.2,9.9],[8.2,42.7,30.8,14.4],[40.9,42.7,18.6,14.4],[61,42.7,30.5,14.4],[8.2,58.2,40.9,13.9],[51.3,58.2,40.2,13.9],[8.2,73.5,83.3,17.5]]};
+function xDgImg(nm,t){const id=FGDGID[nm];return id?`https://cards.scryfall.io/${t||'large'}/front/${id[0]}/${id[1]}/${id}.jpg`:'';}
+for(const n in FGDGID)FGDGIC[n]=`<img class="dgico" src="${xDgImg(n,'small')}" alt="" loading="lazy">`;
+function xDgCarta(nm,op={}){const S=FGDG[nm],B=FGDGBX[nm]||[],G=xDgGente(),eu=G.find(g=>g.eu),vis=new Set(eu&&eu.d&&eu.d.d===nm?(eu.d.p||[eu.d.r]):[]);if(!S)return '';
+  const sl=S.map((s,i)=>{const b=B[i];if(!b)return '';const pc=G.filter(g=>g.d&&g.d.d===nm&&g.d.r===i),pd=(op.pode||[]).includes(i);
+    return `<div class="dgz${vis.has(i)?' ja':''}${pc.length?' tem':''}${op.novo===i?' novo':''}${pd?' pode':''}" ${pd?`data-dgr="${i}" role="button" tabindex="0"`:''} title="${h(s[0])}: ${h(FGDGTX[s[0]]||s[1])}" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%">${pc.length?`<span class="dgp">${pc.map(g=>`<i style="--pc:${g.cor}" title="${h(g.nome)}">${h(g.ini)}</i>`).join('')}</span>`:''}</div>`;}).join('');
+  const lst=(op.pode||[]).length?`<div class="dgops">${op.pode.map(i=>`<button class="b-pri" data-dgr="${i}"><b>${h(S[i][0])}</b><small>${h(FGDGTX[S[i][0]]||S[i][1])}</small></button>`).join('')}</div>`:'';
+  return `<div class="dgk${op.mini?' mini':''}"><img src="${xDgImg(nm,op.mini?'normal':'large')}" alt="${h(nm)}" loading="lazy" draggable="false">${sl}</div>${lst}`;}
 function xDgNiv(nm){const S=FGDG[nm],L=S.map(()=>0);for(let i=0;i<S.length;i++)for(const j of S[i][2])L[j]=Math.max(L[j],L[i]+1);return L;}
 function xDgCor(u){const j=((X.sala||{}).jog)||[];const i=j.indexOf(u);return FGDGCOR[(i<0?0:i)%FGDGCOR.length];}
 function xDgGente(){const me=xUid(),L=[];if(X.eu)L.push({u:me,o:X.eu});for(const [u,o] of Object.entries(X.ops||{}))if(o)L.push({u,o});return L.map(({u,o})=>({u,nome:u===me?'Você':(o.nome||'Jogador'),ini:((o.nome||'?').trim()[0]||'?').toUpperCase(),cor:xDgCor(u),d:o.dg&&FGDG[o.dg.d]?o.dg:null,ok:o.dgOk||0,eu:u===me}));}
 /* mapa: op.novo = sala que acabou de entrar (pulsa), op.pode = salas clicáveis, op.mini = versão compacta */
-function xDgMapa(nm,op={}){const S=FGDG[nm],L=xDgNiv(nm),nl=Math.max(...L)+1,rh=op.mini?58:96,bh=op.mini?40:70,H=nl*rh,me=xUid(),G=xDgGente();
+function xDgMapa(nm,op={}){/* I4 mapa = carta */if(FGDGBX[nm])return xDgCarta(nm,op);const S=FGDG[nm],L=xDgNiv(nm),nl=Math.max(...L)+1,rh=op.mini?58:96,bh=op.mini?40:70,H=nl*rh,me=xUid(),G=xDgGente();
   const por=[];L.forEach((l,i)=>(por[l]=por[l]||[]).push(i));const P=S.map((_,i)=>{const n=por[L[i]].length,q=por[L[i]].indexOf(i);return {x:(q+.5)/n*100,y:L[i]*rh+(rh-bh)/2,w:100/n-3};});
   const eu=G.find(g=>g.eu),vis=new Set(eu&&eu.d&&eu.d.d===nm?(eu.d.p||[eu.d.r]):[]);
   let ln='';S.forEach((s,i)=>s[2].forEach(j=>{const a=P[i],b=P[j],on=vis.has(i)&&vis.has(j);ln+=`<line x1="${a.x}" y1="${a.y+bh}" x2="${b.x}" y2="${b.y}" class="${on?'on':''}" vector-effect="non-scaling-stroke"/>`;}));
