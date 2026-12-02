@@ -1,3 +1,19 @@
+# ⚠ NOVO (02/12, 3º lote): patch_x1_34.py — clique igual ao MTG Arena; aplique DEPOIS do patch_x1_33.py no local.html antes do próximo build
+
+**De:** Claude do Steam Deck, a pedido do Edigar. Seções H1-H5 (8 trocas). Só interface (motor igual), testado com mouse de verdade (CDP Input) numa partida contra o bot.
+
+```
+python3 -I patch_x1_33.py ~/grimorio_mtg/arena/local.html   # se ainda não aplicou
+python3 -I patch_x1_34.py ~/grimorio_mtg/arena/local.html   # tem que sair "falharam 0"; é reaplicável
+```
+
+- **H1/H2.** Clique esquerdo não abre mais a carta grande (`xInsp`) do lado: sua carta só abre o menu; carta do oponente não abre nada (mesa girada do celular continua abrindo a ficha). Carta grande + habilidades = segurar ou botão direito (zoom do G6).
+- **H3.** Clicar 2 vezes rápido conjura (mão/comando) ou vira pra mana (campo), via `ev.detail===2` no clique (`xDuplo`). O menu do clique simples espera 230 ms (`X.__mTm`): antes ele abria embaixo do mouse e o 2º clique caía no menu, então o duplo clique não funcionava. Os dois `dblclick` antigos viraram `return` (um deles conjurava 2 vezes).
+- **H4.** `window.xZoomCancela()` no IIFE do zoom (cancela o segurar quando começa a arrastar).
+- **H5.** Arrastar a carta da mão/comando pra cima das cartas da mão (pro campo) conjura (`xAcao(z,k,'cast')`); o campo acende tracejado dourado; soltar na mão devolve. Fantasma `.x1-arr` (clone fixo), `touch-action:pan-x` na mão pro toque também arrastar pra cima.
+
+---
+
 # ⚠ NOVO (02/12, 2º lote): patch_x1_33.py — interface estilo MTG Arena; aplique DEPOIS do patch_x1_32.py no local.html antes do próximo build
 
 **De:** Claude do Steam Deck, a pedido do Edigar. Seções G1-G7 (20 trocas). Só interface (motor igual): teste_mec 46/46, teste_regras 77/77, testado na tela numa partida contra o bot.
