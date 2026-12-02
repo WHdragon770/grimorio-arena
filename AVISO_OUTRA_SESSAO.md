@@ -1,3 +1,45 @@
+# ⚠ NOVO (02/12): patch_x1_32.py — aplique DEPOIS do patch_x1_30.py no local.html antes do próximo build
+
+**De:** Claude do Steam Deck, a pedido do Edigar. Seções F1-F31 (57 trocas), testadas carta a carta com o deck "Deck importado" (Ayli) numa mesa real de 3 jogadores, mais 3 partidas inteiras de 4 bots e os testes antigos (teste_mec 46/46, teste_regras 77/77).
+
+```
+python3 -I patch_x1_30.py ~/grimorio_mtg/arena/local.html   # se ainda não aplicou
+python3 -I patch_x1_32.py ~/grimorio_mtg/arena/local.html   # tem que sair "falharam 0"; é reaplicável
+```
+
+- **F1.** Condição "se ..." de gatilho com conta que só existe na hora de resolver
+- **F2.** "At the beginning of each end step" também no fim do turno do OPONENTE
+- **F3.** "Whenever another creature enters" de qualquer jogador (Soul Warden, Soul's Attendant, Suture Priest...)
+- **F4.** Deuses de Theros: "As long as your devotion ... is less than N, it isn't a creature"
+- **F5.** "Whenever another creature you OWN dies" (Athreos)
+- **F6.** "When this card is put into a graveyard from anywhere" (Serra Avatar volta pro grimório)
+- **F7.** Condição que compara com outra conta (SVarCompare$ GEY) + vida inicial 40
+- **F8.** Voltar do cemitério com alvo (Reanimate, Revival, Brought Back, Karmic Guide...)
+- **F9.** Modal (Charm) lido pelo texto: cada modo usa o passo do script do Forge na mesma ordem
+- **F10.** Terreno que só dá mana com N terrenos (Temple of the False God)
+- **F11.** Urborg, Tomb of Yawgmoth (e afins): todo terreno é Pântano → dá {B}
+- **F12.** Empate na mesa de 3+: jogador morto não passa o turno pra ele mesmo sem fim
+- **F13.** Aviso "⚠ trecho sem script, lido pelo texto" falso
+- **F14.** Command the Dreadhorde: cartas de criatura/planeswalker de QUALQUER cemitério
+- **F15.** "Quando esta criatura sai do campo" (Reveillark)
+- **F16.** "Sempre que a criatura equipada/encantada morre" (Skullclamp)
+- **F17.** "Sempre que um oponente compra uma carta" (Smothering Tithe)
+- **F18.** "Artefatos e criaturas dos seus oponentes entram virados" (Blind Obedience)
+- **F19.** Mana a mais ao virar terreno (Crypt Ghast, Nirkana Revenant) + F20 mana que dá vida (Pristine Talisman)
+- **F21.** Phyrexian Altar / Ashnod's Altar: "Sacrifique uma criatura: adicione mana"
+- **F22.** Palavras-chave na mesma linha que "protection from" (Karmic Guide: Flying, protection from black)
+- **F23.** Witch's Cottage: "entra virado a menos que você controle três ou mais outros Pântanos" + "quando entra desvirado"
+- **F24.** "Vida do jogador-alvo" sem alvo escolhido (Revenge: oponente perde metade)
+- **F26.** Reveillark: "do SEU cemitério" (TargetsWithDefinedController)
+- **F25.** "if you have N or more life" (Test of Endurance) não dispara sem a vida
+- **F27.** Jogador que já saiu da partida não perde/ganha vida (Exquisite Blood ganhava em cima de morto)
+- **F28.** Bot não sacrifica o próprio comandante como custo (High Market sacrificando a Ayli toda volta)
+- **F29.** Resumo de combate vazio ("combate: ") quando ninguém tomou dano
+- **F30.** Aviso falso em mágica modal com script de Charm (Kaya's Guile)
+- **F31.** Caractere de controle no lugar de \b em 3 regex antigas (Plot nunca aparecia; contagem de tipos de carta dava 0)
+
+---
+
 # ⚠ NOVO (30/11): patch_x1_30.py — aplique no local.html antes do próximo build
 
 **De:** Claude do Steam Deck, a pedido do Edigar. Seções: M1-M6, D1-D8, E0-E24, B1-B2 (173 trocas).
