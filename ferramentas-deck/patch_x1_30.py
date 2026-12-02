@@ -627,6 +627,18 @@ P.append(("/* E23 css ícones */", ".x1-ptb{position:absolute;bottom:4px;right:4
 @media (prefers-reduced-motion:reduce){.x1-kic i.novo{animation:none}}
 """, 'antes'))
 
+# ---------- E24. Mesa espelhada (espelho.js): o mesmo cálculo tem que dar igual com a carta do meu lado ou do lado do oponente ----------
+# fgDono só procurava no CAMPO do oponente: carta na mão/cemitério/exílio dele virava "minha" (Maro, Tarmogoyf-likes, Knight of the Reliquary, Jarad... 0/0 no cliente do oponente).
+P.append(("/* E24 dono em toda zona */", "for(const [cp,u] of xOpCampos())if(cp.includes(c))return u;return xUid();}",
+"for(const [cp,u] of xOpCampos())if(cp.includes(c))return u;/* E24 dono em toda zona */for(const u in X.ops||{}){const p=X.ops[u]||{};for(const z of ['mao','cmdz','cem','exi','bib'])if((p[z]||[]).includes(c))return u;}return xUid();}", 'troca'))
+# fgConta2 (devoção, exílio, grimório, tipo mais comum...) lia X.eu: Callaphe/Anax/Daxos 0 de devoção no cliente do oponente, Cosmogoyf 0/1.
+P.append(("function fgConta2(b,ctx){let m;const e=fgEuP(ctx)", "function fgConta2(b,ctx){let m;const e=X.eu||{campo:[],bib:[],cem:[],mao:[]};", "function fgConta2(b,ctx){let m;const e=fgEuP(ctx)||{campo:[],bib:[],cem:[],mao:[]};", 'troca'))
+P.append(("n=(fgEuP(ctx).dgOk)||0", "if(base==='DungeonsCompleted$Amount')n=(X.eu&&X.eu.dgOk)||0;else if(m=base.match(/^DungeonsCompleted\\$Valid Card\\.named(.+)$/)){const nm=m[1];n=((X.eu&&X.eu.dgL)||[])", "if(base==='DungeonsCompleted$Amount')n=(fgEuP(ctx).dgOk)||0;else if(m=base.match(/^DungeonsCompleted\\$Valid Card\\.named(.+)$/)){const nm=m[1];n=((fgEuP(ctx)&&fgEuP(ctx).dgL)||[])", 'troca'))
+# Mesão com conferência entre as 4 telas: cada cliente só baixava os scripts do Forge do PRÓPRIO deck (e o bot nunca chama xPinta/xForgeCarrega).
+# Carta do oponente ficava sem estática na tela dele: Storm-Kiln Artist 2/2 x 3/2, Wight of the Reliquary 2/2 x 4/4; o bot não via o voo do Serra Ascendant do Edigar.
+P.append(("/* E24 carrega na hora */", "const s=FG.get(fgN(c.n));if(!s)return null;return c.face&&s.alt?s.alt:s;}",
+"const s=FG.get(fgN(c.n));if(!s){/* E24 carrega na hora */const h0=fgH(fgN(c.n));if(!FGP.has(h0))fgCarrega([c.n]);return null;}return c.face&&s.alt?s.alt:s;}", 'troca'))
+
 def aplica(s):
     feitos, pulados, falhou = [], [], []
     for marca, anc, novo, modo in P:
