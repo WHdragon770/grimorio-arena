@@ -1,3 +1,22 @@
+# ⚠ NOVO (02/12, 2º lote): patch_x1_33.py — interface estilo MTG Arena; aplique DEPOIS do patch_x1_32.py no local.html antes do próximo build
+
+**De:** Claude do Steam Deck, a pedido do Edigar. Seções G1-G7 (20 trocas). Só interface (motor igual): teste_mec 46/46, teste_regras 77/77, testado na tela numa partida contra o bot.
+
+```
+python3 -I patch_x1_32.py ~/grimorio_mtg/arena/local.html   # se ainda não aplicou
+python3 -I patch_x1_33.py ~/grimorio_mtg/arena/local.html   # tem que sair "falharam 0"; é reaplicável
+```
+
+- **G1.** Núcleo novo (antes do `xVisPrevia`): CSS + `XKWD`/`XKWX` (explicação em PT de ~110 habilidades: voar, alcance, resguardo, proteção contra X, vidência N...), `xKwLista`/`xKwHtml`, painel `xInsp`, roleta `xRoleta`, revelar `xRevLog`/`xRevVigia`/`xRevMostra`. Painéis usam popover (camada de cima, por cima de janela aberta).
+- **G2.** Clicar numa carta: carta grande + explicação das habilidades do lado (sua: junto com o menu, que é afastado pra não ficar embaixo; do oponente: no lugar da ficha, com botão "Texto em português"). Mesa girada do celular continua como antes.
+- **G3.** `xMarca` com todos os itens sendo cartas vira roleta de cartas grandes (busca no grimório, olhar o topo, cemitério...). Busca no grimório ordena por valor de mana/nome (não entrega a ordem). Carta "(não vale)" fica apagada. Lista "Procurar no grimório"/"Olhar o topo" também em fila grande rolando de lado (`x1-rolL`).
+- **G4.** Revelar de verdade: todo `xLog` com "revel…" acha as cartas do jogador no texto e põe `rev` no pub; os outros clientes mostram as cartas grandes ("Fulano revelou · Carta"). Tutor que diz "reveal it" agora loga "buscou e revelou".
+- **G5.** Ficha (Ver texto): bloco "Habilidades" com as explicações. `#ficha` agora fica por cima da mesa do X1 (antes abria escondida atrás).
+- **G6.** Segurar a carta (zoom): explicação das habilidades do lado da carta ampliada.
+- **G7.** Itens de escolha `{k:c.k,rot:...}` levam a carta (`c:`) pra roleta achar carta fora das zonas (topo separado do grimório no Dig). Dig com `Reveal$ True` loga "revelou ... do topo".
+
+---
+
 # ⚠ NOVO (02/12): patch_x1_32.py — aplique DEPOIS do patch_x1_30.py no local.html antes do próximo build
 
 **De:** Claude do Steam Deck, a pedido do Edigar. Seções F1-F31 (57 trocas), testadas carta a carta com o deck "Deck importado" (Ayli) numa mesa real de 3 jogadores, mais 3 partidas inteiras de 4 bots e os testes antigos (teste_mec 46/46, teste_regras 77/77).
