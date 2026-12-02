@@ -1,3 +1,17 @@
+# ⚠ NOVO (02/12, 4º lote): patch_x1_35.py — bloqueio passava sozinho + masmorra como carta de verdade; aplique DEPOIS do patch_x1_34.py no local.html antes do próximo build
+
+**De:** Claude do Steam Deck, a pedido do Edigar ("não está deixando eu bloquear" e "as dungeons são tokens e têm imagens"). Seções I1-I4 (4 trocas). Testado numa partida contra o bot (clique de mouse de verdade via CDP).
+
+```
+python3 -I patch_x1_34.py ~/grimorio_mtg/arena/local.html   # se ainda não aplicou
+python3 -I patch_x1_35.py ~/grimorio_mtg/arena/local.html   # tem que sair "falharam 0"; é reaplicável
+```
+
+- **I1 (bug).** Quando o oponente atacava, a sala chegava com `cb:'blq'` uns 250 ms **antes** do pub dele com `c.atk`. Nesse meio tempo o `xPintaEu` caía no ramo "Seguir (ninguém te atacando)" e armava um `setTimeout` de 900 ms que mandava `xBotao('blqok')` **sem conferir de novo** se tinha atacante: o log dizia "Você não bloqueou" e o defensor nunca conseguia bloquear (contra bot sempre, online quase sempre). Agora o timer espera 2 s e recalcula os atacantes contra você; se apareceram, só repinta (`xTudo`) e o botão vira "Bloqueios prontos".
+- **I2-I4.** Masmorra é ficha com imagem (Scryfall: Lost Mine/Mad Mage/Tomb = tafr, Undercity = tclb). `xDgMapa` agora devolve `xDgCarta`: a imagem da carta com cada sala como área por cima (`FGDGBX` = caixa em % de cada sala, na ordem do `FGDG`), sala atual de cada jogador marcada com a bolinha, salas já visitadas clareadas, sala nova pulsando, e na escolha de sala as salas possíveis brilham e são clicáveis (com botões embaixo com o texto em PT). `FGDGIC` (emoji) virou miniatura da carta (abas, cabeçalho, aviso, ficha no placar). Ids das imagens em `FGDGID`, URL por `xDgImg(nome,'large'|'normal'|'small')`.
+
+---
+
 # ⚠ NOVO (02/12, 3º lote): patch_x1_34.py — clique igual ao MTG Arena; aplique DEPOIS do patch_x1_33.py no local.html antes do próximo build
 
 **De:** Claude do Steam Deck, a pedido do Edigar. Seções H1-H5 (8 trocas). Só interface (motor igual), testado com mouse de verdade (CDP Input) numa partida contra o bot.
