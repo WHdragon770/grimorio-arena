@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lote de 30/11/2026 do Claude do Deck no motor X1 (grimorio-arena): bugs achados no mesão dos 4 decks do Edigar.
+"""Lote de 30/11/2026 (+ E23 de 01/12) do Claude do Deck no motor X1 (grimorio-arena): bugs achados no mesão dos 4 decks do Edigar.
 Reaplicável: cada seção tem uma marca; se já estiver, pula. Uso: python3 -I patch_x1_30.py ARQUIVO.html"""
 import sys
 P = []
@@ -594,6 +594,38 @@ P.append(("(xPJBloq(u,a.c.n,1)&&!fgSemPrev(a.c,1))", "if(xPJBloq(u,a.c.n,1)||xPv
 P.append(("(!xProtDe(t.c,f.c)||fgSemPrev(f.c,1))", "&&!xProtDe(t.c,f.c)&&!xSurP(t,f)&&!xPvD(t.c,null,f.c,1)", "&&(!xProtDe(t.c,f.c)||fgSemPrev(f.c,1))&&!xSurP(t,f)&&!xPvD(t.c,null,f.c,1)", 'troca'))
 P.append(("if(xPJBloq(t.slice(2),'',1)&&!fgSemPrev(", "if(xPJBloq(t.slice(2),'',1)){xLog(`${xNomeU(t.slice(2))} tem proteção: dano prevenido`);return;}", "if(xPJBloq(t.slice(2),'',1)&&!fgSemPrev(null,0)){xLog(`${xNomeU(t.slice(2))} tem proteção: dano prevenido`);return;}", 'troca'))
 
+
+# ---------- E23. Contas "sua vida/mão/cemitério" pelo DONO da carta + ícones de habilidade nas criaturas (estilo Arena) ----------
+# Serra Ascendant (Edigar, 01/12): Count$YourLifeTotal lia X.eu (quem está olhando a mesa). No cliente do oponente, com a vida DELE abaixo de 30, o Serra virava 1/1 sem voar e um goblin sem alcance bloqueava. Agora as contas "Your..." usam o jogador do ctx.eu.
+P.append(("function fgEuP(", "function fgConta(v,ctx,fundo){",
+"""/* E23 dono da conta: ctx.eu pode ser outro jogador (estática da carta dele vista no meu cliente) */
+function fgEuP(ctx){const u=ctx&&ctx.eu;if(u&&X.eu&&u!==xUid()&&X.ops&&X.ops[u])return X.ops[u];return X.eu;}
+""", 'antes'))
+P.append(("n=fgEuP(ctx).mao.length;", "else if(base==='Count$CardsInYourHand'||base==='Count$InYourHand')n=X.eu.mao.length;", "else if(base==='Count$CardsInYourHand'||base==='Count$InYourHand')n=fgEuP(ctx).mao.length;", 'troca'))
+P.append(("n=fgEuP(ctx).cem.length;", "else if(base==='Count$InYourYard')n=X.eu.cem.length;", "else if(base==='Count$InYourYard')n=fgEuP(ctx).cem.length;", 'troca'))
+P.append(("n=fgEuP(ctx).vida;", "else if(base==='Count$YourLifeTotal')n=X.eu.vida;", "else if(base==='Count$YourLifeTotal')n=fgEuP(ctx).vida;", 'troca'))
+P.append(("filter(t=>fgEuP(ctx).campo.some(", "filter(t=>X.eu.campo.some(c=>new RegExp('\\\\b'+t+'\\\\b')", "filter(t=>fgEuP(ctx).campo.some(c=>new RegExp('\\\\b'+t+'\\\\b')", 'troca'))
+P.append(("n=((fgEuP(ctx)||{}).cem||[]).filter(c=>fgValid(c,m[1],ctx))", "n=((X.eu||{}).cem||[]).filter(c=>fgValid(c,m[1],ctx))", "n=((fgEuP(ctx)||{}).cem||[]).filter(c=>fgValid(c,m[1],ctx))", 'troca'))
+P.append(("n=((fgEuP(ctx)||{}).mao||[]).filter(c=>fgValid(c,m[1],ctx))", "n=((X.eu||{}).mao||[]).filter(c=>fgValid(c,m[1],ctx))", "n=((fgEuP(ctx)||{}).mao||[]).filter(c=>fgValid(c,m[1],ctx))", 'troca'))
+P.append(("(m[1]==='Graveyard'?((fgEuP(ctx)||{}).cem", "(m[1]==='Graveyard'?((X.eu||{}).cem||[]):m[1]==='Hand'?((X.eu||{}).mao||[])", "(m[1]==='Graveyard'?((fgEuP(ctx)||{}).cem||[]):m[1]==='Hand'?((fgEuP(ctx)||{}).mao||[])", 'troca'))
+# Ícones: impressa = escuro com borda dourada; ganha (equipamento, aura, lorde, estática, efeito do turno) = verde brilhando, com "pop" quando aparece.
+P.append(("b+=xKwChips(c,v,i);", "const kd=[...v.kw].filter(k=>!i.kws.has(k));if(kd.length)b+=`<small class=\"x1-kd\">${kd.map(k=>KPT[k]).join(' · ')}</small>`;", "b+=xKwChips(c,v,i);", 'troca'))
+P.append(("/* E23 ícones de habilidade */", "function xC(c,z){",
+"""/* E23 ícones de habilidade */const KIC={flying:'🕊️',reach:'🏹',vigilance:'👁️',haste:'⚡',deathtouch:'☠️',lifelink:'❤️',trample:'🦏','first strike':'🗡️','double strike':'⚔️',menace:'👹',defender:'🧱',indestructible:'💎',hexproof:'🛡️',shroud:'🌫️',infect:'☣️',wither:'🥀',fear:'🖤',intimidate:'😠',shadow:'🌑',skulk:'🐾',horsemanship:'🐎',islandwalk:'🧭',swampwalk:'🧭',forestwalk:'🧭',mountainwalk:'🧭',plainswalk:'🧭',unblockable:'👻',nbloq:'🚫'};
+const XKWV=new Map(),xKwOrd=k=>{const n=KWS.indexOf(k);return n<0?99:n;};
+function xKwChips(c,v,i){const L=[...v.kw].filter(k=>KIC[k]).sort((a,b)=>xKwOrd(a)-xKwOrd(b)),now=Date.now(),ant=XKWV.get(c.k)||{},nv={};
+  const h1=L.map(k=>{const g=!i.kws.has(k),t0=ant[k]!=null&&!!ant[k]===g?ant[k]:(g?now:0);nv[k]=t0;const ag=g?now-t0:9e9,nov=ag<1600;
+    return `<i class="${g?'g':'n'}${nov?' novo':''}"${nov?` style="animation-delay:-${ag}ms"`:''} title="${KPT[k]||k}${g?' (ganhou)':''}">${KIC[k]}</i>`;}).join('');
+  XKWV.set(c.k,nv);return L.length?`<span class="x1-kic" aria-label="${L.map(k=>KPT[k]||k).join(', ')}">${h1}</span>`:'';}
+""", 'antes'))
+P.append(("/* E23 css ícones */", ".x1-ptb{position:absolute;bottom:4px;right:4px;",
+"""/* E23 css ícones */.x1-kic{position:absolute;left:3px;bottom:4px;display:flex;flex-direction:column-reverse;gap:2px;pointer-events:none;z-index:3}
+.x1-kic i{font-style:normal;display:grid;place-items:center;width:max(15px,calc(var(--cw,86px)*.24));height:max(15px,calc(var(--cw,86px)*.24));font-size:max(9px,calc(var(--cw,86px)*.14));line-height:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a3f4b,#0d0f14);border:1.5px solid #c9a24a;box-shadow:0 1px 3px rgb(0 0 0/.7)}
+.x1-kic i.g{background:radial-gradient(circle at 35% 30%,#3fd27a,#0d5a2c);border-color:#a8ffc8;box-shadow:0 0 6px 1px rgb(80 255 150/.75),0 1px 3px rgb(0 0 0/.7)}
+.x1-kic i.novo{animation:x1KwPop 1.6s ease-out both}
+@keyframes x1KwPop{0%{transform:scale(.2);opacity:0;box-shadow:0 0 0 0 rgb(80 255 150/.9)}25%{transform:scale(1.9);opacity:1;box-shadow:0 0 14px 6px rgb(80 255 150/.9)}55%{transform:scale(1)}100%{transform:scale(1);box-shadow:0 0 6px 1px rgb(80 255 150/.75),0 1px 3px rgb(0 0 0/.7)}}
+@media (prefers-reduced-motion:reduce){.x1-kic i.novo{animation:none}}
+""", 'antes'))
 
 def aplica(s):
     feitos, pulados, falhou = [], [], []
