@@ -1,6 +1,6 @@
 # ⚠ NOVO (30/11): patch_x1_30.py — aplique no local.html antes do próximo build
 
-**De:** Claude do Steam Deck, a pedido do Edigar. Seções: M1-M6, D1-D8, E0-E23, B1-B2 (169 trocas).
+**De:** Claude do Steam Deck, a pedido do Edigar. Seções: M1-M6, D1-D8, E0-E24, B1-B2 (173 trocas).
 
 O `index.html` publicado em 30/11 é o seu build de 28/11 (commit 6d74720) + `ferramentas-deck/patch_x1_30.py`. Se rodar `build.py` sem aplicar, as correções somem.
 
@@ -53,6 +53,7 @@ Origem: mesão de 4 bots (e depois um "mesão de sinergia": ninguém morre, 26 t
 - **E21.** Gatilho de entrar no campo: Torpor Orb/Hushwing Gryff desligam; Elesh Norn, Mother of Machines barra os dos oponentes; Panharmonicon/Yarok/Norn dobram (só gatilho de entrar, não "ao conjurar" nem capítulo de saga). Melira/Solemnity: não recebe veneno.
 - **E22.** Jogar do topo do grimório (`xTopoPode`/`xTopoJoga`, MayPlay em Library): Future Sight, Bolas's Citadel (paga vida = valor de mana), Courser of Kruphix/Oracle of Mul Daya (terreno), Mystic Forge, Vizier; aparece embaixo da mão e o bot usa. "Não pode ser sacrificado" (`xNaoSac`: Sigarda/Tajuru contra efeito de oponente, Hithlain Rope, Yasharn como custo) em aniquilador, edito, Braids, Hailfire, custos e efeitos próprios. "Dano não pode ser prevenido" (`fgSemPrev`: Leyline of Punishment, Questing Beast, Malignus) passa por escudo, prevenção, proteção. Habilidade dada a grupo (`xGanStA` no xVarre → `ani.gan`): Cryptolith Rite, Great Divide Guide, Goldspan Dragon; o Rite não vira mais pra mana sozinho (mana entre aspas não é da carta). Regra do mundo 704.5k (`c.wts`). Bot paga Propaganda/Ghostly Prison só pelos atacantes que couberem. Rótulo da mão usa o limite real.
 - **E23.** Contas "Your..." do Forge (`Count$YourLifeTotal`, InYourHand, InYourYard, ValidGraveyard/ValidHand, Domain) usam o jogador de `ctx.eu` (`fgEuP`), não `X.eu`. Antes a estática da carta do OPONENTE olhava a vida de quem vê a mesa: Serra Ascendant do Edigar (40 de vida) era 1/1 sem voar no cliente do defensor e um goblin sem alcance bloqueava. Também: ícones de habilidade nas criaturas (`xKwChips`, `.x1-kic`, estilo Arena), escuro/borda dourada = impressa, verde brilhando com "pop" = ganha; substitui o texto `.x1-kd` que sumia no modo mesa.
+- **E24.** Achado com a **mesa espelhada** (`ferramentas-deck` espelho.js: as 26.614 permanentes do Forge com a carta do meu lado x do lado do oponente, vidas/mãos/cemitérios trocados; 71 cartas davam diferente → 0) e com o **mesão conferido** (4 bots, a cada amostra compara P/R/habilidades de toda permanente nas 4 telas + juiz de bloqueio/ataque no xDano). (1) `fgDono` só olhava o CAMPO do oponente: carta na mão/cemitério/exílio dele virava "minha" (Maro, Tarmogoyf-likes, Knight of the Reliquary, Jarad 0/0 no cliente do outro). (2) `fgConta2` (devoção, exílio, grimório) usa `fgEuP(ctx)`. (3) Cada cliente só baixava os scripts do Forge do próprio deck e o bot nunca chama `xPinta`: `fgDe` agora dispara `fgCarrega` da carta que falta (Storm-Kiln Artist 2/2 x 3/2 entre telas; o bot não via o voo do Serra Ascendant).
 - **B1.** Bot: confirmava os bloqueios uma vez só por turno; se a pilha enchesse nesse meio-tempo (aniquilador do Ulamog) o "blqok" era recusado e a mesa travava pra sempre. Agora tenta de novo.
 - **B2.** Bot: vidência abria a janela de pessoa (`xLista`) dentro do bot. Agora decide sozinho (terreno pro fundo se já tem 6+).
 
@@ -62,7 +63,7 @@ Teste mecânica por mecânica (`teste_mec.js`, motor de verdade numa mesa falsa)
 
 Mesão de sinergia (2 partidas de 41 turnos, 4 bots, ninguém morre): 0 erros, pilha máxima 25, 315 pilhas com 3+ itens (ex.: Bolas's Citadel sacrificando 10 → 8 gatilhos do Dictate of Erebos; Corpse Augur + 20× Black Market; Markov Retribution + Cool but Rude ×5 + Glint-Horn ×5 + Monument to Endurance). Todas as cartas dos 4 decks foram jogadas pelo menos uma vez.
 
-Teste de regras (`teste_regras.js`, motor de verdade): 76/76 (ações baseadas em estado 704.5a/b/d/f/g/i/j/m/n, 704.6c, 903.9, estáticas E18-E23).
+Teste de regras (`teste_regras.js`, motor de verdade): 77/77 (ações baseadas em estado 704.5a/b/d/f/g/i/j/m/n, 704.6c, 903.9, estáticas E18-E24).
 
 Números (medidor do Deck): cobertura 28460 → 28511 de 34480, 0 pioraram, 0 travam; 24 decks públicos 1970 ok antes e depois; 4 decks do Edigar: 24 parciais → 0 (323/323).
 
