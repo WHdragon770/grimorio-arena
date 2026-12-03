@@ -1,3 +1,10 @@
+# ⚠ NOVO (03/12): patch_x1_42.py (Liquimetal Torque, Arch of Orazca, Tear Asunder, Currency Converter); aplique DEPOIS do 41
+- **Q1.** Animate só com `Types$ Artifact` → op `anima` com `art:1` (`c.ani.art`, some no fim do turno); `fgProp` Artifact enxerga.
+- **Q2.** `Activation$ Blessing` = `xBless()`.
+- **Q3.** Texto de kicker reescrito pelo `xKick` (começa com "Kicker ...") não avisa mais "trecho sem script" (o leitor de texto já faz certo).
+- **Q4.** `xDescartou`: gatilho "Whenever you discard a card" leva a carta (`tc.tk`), Currency Converter exila do cemitério.
+- Testei usar o script quando ele lê `Kicked` em vez do `xKick`: quebra Tear Asunder/Burst Lightning (o texto sem a linha Kicker não casa com o script). Rite of Replication segue pendente.
+
 # ⚠ NOVO (03/12): patch_x1_41.py (All Is Dust, Torrential Gearhulk); aplique DEPOIS do patch_x1_40.py
 - **O1.** `SacrificeAll` sem dono (All Is Dust): op novo `sacT`, eu sacrifico pelo filtro e mando `ev sacT` (oponente faz o mesmo no handler junto do `mataV`).
 - **O2.** Torrential Gearhulk: `ValidTgts$ Instant.YouCtrl` agora casa com o `cemJoga` (tira o `.YouCtrl`/`.YouOwn`, respeita Optional).
