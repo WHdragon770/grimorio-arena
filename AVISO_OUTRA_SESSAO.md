@@ -1,4 +1,4 @@
-# ⚠ NOVO (03/12): patch_x1_41.py (aplicar DEPOIS do 40) — começo da LACUNAS.md (Idol of Oblivion, War Room, Mosswort Bridge, Windbrisk Heights); aplique DEPOIS do patch_x1_39.py
+# ⚠ NOVO (03/12): patch_x1_41.py (All Is Dust, Torrential Gearhulk); aplique DEPOIS do patch_x1_40.py
 - **O1.** `SacrificeAll` sem dono (All Is Dust): op novo `sacT`, eu sacrifico pelo filtro e mando `ev sacT` (oponente faz o mesmo no handler junto do `mataV`).
 - **O2.** Torrential Gearhulk: `ValidTgts$ Instant.YouCtrl` agora casa com o `cemJoga` (tira o `.YouCtrl`/`.YouOwn`, respeita Optional).
 
