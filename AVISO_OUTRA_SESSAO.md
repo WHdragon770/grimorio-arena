@@ -1,3 +1,7 @@
+# ⚠ NOVO (03/12): patch_x1_59.py (sem voar não bloqueia, não pode ser bloqueada por nome); aplique DEPOIS do 58
+- **MC1-MC4.** Effect Continuous `Creature.withoutFlying` + "can't block": op `nbVoo` marca o turno em todos (`e.nbV`), xBlqErr recusa quem não voa (Sundering Eruption).
+- **MC5-MC6.** CantBlockBy `Creature.named<Nome>`: pumpTodos unblockable com filtro `nm` só nas suas com esse nome (Leitmotif Composer).
+
 # ⚠ NOVO (03/12): patch_x1_58.py (ficha pra você e o oponente alvo, mágica pro fundo do grimório); aplique DEPOIS do 57
 - **MB1.** Token `TokenOwner$ TargetedAndYou`: ficha pra você + ficha pro alvo (Bloodroot Apothecary).
 - **MB2-MB3.** ChangeZone Stack -> Library `LibraryPosition$ -1`: op `embSelf` com `fundo:1`, vai pro fundo sem embaralhar (Ever After).
