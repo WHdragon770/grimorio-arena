@@ -1,3 +1,6 @@
+# ⚠ NOVO (03/12): patch_x1_69.py (Incubar); aplique DEPOIS do 68
+- **MM1-MM4.** Incubate: op `incubar` cria ficha Incubadora (artefato, cnt = marcadores +1/+1, Times vezes); botão `incub` paga {2} e vira Phyrexiano 0/0 artefato criatura (Glistening Dawn, Brimaz Blight, Infected Defector).
+
 # ⚠ NOVO (03/12): patch_x1_68.py (permanente pro topo do grimório); aplique DEPOIS do 67
 - **ML1-ML2.** ChangeZone Battlefield -> Library sem Defined = a própria (Fencer Clique, op `topoSi`); Hidden `Creature.YouCtrl` pro topo: op `topoEsc` (Nulltread Gargantuan).
 
