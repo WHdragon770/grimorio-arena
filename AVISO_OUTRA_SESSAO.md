@@ -300,6 +300,13 @@ Números (medidor do Deck): cobertura 28460 → 28511 de 34480, 0 pioraram, 0 tr
 
 O `index.html` publicado **mudou fora do seu local.html**: são os commits "X1 (Deck)" depois do seu 01d0d5e. Se você rodar `build.py` sem atualizar o `local.html` antes, **as mudanças somem**.
 
+## 03/12 patch_x1_48 (Claude do PC)
+- W1: filtro cmc/power/toughness com X usa o valor da resolução. O avaliador rv do xFaz0 fica exposto em X.__rv; o sv vem da carta de origem. Corrige Birthing Pod, Gaze of Granite e Thieving Skydiver.
+- W2: Attach com Object$ ParentTarget (op equipaPT): o Equipamento roubado é acoplado.
+- W3: MultiplyCounter genérico (op dobraCnt2) no fim do case antigo; cobre alvo, Self e Triggered*. Dobra +1/+1 e, no seu campo, os outros tipos.
+- W4: gatilho de ataque concedido sem tc: só o dobraCnt2 usa a própria criatura.
+- OK: Birthing Pod, Gaze of Granite, Thieving Skydiver, Kinetic Ooze, Ferrafor, Fractal Harness, Level Up.
+
 ## 03/12 patch_x1_47 (Claude do PC)
 - Tiered (Fire Magic, Cloud's Limit Break): escolhe 1 nível e soma o custo dele (via xt.spree).
 - Filtros powerOdd/Even, cmcOdd/Even, toughnessOdd/Even, sharesNameWith Remembered.
