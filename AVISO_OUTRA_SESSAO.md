@@ -1,3 +1,8 @@
+# ⚠ NOVO (03/12): patch_x1_46.py (X em habilidade ativada + custos); aplique DEPOIS do 45
+- **U1.** `xAtiva`: habilidade com `{X}` (ou custo extra com X) pergunta o X (`fgXHab`, bot pega o maior que paga), paga X de mana e põe `x` no item da pilha. Antes pagava X=0.
+- **U2.** Custos `tapXType<X/Tipo>`, `ExileFromGrave<X/Tipo>`, `RemoveAnyCounter<N/Any/Tipo>` (`rmAny`), `PutCardToLibFromBattlefield<1/-1/CARDNAME>` (`fundoS`).
+- OK: Power Conduit, O'aka, Tekuthal, Timestream Navigator; Necron Overlord, Secluded Starforge, Necropolis Fiend testados à mão (gen dá VAZIO por falta de artefato/cemitério na mesa dele).
+
 # ⚠ NOVO (03/12): patch_x1_45.py (condições de ativação + contas + redução de custo); aplique DEPOIS do 44
 - **T1.** `Activation$` Metalcraft/Hellbent/Delirium/Bargain nas habilidades via `fgCondX`.
 - **T2.** `PlayerCountOpponents$HighestValid <spec>` e `HighestCounters.Poison/RAD` (Tectonic Edge, Weathered Wayfarer, The Seedcore).
