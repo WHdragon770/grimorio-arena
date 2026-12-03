@@ -1,3 +1,6 @@
+# ⚠ NOVO (03/12): patch_x1_72.py (gatilho "ataca sozinha"); aplique DEPOIS do 71
+- **MO2.** No xAtkOk, com 1 atacante só: "Whenever this creature [or a commander you control] / a [tipo] [or tipo] creature you control / equipped creature attacks alone, ..." (Ironsoul Enforcer, Grunn, Samurai/Warrior, Sigil of Valor). 56 cartas.
+
 # ⚠ NOVO (03/12): patch_x1_71.py (gatilho "quando você ataca"); aplique DEPOIS do 70
 - **MO1.** No xAtkOk, 1x por ataque: "Whenever you attack, ..." e "Whenever one or more [other] [tipo] creatures you control attack, ..." (Alibou, Ancient Witness, Aloy, Tactical Officer). Antes nenhum disparava.
 
