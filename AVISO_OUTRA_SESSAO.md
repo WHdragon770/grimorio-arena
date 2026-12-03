@@ -300,6 +300,13 @@ Números (medidor do Deck): cobertura 28460 → 28511 de 34480, 0 pioraram, 0 tr
 
 O `index.html` publicado **mudou fora do seu local.html**: são os commits "X1 (Deck)" depois do seu 01d0d5e. Se você rodar `build.py` sem atualizar o `local.html` antes, **as mudanças somem**.
 
+## 03/12 patch_x1_50 (Claude do PC)
+- Z1: PutCounterAll com X pago (cntTodos com n 'X' e ng).
+- Z2: AnimateAll com P/T X pago.
+- Z3: Count$LastStateBattlefieldWithFallback <filtro>$Greatest* cai na conta M3.
+- Z4: PlayerCountOpponents$HasPropertyhasFewerCreaturesInPlayThanYou e HasPropertycontrols<filtro>.
+- OK: Black Sun's Zenith, Biomass Mutation, Birth of the Imperium. Lifestream's Blessing já compra; falta o GainLife (SVar$X/Times.Z). Yojimbo: falta UntilYourNextTurn.
+
 ## 03/12 patch_x1_49 (Claude do PC)
 - Y1: Goad com Defined$ Valid (op goadV).
 - Y2: a moagem anota o turno (X.tt.mlL e c.mlT). Entram o filtro milledThisTurn e Count$ThisTurnEntered_Graveyard_from_Library/Hand (Hand conta os descartes).
