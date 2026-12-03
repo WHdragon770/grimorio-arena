@@ -300,6 +300,15 @@ Números (medidor do Deck): cobertura 28460 → 28511 de 34480, 0 pioraram, 0 tr
 
 O `index.html` publicado **mudou fora do seu local.html**: são os commits "X1 (Deck)" depois do seu 01d0d5e. Se você rodar `build.py` sem atualizar o `local.html` antes, **as mudanças somem**.
 
+## 03/12 patch_x1_49 (Claude do PC)
+- Y1: Goad com Defined$ Valid (op goadV).
+- Y2: a moagem anota o turno (X.tt.mlL e c.mlT). Entram o filtro milledThisTurn e Count$ThisTurnEntered_Graveyard_from_Library/Hand (Hand conta os descartes).
+- Y3: MoveCounter genérico (op moveCnt2): 2 alvos, ou Source$ ParentTarget/Self.
+- Y4: RemoveCounter Any/All + All em alvo, com RememberAmount (op rmcTudo).
+- Y5: OpponentsAttackedThisTurn (xTT().opA).
+- Y6: filtro attackedThisTurn (c.atT). AddPhase aceita FollowedBy$ Main2 e __cnd.
+- OK: Disrupt Decorum, Fast Forward, Welcome the Dead, Nesting Grounds, Rikku, Resourceful Defense, Nexus Mentality, Own the Day.
+
 ## 03/12 patch_x1_48 (Claude do PC)
 - W1: filtro cmc/power/toughness com X usa o valor da resolução. O avaliador rv do xFaz0 fica exposto em X.__rv; o sv vem da carta de origem. Corrige Birthing Pod, Gaze of Granite e Thieving Skydiver.
 - W2: Attach com Object$ ParentTarget (op equipaPT): o Equipamento roubado é acoplado.
