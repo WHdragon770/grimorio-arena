@@ -1,3 +1,7 @@
+# ⚠ NOVO (03/12): patch_x1_57.py (não pode atacar / atacar nem bloquear); aplique DEPOIS do 56
+- **MA1.** FGKW: `natkb` ("can't attack or block") e `natk` ("can't attack"), com e sem HIDDEN (Endbringer).
+- **MA2-MA3.** Ataque recusa natkb/natk; bloqueio recusa natkb.
+
 # ⚠ NOVO (03/12): patch_x1_56.py (Bargained, cada oponente descarta, ficha Kobolds); aplique DEPOIS do 55
 - **L1.** `Count$Bargained.A.B` no fgConta2 (Farsight Ritual: a conta sai, mas a carta ainda cai no aviso; falta achar onde).
 - **L2-L3.** Discard `Player.Opponent`/`Opponent` sem alvo: op `descOps` manda `descOp` pra todos ('*'), Random ou escolhido (Skull Rend).
