@@ -1,3 +1,11 @@
+# ⚠ NOVO (03/12): patch_x1_44.py (custos de habilidade + kicker pelo script + texto reescrito); aplique DEPOIS do 43
+- **S1.** `fgCusto`: híbrido sem barra (`WU`, `RW`, `GU`) = `{W/U}`; `XMin1` = `{X}`.
+- **S2.** Custos `Return<1/CARDNAME>`, `Return<N/Tipo>`, `ExileFromGrave<N/Tipo>`, `Exile<N/Tipo>` (ex `volS`, `volt`, `exG`, `exP`), bot escolhe o pior.
+- **S3.** `xEfeitos` com `nf=1` (texto reescrito por kicker/presente/bargain/spree/overload) não avisa "trecho sem script".
+- **S4.** `fgHabs`: o corte do custo no texto não passa de `(` nem aspas (Reckless Lackey/Kitchen viravam "Add one mana...").
+- **S5.** Kicker pago com script que lê `Kicked`: resolve pelo script (`kF`), sem `xKick` (Rite of Replication, Colossal Growth, Galadriel's Dismissal, Orim's Chant).
+- Falta: Perch Protection (presente não prometido ainda avisa).
+
 # ⚠ NOVO (03/12): patch_x1_43.py (Syphon Mind + radiação do Fallout); aplique DEPOIS do 42
 - **R1.** Discard `Defined$ Player.Other`/Opponent + `RememberDiscarded` → `descOp` com `rm:1`: espera os descartes e o Draw `Remembered$Amount` conta.
 - **R2.** Radiação: api `Radiation` → op `rad` (eu/alvo/ops/todos), `e.rad` salvo no pub, carregado e no painel do jogador. `xRadFase()` no começo da 1ª fase principal (1450 ms, antes dos gatilhos de fase principal): moe N, cada não-terreno = -1 vida e -1 marcador. Conta `PlayerCount(Players|Opponents|PropertyYou)$Counters.RAD`.
