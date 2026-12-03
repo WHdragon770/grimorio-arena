@@ -1,3 +1,9 @@
+# ⚠ NOVO (03/12): patch_x1_80.py (report R0004 do Felipe); aplique DEPOIS do 79
+- **MW1.** Partida acabou (só 1 vivo) = botão passar turno bloqueado com aviso.
+- **MW2.** pagaK entra no achatamento MU4 do xPedeAlvos (alvo do "when you do" é pedido na hora; Inti dava "o alvo saiu").
+- **MW3.** Stangg, Echo Warrior: op stanggT cria Stangg Twin 3/4 virado e atacando + cópia de cada Aura/Equipamento nele, tudo com sacF.
+- **MW4.** Bot: alvo de efeito bom prefere o comandante (+6 no val).
+
 # ⚠ NOVO (03/12): patch_x1_79.py (Seek que põe a carta achada no campo + X dinâmico no filtro do Seek); aplique DEPOIS do 78
 - **MV1.** Seek RememberFound + ChangeZone Hand→Battlefield Defined$ Remembered vira um seek direto pro campo (Worldweave, Spirited Simulacrum, Cabaretti Revels, Routeway Moose, Wildgrove Summoner).
 - **MV2.** Executor do seek: s.cp põe no campo (virada com s.tap) e chama xEntrou.
