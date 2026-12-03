@@ -1,3 +1,8 @@
+# ⚠ NOVO (03/12): patch_x1_79.py (Seek que põe a carta achada no campo + X dinâmico no filtro do Seek); aplique DEPOIS do 78
+- **MV1.** Seek RememberFound + ChangeZone Hand→Battlefield Defined$ Remembered vira um seek direto pro campo (Worldweave, Spirited Simulacrum, Cabaretti Revels, Routeway Moose, Wildgrove Summoner).
+- **MV2.** Executor do seek: s.cp põe no campo (virada com s.tap) e chama xEntrou.
+- **MV3.** X dinâmico no filtro do Seek (cmcEQX etc.) vira § + xv e é resolvido com rv() na hora (Cabaretti, Artillery Enthusiast).
+
 # ⚠ NOVO (03/12): patch_x1_78.py (vida menor/maior, jogador inicial, veneno do controlador do alvo, alvo dentro de condição); aplique DEPOIS do 77
 - **MU1.** PlayerCount(Opponents|Players)$(Lowest|Highest)LifeTotal (Ruthless Cullblade, Blood Baron, Vampire Lacerator).
 - **MU2.** Count$StartingPlayer.A.B: sorteio grava sala.ini0 (Smites, Desert Cenote, Captivating Crossroads).
