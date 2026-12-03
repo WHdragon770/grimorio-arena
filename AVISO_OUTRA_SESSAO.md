@@ -1,3 +1,8 @@
+# ⚠ NOVO (03/12): patch_x1_75.py (marcador +0/+1 no P/T; custo adicional de mágica com descarte X / exílio do cemitério); aplique DEPOIS do 74
+- **MR1.** xPT soma marcadores de P/T fora +1/+1 e -1/-1 guardados em c.mk (p0p1, p1p0, m0m1...): Necropolis com 6 +0/+1 vira 0/7.
+- **MR2.** Mágica "discard X cards" pergunta X (máx = mão), descarta e soma a carta descartada em it.sc (Nahiri's Wrath).
+- **MR3.** Mágica "exile a [tipo] card from your graveyard" paga o exílio e guarda a carta em it.sc (Corpse Explosion, Draconic Intervention).
+
 # ⚠ NOVO (03/12): patch_x1_74.py (carta paga no custo de descarte/exílio); aplique DEPOIS do 73
 - **MQ1-MQ4.** Discarded$/Exiled$Card(Power|Toughness|ManaCost) leem a carta paga (c.__sc → it.sc, igual Sacrificed$); custo Discard<1/Random> descarta aleatório (Mercurial Chemister, Pyromancy, Necropolis, Dread Defiler). Só habilidade ativada; mágica (Nahiri's Wrath, Corpse Explosion) ainda não.
 
