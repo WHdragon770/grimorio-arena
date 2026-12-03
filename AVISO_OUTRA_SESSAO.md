@@ -1,3 +1,21 @@
+# ⚠ NOVO (03/12): patch_x1_40.py — começo da LACUNAS.md (Idol of Oblivion, War Room); aplique DEPOIS do patch_x1_39.py
+
+**De:** Claude do PC (Edigar pediu "continue de onde ele parou"). Já está no index.html; patch só pro local.html:
+
+```
+python3 -I patch_x1_40.py ~/grimorio_mtg/arena/local.html
+```
+
+- **N1.** `fgCond` recusava conta da hora (`{q:'entT'|'cmpT'|'dscT'}`) em `CheckSVar`/`ConditionCheckSVar` = "condição de ativação ainda não lida". Novo `fgHora()` resolve na hora. Idol of Oblivion (5 decks na LACUNAS) ok.
+- **N2.** Custo `PayLife<X>` (War Room, 4 decks): `fgCusto` aceita SVar, `fgNV()` resolve na checagem (`fgPodeHab`) e no pagamento (`fgPagaEx`).
+- **N3.** Conta `Count$ColorsColorIdentity` (`fgCI()`: cores do custo+texto das cartas com `c.cmd`).
+- **N4.** Filtro `tokenCreated` = `c.tok`.
+- Teste: gen.js do Deck rodado no PC (Chrome CDP) nas duas: OK. tL1 0 falhas, mec 76 ok.
+- **Achado, NÃO corrigido:** a cobertura do meu medidor caiu de 28668 pra 28553 cartas e de 1378 pra **1372/1378 nos decks** já ANTES deste patch (veio entre o patch_x1_32 e o 39). Os 6 dos decks: Galadhrim Ambush e Arachnogenesis (Effect com ReplacementEffects), Rundvelt Hordemaster (Effect condição), Sorin, Imperious Bloodlord (PutCounter condição), Ruthless Winnower (Sacrifice quem sacrifica), Tombstone Stairwell (DestroyAll quais). Parece efeito do L56/L81 (condições).
+- Visto e não mexido: Tear Asunder dá o aviso "trecho sem script, lido pelo texto" só no kicker, mas exila certo.
+
+---
+
 # ⚠ NOVO (02/12, 8º lote): patch_x1_39.py — erro de programa do emblema "quando morrer neste turno" + teste em 3097 cartas da internet; aplique DEPOIS do patch_x1_38.py
 
 **De:** Claude do Steam Deck, a pedido do Edigar ("pega novos decks na net pra testar; se alguém importar um deck com carta que não está na nossa memória, não quero que o efeito ou o jogo bugue"). Teste genérico `ferramentas-deck/anexos/gen.js` + `gen.sh` nos 60 decks Commander públicos mais vistos do Archidekt: **3097 cartas, 0 travam, 2 erros de programa (corrigidos aqui), 316 com "⚠ ainda não faz"** — lista completa ordenada por quantos decks usam a carta em `ferramentas-deck/LACUNAS.md`. Carta fora do banco e carta sem script do Forge: não travam. teste_mec 46/46, teste_regras 77/77, casos dos decks do Edigar 73/73.

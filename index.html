@@ -5788,7 +5788,7 @@ function fgProp(c,p,ctx){let m;
   if(p==='StrictlyOther')return c.k!==ctx.src;if(p==='StrictlySelf')return c.k===ctx.src;if(p==='HasCounters')return !!(c.cnt||(c.mk&&Object.values(c.mk).some(v=>+v>0)));if(p==='MonoColor')return fgCores(c).size===1;
   if(p==='Outlaw')return /\b(Assassin|Mercenary|Pirate|Rogue|Warlock)\b/.test(xInfo(c).tipo||'');if(p==='EnchantedBy'||p==='EquippedBy'){const sc=xAchaK(ctx.src);return !!sc&&sc.an===c.k;}
   if(p==='IsCommander')return !!c.cmd;if(p==='Other')return c.k!==ctx.src;if(p==='Self')return c.k===ctx.src;if(p==='tapped')return !!c.tap;if(p==='untapped')return !c.tap;
-  if(p==='attacking')return !!c.atk;if(p==='blocking')return !!c.bl;if(p==='token')return !!c.tok;if(p==='nonToken')return !c.tok;
+  if(p==='attacking')return !!c.atk;if(p==='blocking')return !!c.bl;if(p==='token')return !!c.tok;/*N4*/if(p==='tokenCreated')return !!c.tok;if(p==='nonToken')return !c.tok;
   /*L10*/{const mc=p.match(/^ManaCost(\d+)$/);if(mc)return String(xInfo(c).custo||'').replace(/\s/g,'')==='{'+mc[1]+'}';}if(p==='Equipped')return fgTodos().some(q=>q.an===c.k&&xInfo(q).equip);if(p==='harnessed')return !!c.harn;if(p==='IsSolved')return !!c.solv;if(p==='sharesCreatureTypeWith'){if(c.k==='__x')return true;const s=fgSrc(ctx);if(!s)return false;const a=xSubCri(c),b=xSubCri(s);return !!(a.length&&b.length&&(a[0]==='*'||b[0]==='*'||a.some(x=>b.includes(x))));}if(p==='IsRingbearer')return !!(X.eu&&X.eu.anelK===c.k&&(X.eu.campo||[]).includes(c));if(p==='Enchanted'||p==='enchanted')return fgTodos().some(q=>q.an===c.k&&xInfo(q).aura);
   if(m=p.match(/^(power|toughness|cmc)(LT|LE|EQ|GE|GT|NE)(-?\d+|X)$/)){const v=m[3]==='X'?fgConta('X',ctx):+m[3];if(v==null)return true;const n=m[1]==='cmc'?xMVc(c):xCri(c)?xPT(c)[m[1]==='power'?'p':'t']:0;return fgCmp(n,m[2]+v);}
   if(m=p.match(/^with(.+)$/))return xCri(c)?xPT(c).kw.has(m[1].replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase()):false;
@@ -5852,7 +5852,7 @@ function fgConta2(b,ctx){let m;const e=fgEuP(ctx)||{campo:[],bib:[],cem:[],mao:[
   return null;}
 /* E23 dono da conta: ctx.eu pode ser outro jogador (estática da carta dele vista no meu cliente) */
 function fgEuP(ctx){const u=ctx&&ctx.eu;if(u&&X.eu&&u!==xUid()&&X.ops&&X.ops[u])return X.ops[u];return X.eu;}
-function fgConta(v,ctx,fundo){if(v==null||v==='')return 1;v=String(v).trim().replace(/^\+/,'');/* E20 Tarmogoyf */if(v==='Count$ValidGraveyard Card$CardTypes'){const T=new Set();for(const p of [X.eu,...Object.values(X.ops||{})])for(const c of (p&&p.cem)||[])for(const w of String(xInfo(c).tipo||'').split(/[\s—-]+/))if(/^(Artifact|Battle|Creature|Enchantment|Instant|Kindred|Tribal|Land|Planeswalker|Sorcery)$/.test(w))T.add(w==='Tribal'?'Kindred':w);return T.size;}if(v==='AFLifeLost')return {q:'perdeu'};{const mm=v.match(/^Count\$TotalManaSpent Treasure(?:\/Plus\.(\d+))?$/);if(mm)return {q:'tesS',p:+(mm[1]||0)};}if(/^-?\d+$/.test(v))return +v;
+function fgConta(v,ctx,fundo){if(v==null||v==='')return 1;v=String(v).trim().replace(/^\+/,'');/*N3*/if(v==='Count$ColorsColorIdentity')return fgCI();/* E20 Tarmogoyf */if(v==='Count$ValidGraveyard Card$CardTypes'){const T=new Set();for(const p of [X.eu,...Object.values(X.ops||{})])for(const c of (p&&p.cem)||[])for(const w of String(xInfo(c).tipo||'').split(/[\s—-]+/))if(/^(Artifact|Battle|Creature|Enchantment|Instant|Kindred|Tribal|Land|Planeswalker|Sorcery)$/.test(w))T.add(w==='Tribal'?'Kindred':w);return T.size;}if(v==='AFLifeLost')return {q:'perdeu'};{const mm=v.match(/^Count\$TotalManaSpent Treasure(?:\/Plus\.(\d+))?$/);if(mm)return {q:'tesS',p:+(mm[1]||0)};}if(/^-?\d+$/.test(v))return +v;
   if(ctx.dado&&v===ctx.dado)return 'X';if(ctx.dado2&&v===ctx.dado2)return {q:'Y'};
   if(/^[A-Za-z]\w*$/.test(v)&&ctx.sv&&ctx.sv[v]!=null){if((fundo||0)>6)return null;return fgConta(ctx.sv[v],ctx,(fundo||0)+1);}
   {const mm=v.match(/^(.+)\/(Plus|Minus)\.([A-Za-z]\w*)$/);if(mm&&ctx.sv&&ctx.sv[mm[3]]!=null){const a=fgConta(mm[1],ctx,(fundo||0)+1),b=fgConta(mm[3],ctx,(fundo||0)+1);if(a==null||b==null)return null;
@@ -5921,14 +5921,17 @@ function fgMods(n,mods){for(const md of mods){let q;if(q=md.match(/^Plus\.(-?\d+
 /* o que sobra de "Remembered" no script depois de tirar os usos que o X1 já entende */
 function fgLembResto(sv){return JSON.stringify(sv||{}).replace(/ConditionDefined\$ Remembered(LKI)?\b/g,'').replace(/Remembered(LKI)?\$Card(ManaCost|CMC|Power|Toughness)/g,'').replace(/Count\$RememberedSize|Remembered\$Amount|ClearRemembered\$ True/g,'');}
 /* F7 compara com SVar */function fgCmpV(sp,ctx){const m=String(sp||'GE1').match(/^(LT|LE|EQ|GE|GT|NE)(.+)$/);if(!m)return null;if(/^-?\d+$/.test(m[2]))return String(sp);let v=null;try{v=fgConta(m[2],ctx);}catch(er){}return typeof v==='number'?m[1]+v:null;}
+/*N1h*/function fgHora(n,ctx){if(!n||typeof n!=='object')return n;try{if(n.q==='entT')return xTT().ent.filter(c=>{try{return fgValid(c,n.v,ctx);}catch(er){return false;}}).length;if(n.q==='cmpT')return xTT().cmp||0;if(n.q==='dscT')return xTT().dsc||0;}catch(er){}return n;}
+function fgNV(x,ctx){if(typeof x.n==='number')return x.n;const sv=(ctx&&ctx.sv)||{};let v=null;try{v=fgHora(fgConta(sv[x.n]!=null?sv[x.n]:x.n,ctx),ctx);}catch(er){}return typeof v==='number'?v:0;}
+function fgCI(){const S=new Set();const e=X.eu;for(const z of ['cmdz','campo','mao','cem','exi','bib'])for(const c of e[z]||[])if(c.cmd){const i=xInfo(c);for(const m of String((i.custo||'')+' '+(i.tx||'')).matchAll(/\{([^}]+)\}/g))for(const k of m[1])if('WUBRG'.includes(k))S.add(k);}return S.size;}
 function fgCond(d,ctx,pre){pre=pre||'';const ip=d[pre+'IsPresent']||d[pre+(pre?'Present':'IsPresent')];
   if(pre==='Condition'&&d.ConditionDefined==='Self'){const c=fgSrc(ctx)||{},p=String(d.ConditionPresent||'');let ok;if(p==='Card.wasCastFromGraveyard')ok=c.orig==='cem';else if(p==='Card.wasCastFromExile')ok=c.orig==='exi';else return null;if(!ok)return false;d=Object.assign({},d);delete d.ConditionDefined;delete d.ConditionPresent;delete d.ConditionCompare;}
   if(pre==='Condition'&&d.ConditionDefined)return null;
   if(pre==='Condition'){if(d.ConditionPresent!=null){const n=fgTodos().filter(c=>fgValid(c,d.ConditionPresent,ctx)).length;if(!fgCmp(n,d.ConditionCompare||'GE1'))return false;}
-    if(d.ConditionCheckSVar!=null){const n=fgConta(d.ConditionCheckSVar,ctx);if(n==null||n==='X'||typeof n==='object')return null;const cv7=fgCmpV(d.ConditionSVarCompare||'GE1',ctx);const r0=cv7==null?null:fgCmp(n,cv7);if(r0===null)return null;if(!r0)return false;}
+    if(d.ConditionCheckSVar!=null){const n=/*N1a*/fgHora(fgConta(d.ConditionCheckSVar,ctx),ctx);if(n==null||n==='X'||typeof n==='object')return null;const cv7=fgCmpV(d.ConditionSVarCompare||'GE1',ctx);const r0=cv7==null?null:fgCmp(n,cv7);if(r0===null)return null;if(!r0)return false;}
     for(const k in d)if(k.startsWith('Condition')&&!['ConditionPresent','ConditionCompare','ConditionCheckSVar','ConditionSVarCompare','ConditionDescription'].includes(k)){const r=fgCondX(k,d[k],ctx);if(r!==true)return r;}return true;}
   if(d.IsPresent!=null){const n=fgTodos().filter(c=>fgValid(c,d.IsPresent,ctx)).length;if(!fgCmp(n,d.PresentCompare||'GE1'))return false;}
-  if(d.CheckSVar!=null){const n=fgConta(d.CheckSVar,ctx);if(n==null||n==='X'||typeof n==='object')return null;const sc7=fgCmpV(d.SVarCompare||'GE1',ctx);if(sc7==null)return null;const r7=fgCmp(n,sc7);if(r7===null)return null;if(!r7)return false;}
+  if(d.CheckSVar!=null){const n=/*N1b*/fgHora(fgConta(d.CheckSVar,ctx),ctx);if(n==null||n==='X'||typeof n==='object')return null;const sc7=fgCmpV(d.SVarCompare||'GE1',ctx);if(sc7==null)return null;const r7=fgCmp(n,sc7);if(r7===null)return null;if(!r7)return false;}
   return true;}
 /* ---------- alvo ---------- */
 const FGTG={'Any':'any target','Creature':'target creature','Creature.YouCtrl':'target creature you control','Creature.OppCtrl':'target creature an opponent controls','Creature.YouDontCtrl':"target creature you don't control",
@@ -6502,6 +6505,7 @@ function fgCusto(s){const o={mana:'',t:0,q:0,sac:0,rot:[],ex:[],nao:''};
     else if(m=p.match(/^Discard<(\d+)\/([^/>]+)(?:\/([^>]+))?>$/)){o.ex.push({k:'disc',n:+m[1],v:m[2]==='Hand'?'':m[2],tudo:m[2]==='Hand'});o.rot.push(m[2]==='Hand'?'descarte a mão':`descarte ${m[1]}`);}
     else if(m=p.match(/^PayEnergy<(\d+)>$/)){o.ex.push({k:'en',n:+m[1]});o.rot.push(`pague ${m[1]} de energia`);}
     else if(m=p.match(/^PayLife<(\d+)>$/)){o.ex.push({k:'vida',n:+m[1]});o.rot.push(`pague ${m[1]} de vida`);}
+    /*N2a*/else if(m=p.match(/^PayLife<([A-Za-z]\w*)>$/)){o.ex.push({k:'vida',n:m[1]});o.rot.push('pague vida (X)');}
     else if(m=p.match(/^tapXType<(\d+)\/([^/>]+)(?:\/([^>]+))?>$/)){o.ex.push({k:'virax',n:+m[1],v:m[2]});o.rot.push(`vire ${m[1]} ${m[3]||m[2]}`);}
     else if(m=p.match(/^(Add|Sub)Counter<(\d+)\/([A-Z0-9]+)(?:\/[^>]*)?>$/)){o.ex.push({k:'mk',n:(m[1]==='Add'?1:-1)*m[2],t:m[3]});o.rot.push(`${m[1]==='Add'?'+':'−'}${m[2]} marcador ${m[3].toLowerCase()}`);}
     else if(m=p.match(/^Exile<1\/(CARDNAME|NICKNAME)>$/)){o.ex.push({k:'exi'});o.rot.push('exile esta');}
@@ -6527,7 +6531,7 @@ function fgPodeHab(c,hb){const g=hb.fg;if(!g)return '';const d=g.d,cu=g.cu,e=X.e
   const cd=fgCond(d,ctx);if(cd===null)return 'condição de ativação ainda não lida';if(cd===false)return d.PrecostDesc||'A condição pra ativar não foi cumprida.';
   for(const x of cu.ex){if(x.k==='sac'&&e.campo.filter(q=>fgValid(q,x.v,ctx)&&!(cu.sac&&q===c)).length<x.n)return `Falta o que sacrificar (${x.d}).`;
     if(x.k==='disc'&&!x.tudo&&e.mao.filter(q=>fgValid(q,x.v,ctx)).length<x.n)return 'Falta carta na mão pra descartar.';
-    if(x.k==='vida'&&e.vida<x.n)return 'Falta vida pra pagar.';
+    if(x.k==='vida'&&e.vida</*N2b*/fgNV(x,ctx))return 'Falta vida pra pagar.';
     if(x.k==='virax'&&e.campo.filter(q=>!q.tap&&q!==c&&fgValid(q,x.v,ctx)).length<x.n)return `Falta ${x.v} desvirada pra virar.`;
     if(x.k==='mk'&&x.n<0){const t=FGMK[x.t]||x.t.toLowerCase(),tem=x.t==='P1P1'?(c.cnt||0):((c.mk||{})[t]||0);if(tem<-x.n)return `Falta marcador ${t}.`;}}
   return '';}
@@ -6541,7 +6545,7 @@ async function fgPagaEx(c,hb){const g=hb.fg;if(!g)return true;const e=X.eu,ctx={
     if(x.k==='sac'){for(let q=0;q<x.n;q++){const l=e.campo.filter(y=>fgValid(y,x.v,ctx)&&!(g.cu.sac&&y===c)&&!xNaoSac(y,'custo')).map(y=>({c:y,lado:'Seu'}));/* F28 bot sacrifica o pior */let a;if(XBOT){const l2=l.filter(z=>!z.c.cmd).sort((p,q)=>((p.c.tok?0:10)+xMVc(p.c))-((q.c.tok?0:10)+xMVc(q.c)));a=l2.length?l2[0].c.k:'';}else a=await xEscolhe(`${c.n}: sacrifique ${x.d}`,l);if(!a)return false;const y=e.campo.find(z=>z.k===a);if(!y)return false;xLog(`sacrificou ${y.n} (custo de ${c.n})`);c.__sc=xTc(y);xMorre(y);}}
     else if(x.k==='disc'){if(x.tudo){e.cem.push(...e.mao.splice(0));xDescartou();continue;}for(let q=0;q<x.n;q++){const l=e.mao.filter(y=>fgValid(y,x.v,ctx)).map(y=>({c:y,lado:'Mão'}));const a=await xEscolhe(`${c.n}: descarte uma carta`,l);if(!a)return false;const ix=e.mao.findIndex(z=>z.k===a);if(ix<0)return false;const y=e.mao.splice(ix,1)[0];e.cem.push(y);xLog(`descartou ${y.n} (custo de ${c.n})`);xDescartou();}}
     else if(x.k==='en'){if(((e.pc||{}).energy||0)<x.n){xAv(`${c.n}: falta energia (tem ${((e.pc||{}).energy||0)}, precisa ${x.n}).`);return false;}e.pc=Object.assign({},e.pc,{energy:e.pc.energy-x.n});}
-    else if(x.k==='vida'){e.vida-=x.n;}
+    else if(x.k==='vida'){e.vida-=/*N2c*/fgNV(x,ctx);}
     else if(x.k==='virax'){for(let q=0;q<x.n;q++){const l=e.campo.filter(y=>!y.tap&&y!==c&&fgValid(y,x.v,ctx)).map(y=>({c:y,lado:'Seu'}));const a=await xEscolhe(`${c.n}: vire ${x.v}`,l);if(!a)return false;const y=e.campo.find(z=>z.k===a);if(y)y.tap=1;}}
     else if(x.k==='mk'){if(x.t==='P1P1')c.cnt=(c.cnt||0)+x.n;else{const t=FGMK[x.t]||x.t.toLowerCase();c.mk=Object.assign({},c.mk,{[t]:((c.mk||{})[t]||0)+x.n});}}
     else if(x.k==='exi'){}}
