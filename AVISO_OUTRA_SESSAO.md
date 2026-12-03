@@ -1,3 +1,6 @@
+# ⚠ NOVO (03/12): patch_x1_64.py (Comida que se repete exilando 3 do cemitério); aplique DEPOIS do 63
+- **MH1-MH2.** Token Comida + StoreSVar + Repeat com `UnlessCost$ ExileFromGrave<3/Card>`: op `frugi` (cadeia pulada via ctx.pula; jogador marca 3 por rodada, bot até 3 repetições) (Insatiable Frugivore).
+
 # ⚠ NOVO (03/12): patch_x1_63.py (criatura do cemitério do oponente pro seu campo); aplique DEPOIS do 62
 - **MG1-MG2.** ChangeZone Graveyard -> Battlefield GainControl `Creature.OppOwn/OppCtrl`: op `roubaCem` (escolha via xMarca, bot pega a de maior MV), lembra pros subs (Puppeteer Clique, Sepulchral Primordial).
 
