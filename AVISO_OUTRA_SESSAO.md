@@ -1,3 +1,11 @@
+# ⚠ NOVO (03/12): patch_x1_78.py (vida menor/maior, jogador inicial, veneno do controlador do alvo, alvo dentro de condição); aplique DEPOIS do 77
+- **MU1.** PlayerCount(Opponents|Players)$(Lowest|Highest)LifeTotal (Ruthless Cullblade, Blood Baron, Vampire Lacerator).
+- **MU2.** Count$StartingPlayer.A.B: sorteio grava sala.ini0 (Smites, Desert Cenote, Captivating Crossroads).
+- **MU3.** TargetedController$Counters.Poison (Corrupted Resolve, Anoint with Affliction, Bring the Ending).
+- **MU4/MU5.** Alvo dentro de "se" agora é pedido ao conjurar; condição falsa guarda o alvo pro passo seguinte.
+- **MU6-MU8.** Counter "Defined Targeted" em ramo; Branch anula/anula-a-menos-que-pague vira um anula só com pz condicional.
+- **MU9.** Passo com ConditionDefined Targeted dentro de Defined Targeted usa o mesmo alvo.
+
 # ⚠ NOVO (03/12): patch_x1_75.py (marcador +0/+1 no P/T; custo adicional de mágica com descarte X / exílio do cemitério); aplique DEPOIS do 74
 - **MR1.** xPT soma marcadores de P/T fora +1/+1 e -1/-1 guardados em c.mk (p0p1, p1p0, m0m1...): Necropolis com 6 +0/+1 vira 0/7.
 - **MR2.** Mágica "discard X cards" pergunta X (máx = mão), descarta e soma a carta descartada em it.sc (Nahiri's Wrath).
