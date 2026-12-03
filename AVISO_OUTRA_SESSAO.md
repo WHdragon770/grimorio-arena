@@ -1,3 +1,6 @@
+# ⚠ NOVO (03/12): patch_x1_73.py (terrenos de qualquer cor); aplique DEPOIS do 72
+- **MP1.** xManaC: terreno cujo dono controla "Lands you control have {T}: Add one mana of any color" soma WUBRG (Chromatic Lantern, Joiner Adept).
+
 # ⚠ NOVO (03/12): patch_x1_72.py (gatilho "ataca sozinha"); aplique DEPOIS do 71
 - **MO2.** No xAtkOk, com 1 atacante só: "Whenever this creature [or a commander you control] / a [tipo] [or tipo] creature you control / equipped creature attacks alone, ..." (Ironsoul Enforcer, Grunn, Samurai/Warrior, Sigil of Valor). 56 cartas.
 
