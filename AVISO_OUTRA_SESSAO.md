@@ -1,3 +1,6 @@
+# ⚠ NOVO (03/12): patch_x1_66.py (jogador com mais vida não bloqueia); aplique DEPOIS do 65
+- **MJ1-MJ3.** ChoosePlayer `Player.withMostLife` + Effect CantBlockBy `Creature.RememberedPlayerCtrl`: op `kt` unblockable com `mv` (só vale se algum oponente tem vida >= a sua) (The Black Gate).
+
 # ⚠ NOVO (03/12): patch_x1_65.py (contar oponentes que compraram); aplique DEPOIS do 64
 - **MI1.** Contagem `PlayerCountOpponents$HasPropertyIsRememberedOrController` = oponentes vivos (Cut a Deal).
 
