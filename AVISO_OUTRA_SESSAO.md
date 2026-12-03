@@ -1,3 +1,29 @@
+# ⚠ NOVO (02/12, 7º lote): patch_x1_38.py — auras/equipamentos/sagas que davam habilidade ou gatilho; aplique DEPOIS do patch_x1_37.py no local.html antes do próximo build
+
+**De:** Claude do Steam Deck, a pedido do Edigar ("sempre que peço pra testar os decks você diz que está tudo ok, mas jogando acho um monte de erro: auras não funcionando, sagas também; resolva o jeito que você testa"). Achado por um teste novo, **efeito por carta**: cada aura, equipamento e saga dos 4 decks dele jogada frase por frase numa mesa (equipar pagando, conjurar, atacar, bloquear, morrer, virar o turno, capítulos da saga), conferindo o estado depois e contando como falha qualquer "⚠ / o jogo ainda não faz". Antes: 51 OK, 21 falhas (14 do motor). Depois: 73/73. teste_mec 46/46, teste_regras 77/77, Reaver Cleaver 10/10, 20 cartas de gatilho dado 17/20 (as 3 que faltam fazem efeito que o motor não tem). Ferramentas em `~/mtga-efeitos/ferramentas/anexos` no Deck (base.js, casos_decks.js, roda.sh, difer.js).
+
+```
+python3 -I patch_x1_37.py ~/grimorio_mtg/arena/local.html   # se ainda não aplicou
+python3 -I patch_x1_38.py ~/grimorio_mtg/arena/local.html   # tem que sair "falharam 0"; é reaplicável
+```
+
+- **L1 (bug grande).** `xGanStA` só aceitava a estática `Continuous` com `AddAbility` se ela não tivesse nenhum outro campo: `AddSVar` (Burning Anger), `SetPower`/`AddTrigger` (Withercrown), `AddType`... faziam o `fgEst` descartar calado. Agora aceita esses campos, e `AddTrigger` também vira gatilho da criatura: `ani.gan.T` = as linhas do trigger, o texto (TriggerDescription, `ORIGINALHOST` = nome de quem dá) entra no `xInfo` da criatura e o `fgEfeitos` acha o script pelo `FGG` com a criatura como fonte. `gan.src` = quem deu.
+- **L2.** "Whenever this creature deals combat damage, ..." (sem "to a player") dispara com qualquer dano de combate (Ceremonial Knife). Gatilho dado não repete: se a criatura já recebeu o gatilho pelo L1 (`gan.src`), a leitura pelo texto do anexo pula; senão compara o texto sem pontuação nem lembrete.
+- **L3 (bug).** `Equip legendary creature {1}` + `Equip {3}` (Brotherhood Regalia): o `xInfo.eq` pegava o primeiro, então qualquer criatura equipava por {1}. Agora `o.eq` = o "Equip {N}" puro e `o.eqV` = variantes por tipo; o `xEquipa` escolhe o custo depois do alvo (`xFiltro`).
+- **L4.** Ward dado por anexo ("Equipped creature has ward {2}"): `xWardI(c)` no `xWard`.
+- **L5.** Venenoso N (da carta ou dado por aura, Snake Cult Initiation) entra no `tox` do combate.
+- **L6.** "has base power N" / "base power and toughness N/M" dado por anexo (Withercrown) no `xPT` (`xBaseA`).
+- **L7 (bug).** Gatilho com custo `Draw<N/You>` (Mask of Memory: "you may draw two cards. If you do, discard a card") só descartava. Agora vem `{op:'compra',opq:1}` antes, e o resto leva `seOpq`: se recusar comprar, não descarta (`X.__naoOpq`).
+- **L8.** Trigger com `TriggerDescription ... ABILITY` + `Charm` (Pip-Boy 3000) não achava o script (caía no texto). Agora a descrição monta "choose one —" + as escolhas.
+- **L9 (bug).** Habilidade ganha por `Animate` (Urza's Saga cap. II, `Abilities$ ABToken`) ao ser ativada resolvia como o capítulo ("ganhou ...") e não criava o Construct. As habilidades citadas em `Abilities$` viram partes (`sub:1`) no `fgPartes`; parte `sub` contida numa parte normal que também bate é descartada.
+- **L10 (bug).** Filtro `ManaCost0`/`ManaCost1` não existia: o cap. III da Urza's Saga nunca achava artefato.
+- **L11.** Criatura que morreu no combate ainda dispara o gatilho de dano de combate (texto e anexos lidos antes das mortes: `a.txS`, `a.anxS`).
+- **L12 (bug do bot).** `xMarca` no bot devolvia todos os modos "bons" num "choose one" (Pip-Boy fazia 2 modos): agora no máximo `mx`.
+- **Efeito colateral do L1 (conferido com teste comparativo antigo × novo em 80 cartas que dão gatilho a grupo):** 44 mudaram, todas pra melhor (Tabernacle, Pendrell Mists, Kataki, Energy Flux, Plague Sliver, Juzam Master, Vile Consumption, Tempered/Thorncaster/Capricious Sliver passaram a disparar); nenhum gatilho repetido. Grothama e Endless Whispers agora mostram "⚠ o jogo ainda não faz" (antes ficavam caladas).
+- **L13.** Tipo dado por anexo ("is an Assassin in addition to its other types") vale no `fgTem` (`xTipoA`).
+
+---
+
 # ⚠ NOVO (02/12, 6º lote): patch_x1_37.py — gatilho de dano de combate dado por equipamento/aura (The Reaver Cleaver e mais 15); aplique DEPOIS do patch_x1_36.py no local.html antes do próximo build
 
 **De:** Claude do Steam Deck, a pedido do Edigar (print da The Reaver Cleaver: "essa carta não está funcionando"). Seções K1-K7. Testado na mesa do motor: Reaver Cleaver 10/10 casos (3/3 atropelar, 3 Tesouros no jogador, 3 no planeswalker, 1 com atropelar passando o bloqueio, nada sem equipar), 20 cartas do mesmo padrão em combate (16 funcionam, 4 têm efeito que o motor ainda não faz), teste_mec 46/46, teste_regras 77/77.
