@@ -1,3 +1,8 @@
+# ⚠ NOVO (03/12): patch_x1_43.py (Syphon Mind + radiação do Fallout); aplique DEPOIS do 42
+- **R1.** Discard `Defined$ Player.Other`/Opponent + `RememberDiscarded` → `descOp` com `rm:1`: espera os descartes e o Draw `Remembered$Amount` conta.
+- **R2.** Radiação: api `Radiation` → op `rad` (eu/alvo/ops/todos), `e.rad` salvo no pub, carregado e no painel do jogador. `xRadFase()` no começo da 1ª fase principal (1450 ms, antes dos gatilhos de fase principal): moe N, cada não-terreno = -1 vida e -1 marcador. Conta `PlayerCount(Players|Opponents|PropertyYou)$Counters.RAD`.
+- Falta: filtro `milledThisTurn` (The Master, Transcendent).
+
 # ⚠ NOVO (03/12): patch_x1_42.py (Liquimetal Torque, Arch of Orazca, Tear Asunder, Currency Converter); aplique DEPOIS do 41
 - **Q1.** Animate só com `Types$ Artifact` → op `anima` com `art:1` (`c.ani.art`, some no fim do turno); `fgProp` Artifact enxerga.
 - **Q2.** `Activation$ Blessing` = `xBless()`.
