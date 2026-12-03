@@ -1,3 +1,10 @@
+# ⚠ NOVO (03/12): patch_x1_45.py (condições de ativação + contas + redução de custo); aplique DEPOIS do 44
+- **T1.** `Activation$` Metalcraft/Hellbent/Delirium/Bargain nas habilidades via `fgCondX`.
+- **T2.** `PlayerCountOpponents$HighestValid <spec>` e `HighestCounters.Poison/RAD` (Tectonic Edge, Weathered Wayfarer, The Seedcore).
+- **T3.** `Count$PromisedGift.A.B`, `Count$MostCardName`, `Count$Valid<Zona>,<Zona>`, `PlayerCountPlayers$Counters.ALL`.
+- **T4.** Redução com vida ganha no turno (`fgHora` vgt), `Condition$` e `HighestCardsInGraveyard/Hand` (Mortality Spear, Into the Story, Drag to the Roots).
+- **T5.** Redução com `ValidTarget`: vale se existe alvo que cumpre e trava o 1º alvo nele (`X.__rdVT`) (Bitter Downfall, Savage Stomp).
+
 # ⚠ NOVO (03/12): patch_x1_44.py (custos de habilidade + kicker pelo script + texto reescrito); aplique DEPOIS do 43
 - **S1.** `fgCusto`: híbrido sem barra (`WU`, `RW`, `GU`) = `{W/U}`; `XMin1` = `{X}`.
 - **S2.** Custos `Return<1/CARDNAME>`, `Return<N/Tipo>`, `ExileFromGrave<N/Tipo>`, `Exile<N/Tipo>` (ex `volS`, `volt`, `exG`, `exP`), bot escolhe o pior.
