@@ -6773,7 +6773,7 @@ function xPT(c){const i=xInfo(c),se=xSelfE(c);/*L6 base*/const bA=c.ptF?null:xBa
   /* E20 da própria carta */if(se){p+=se.ap;t+=se.at;se.kw.forEach(x=>kw.add(x));}
   /* E19 contínuas */if(!X.__inCont&&(xInfo(c).cri||c.tok||xCri(c))){const L=fgCont();if(L.length){X.__inCont=1;try{for(const z of L)if(fgEV(c,z.af,z.ctx)){p+=z.ap;t+=z.at;z.kw.forEach(x=>kw.add(x));}}finally{X.__inCont=0;}}}
   /* bônus de emblema */{const me0=X.eu&&X.eu.campo.includes(c)?xUid():null,u=me0||Object.keys(X.ops||{}).find(q=>((X.ops[q]||{}).campo||[]).includes(c)),pl=u==null?null:u===xUid()?X.eu:X.ops[u];
-    for(const em of (pl&&pl.emb)||[])for(const z of em.st||[]){let ok=false;try{ok=fgValid(c,z.v,{eu:u,src:'',sv:{}});}catch(er){}if(ok){p+=z.p;t+=z.t;(z.kw||[]).forEach(x=>kw.add(x));}}}
+    for(const em of (pl&&pl.emb)||[])for(const z of /*M1b*/(Array.isArray(em.st)?em.st:[])){let ok=false;try{ok=fgValid(c,z.v,{eu:u,src:'',sv:{}});}catch(er){}if(ok){p+=z.p;t+=z.t;(z.kw||[]).forEach(x=>kw.add(x));}}}
   for(const [a] of xAnx(c.k)){const j=xInfo(a);if(j.da){const mu=xDaMul(a);p+=j.da.p*mu;t+=j.da.t*mu;j.da.kw.forEach(x=>kw.add(x));}if(j.pz)pz=Math.max(pz,j.pz);}
   if(c.tkD){const L=xLadoCampo(c)||[],q=L.filter(l=>{try{return fgValid(l,c.tkD,{eu:'',src:'',sv:{}});}catch(er){return false;}}).length;p+=q;t+=q;}
   if(c.sspt){kw.add('menace');kw.add('nbloq');}
@@ -7893,7 +7893,7 @@ function xFaz0(st,it,rest,nv){st=(st||[]).slice();X.__tcA=it.tc||null;X.__alA=it
        case 'vidaFixa':{const u=s.quem==='eu'?me:(String(t||'').startsWith('P:')?String(t).slice(2):xOutro());if(u===me)e.vida=n;else ev({op:'vidaFixa',n},u);feito.push(`a vida de ${u===me?'você':xNomeU(u)} virou ${n}`);break;}
       case 'autoDano':{for(const c of e.campo.slice())if(xCri(c)){const p=xPT(c).p;if(p>0)xEfCarta(c,'dano',p);}ev({op:'autoDano'},'*');feito.push('cada criatura causou a si mesma dano igual ao seu poder');break;}
       case 'conjura':{const M=[];for(let i=0;i<(s.n||1);i++)for(const nm of (s.ale?[s.ns[Math.floor(Math.random()*s.ns.length)]]:s.ns)){const c=xCarta(nm);M.push(c);if(s.z==='bib')e.bib.splice(Math.floor(Math.random()*(e.bib.length+1)),0,c);else if(s.z==='campo'){c.tap=0;e.campo.push(c);xEntrou(c);}else e[s.z].push(c);}const ZN={mao:'na mão',bib:'no grimório',cem:'no cemitério',campo:'no campo',exi:'no exílio'};feito.push('conjurou '+M.map(c=>c.n).join(', ')+' '+ZN[s.z]);break;}
-      case 'emblema':(e.emb=e.emb||[]).push({nm:s.nm,L:s.L||[],st:s.st||[],ate:s.ate?(X.sala||{}).turno:0});feito.push(s.ef?'efeito ativo'+(s.ate?' até o fim do turno':'')+': '+(s.L||[]).map(g=>g.desc).filter(Boolean).join('; '):'você ganhou o '+s.nm);break;
+      case 'emblema':(e.emb=e.emb||[]).push({nm:s.nm,L:s.L||[],st:/*M1a*/Array.isArray(s.st)?s.st:[],ate:s.ate?(X.sala||{}).turno:0});feito.push(s.ef?'efeito ativo'+(s.ate?' até o fim do turno':'')+': '+(s.L||[]).map(g=>g.desc).filter(Boolean).join('; '):'você ganhou o '+s.nm);break;
       case 'trocaAlvo':{const P0=rest.length?rest:((X.sala||{}).pilha||[]),p=P0.find(p=>'S:'+p.id===t);if(!p){feito.push('a mágica alvo já tinha saído');break;}const A=(p.al||[]).slice();
         if(s.ima){const ix=A.findIndex(a=>a&&!/^(P:|S:|M#)/.test(a));if(ix<0){feito.push(`${p.nm} não tem alvo que dê pra trocar`);break;}A[ix]=it.k;p.al=A;feito.push(`o alvo de ${p.nm} virou ${it.nm}`);break;}
         if(String(A[0]||'').startsWith('M#')){feito.push(`${p.nm} é modal: o jogo ainda não troca alvo de mágica modal`);break;}const pid=p.id;
