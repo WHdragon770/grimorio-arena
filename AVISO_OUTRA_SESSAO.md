@@ -1,3 +1,7 @@
+# ⚠ NOVO (03/12): patch_x1_60.py (mágica ou permanente pra posição do grimório, revelar mão do alvo); aplique DEPOIS do 59
+- **MD1-MD3.** ChangeZone Battlefield,Stack -> Library com LibraryPosition: op `pBibSP` (mágica da pilha via aoZona com `pos`, permanente via pBib) (Commit).
+- **MD4.** RevealHand sem Look, Defined Targeted + alvo jogador/oponente vira `verMao` (Kitesail Freebooter).
+
 # ⚠ NOVO (03/12): patch_x1_59.py (sem voar não bloqueia, não pode ser bloqueada por nome); aplique DEPOIS do 58
 - **MC1-MC4.** Effect Continuous `Creature.withoutFlying` + "can't block": op `nbVoo` marca o turno em todos (`e.nbV`), xBlqErr recusa quem não voa (Sundering Eruption).
 - **MC5-MC6.** CantBlockBy `Creature.named<Nome>`: pumpTodos unblockable com filtro `nm` só nas suas com esse nome (Leitmotif Composer).
