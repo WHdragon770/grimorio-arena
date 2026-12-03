@@ -1,3 +1,11 @@
+# ⚠ NOVO (03/12): patch_x1_53.py (conjurada da mão, Kroxa, compra+vida, palavra no seu turno, Mapa, marcador alvo, mesmo nome destrói); aplique DEPOIS do 52
+- **BH.** `Card.wasCastFromYourHand` (Transpose) e `ConditionNotPresent Card.Self+escaped` (Kroxa: sacrifica se não escapou).
+- **BI.** Draw `Player` + GainLife `RememberedController`: todos compram e ganham vida (Kwain).
+- **BJ.** Animate com estática "no seu turno tem <palavra>": dois `se` pela vez (Restless Spire).
+- **BK.** Ficha Mapa: botão {1},{T}, sacrifica, criatura sua explora (`explora` com `fixT`), velocidade de feitiço (Get Lost, Spyglass Siren).
+- **BL.** PutCounter de outro tipo em alvo: op `mkA` via `xNoAlvo`/`xEfCarta` (Coretapper).
+- **BM.** `mataNome`: destrói o alvo e tudo com o mesmo nome (Maelstrom Pulse).
+
 # ⚠ NOVO (03/12): patch_x1_52.py (lealdade lembrada, flashback dado, compras, defensor ataca, mesmo nome); aplique DEPOIS do 51
 - **BA.** PutCounter `P1P1,LOYALTY` na carta lembrada: planeswalker ganha lealdade (Elspeth Conquers Death cap 3).
 - **BB.** Pump `KW$ Flashback` no cemitério = op `fbDa`, `c.fbG=turno`, `xFlash` devolve o custo de mana (Snapcaster Mage).
