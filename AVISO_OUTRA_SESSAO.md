@@ -1,3 +1,11 @@
+# ⚠ NOVO (03/12): patch_x1_52.py (lealdade lembrada, flashback dado, compras, defensor ataca, mesmo nome); aplique DEPOIS do 51
+- **BA.** PutCounter `P1P1,LOYALTY` na carta lembrada: planeswalker ganha lealdade (Elspeth Conquers Death cap 3).
+- **BB.** Pump `KW$ Flashback` no cemitério = op `fbDa`, `c.fbG=turno`, `xFlash` devolve o custo de mana (Snapcaster Mage).
+- **BC.** `fgQuemJ` entende escolhido (`esc` = `it.jogE`); Draw "escolhido + você" (Intellectual Offering) e `compraP` "cada jogador com criatura de poder N+" (Shatter the Sky).
+- **BD.** `trocaMao`: descartar a mão e comprar N opcional; oponentes recusam (Snort).
+- **BE.** CanAttackDefender neste turno: `efT` com `eot` (Wakestone Gargoyle) ou `c.cad=turno` no alvo (Assault Formation).
+- **BF.** `dobraX`: dobra o poder X vezes (Exponential Growth). **BG.** `mesmoNome` (Echoing Return, Legions to Ashes).
+
 # ⚠ NOVO (03/12): patch_x1_51.py (RepeatEach de oponentes, Play do cemitério, efeito até seu próximo turno); aplique DEPOIS do 50
 - **AA.** RepeatEach de oponentes + ChooseCard maior poder/VM + sacrifica ou volta pra mão: `sacr` com `pv` (só quem perdeu vida no turno, `e.pvT` marcado no `xSobe`), `dec` (um décimo arredondado pra cima) e `mao` (Papalymo Totolymo, Summon: Valefor, Legate Lanius).
 - **AB.** Play do próprio cemitério com qualquer tipo + `cmcLE/LT/EQ`; sem `ReplaceGraveyard` não exila (Goblin Dark-Dwellers, Horde of Notions).
