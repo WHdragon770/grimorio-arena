@@ -908,6 +908,9 @@ kbd{display:inline-block;padding:0 5px;border:1px solid var(--linha);border-bott
 .x1-kic i.g{background:radial-gradient(circle at 35% 30%,#3fd27a,#0d5a2c);border-color:#a8ffc8;box-shadow:0 0 6px 1px rgb(80 255 150/.75),0 1px 3px rgb(0 0 0/.7)}
 .x1-kic i.novo{animation:x1KwPop 1.6s ease-out both}
 /* J5 css diálogo */
+/* J9 símbolos no painel */
+#x1-zoom .x1-kw img,body.x1-L #x1-zoom .x1-kw img,body.x1-gira #x1-zoom .x1-kw img{height:1em;width:1em;max-width:none;aspect-ratio:auto;border-radius:50%;box-shadow:none;transform:none;vertical-align:-.12em}
+#x1-zoom .x1-kw .sE{font-style:normal;white-space:nowrap}
 /* J8 selos compactos */
 body .x1-kic{gap:0}
 body .x1-kic i{background:none;border:0;box-shadow:none;border-radius:0;width:auto;height:auto;font-size:max(10px,calc(var(--cw,86px)*.17));line-height:1.05;filter:drop-shadow(0 1px 1px #000) drop-shadow(0 0 2px rgb(0 0 0/.9))}
@@ -9143,7 +9146,9 @@ function xKwLista(c,tx0){const out=[],vis=new Set();let tx=tx0!=null?tx0:'',kws=
   const t=String(tx||'').replace(/\([^)]*\)/g,'').toLowerCase();
   for(const [re,ti,en,de] of XKWX){const m=t.match(re);if(!m)continue;const T=typeof ti==='function'?ti(m):ti;if(vis.has(T))continue;vis.add(T);out.push({t:T,en:typeof en==='function'?en(m):en,d:typeof de==='function'?de(m):de});}
   return out;}
-const xKwHtml=L=>L.map(o=>`<div class="x1-kw${o.g?' g':''}"><b>${o.ic?`<i>${o.ic}</i>`:''}${h(o.t)}${o.g?' <span style="font-weight:400;font-size:.8em">(ganhou)</span>':''}</b>${o.en?`<small>${h(o.en)}</small>`:''}<p>${simb(h(o.d))}</p></div>`).join('');
+/* J9 símbolos emoji */const XSIE={T:'🔄',Q:'🔃',W:'⚪',U:'🔵',B:'⚫',R:'🔴',G:'🟢',C:'◇',S:'❄️',X:'✖️',E:'⚡',P:'Φ'},XSIN=['0️⃣','1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣','🔟'];
+function xSimbE(t){return String(t).replace(/\{([^}]+)\}/g,(m,v)=>{const u=v.toUpperCase().replace('/','');const e=XSIE[u]||(/^\d+$/.test(u)?(XSIN[+u]||u):u.split('').map(x=>XSIE[x]||x).join(''));return `<i class="sE" title="${m}">${e}</i>`;});}
+const xKwHtml=L=>L.map(o=>`<div class="x1-kw${o.g?' g':''}"><b>${o.ic?`<i>${o.ic}</i>`:''}${h(o.t)}${o.g?' <span style="font-weight:400;font-size:.8em">(ganhou)</span>':''}</b>${o.en?`<small>${h(o.en)}</small>`:''}<p>${xSimbE(h(o.d))}</p></div>`).join('');/* J9b painel */
 function xCartaDeK(k){if(!k||typeof k!=='string')return null;const Z=['campo','mao','bib','cem','exi','cmdz'];for(const p of [X.eu,...Object.values(X.ops||{}),X.op])if(p)for(const z of Z){const l=p[z];if(Array.isArray(l)){const c=l.find(q=>q&&q.k===k);if(c)return c;}}
   for(const p of (X.sala&&X.sala.pilha)||[])if(p&&p.c&&p.c.k===k)return p.c;return null;}
 const xInspImg=c=>String((c.face&&c.img2?c.img2:c.img)||(typeof xTokSrc==='function'&&xTokSrc(c))||(c.tok&&!c.cp?'':xImg(c.n))||''),xHQ=u=>String(u||'').replace('/normal/','/large/').replace('version=normal','version=large');
