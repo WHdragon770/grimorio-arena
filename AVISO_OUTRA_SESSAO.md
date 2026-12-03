@@ -1,3 +1,6 @@
+# ⚠ NOVO (03/12): patch_x1_65.py (contar oponentes que compraram); aplique DEPOIS do 64
+- **MI1.** Contagem `PlayerCountOpponents$HasPropertyIsRememberedOrController` = oponentes vivos (Cut a Deal).
+
 # ⚠ NOVO (03/12): patch_x1_64.py (Comida que se repete exilando 3 do cemitério); aplique DEPOIS do 63
 - **MH1-MH2.** Token Comida + StoreSVar + Repeat com `UnlessCost$ ExileFromGrave<3/Card>`: op `frugi` (cadeia pulada via ctx.pula; jogador marca 3 por rodada, bot até 3 repetições) (Insatiable Frugivore).
 

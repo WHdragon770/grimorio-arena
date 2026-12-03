@@ -5907,7 +5907,7 @@ function fgConta(v,ctx,fundo){if(v==null||v==='')return 1;v=String(v).trim().rep
   else if(m=base.match(/^Count\$ValidGraveyard (.+)$/))n=((fgEuP(ctx)||{}).cem||[]).filter(c=>fgValid(c,m[1],ctx)).length;
   else if(m=base.match(/^Count\$ValidHand (.+)$/))n=((fgEuP(ctx)||{}).mao||[]).filter(c=>fgValid(c,m[1],ctx)).length;
   else if(base==='Count$CardsInYourHand'||base==='Count$InYourHand')n=fgEuP(ctx).mao.length;
-  else if(base==='PlayerCountOpponents$Amount')n=Math.max(1,Object.keys(X.ops||{}).filter(u=>!xMorto(X.ops[u])).length);
+  else if(base==='PlayerCountOpponents$Amount'||base==='PlayerCountOpponents$HasPropertyIsRememberedOrController'/*MI1*/)n=Math.max(1,Object.keys(X.ops||{}).filter(u=>!xMorto(X.ops[u])).length);
   else if(base==='Count$InYourYard')n=fgEuP(ctx).cem.length;
   else if(base==='Count$YourLifeTotal')n=fgEuP(ctx).vida;
   else if(base==='Count$Domain')n=['Plains','Island','Swamp','Mountain','Forest'].filter(t=>fgEuP(ctx).campo.some(c=>new RegExp('\\b'+t+'\\b').test(xInfo(c).tipo||''))).length;
