@@ -1,3 +1,7 @@
+# ⚠ NOVO (03/12): patch_x1_81.py (retorno do report pro jogador); aplique DEPOIS do 80
+- **MX1.** Report leva token tk (guardado em localStorage ga_rep_meus).
+- **MX2.** xRepChecaR consulta GA_REP_URL?a=meus&t=... ao abrir e a cada 10 min; status vendo/corrigido/sem_problema vira aviso (xRepAviso) com a resposta. Marcar: ~/grimorio_reports/reports.sh status R000N corrigido "explicação".
+
 # ⚠ NOVO (03/12): patch_x1_80.py (report R0004 do Felipe); aplique DEPOIS do 79
 - **MW1.** Partida acabou (só 1 vivo) = botão passar turno bloqueado com aviso.
 - **MW2.** pagaK entra no achatamento MU4 do xPedeAlvos (alvo do "when you do" é pedido na hora; Inti dava "o alvo saiu").
