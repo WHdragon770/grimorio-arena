@@ -1,3 +1,6 @@
+# ⚠ NOVO (03/12): patch_x1_67.py (lampejo pra próxima do tipo escolhido); aplique DEPOIS do 66
+- **MK1-MK2.** CastWithFlash `Card.ChosenType`: op `lampejoT` (flV = tipoE da fonte, flU=1) (Progenitor's Icon).
+
 # ⚠ NOVO (03/12): patch_x1_66.py (jogador com mais vida não bloqueia); aplique DEPOIS do 65
 - **MJ1-MJ3.** ChoosePlayer `Player.withMostLife` + Effect CantBlockBy `Creature.RememberedPlayerCtrl`: op `kt` unblockable com `mv` (só vale se algum oponente tem vida >= a sua) (The Black Gate).
 
