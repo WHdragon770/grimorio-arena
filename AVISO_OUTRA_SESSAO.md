@@ -1,3 +1,16 @@
+# ⚠ NOVO (02/12, 8º lote): patch_x1_39.py — erro de programa do emblema "quando morrer neste turno" + teste em 3097 cartas da internet; aplique DEPOIS do patch_x1_38.py
+
+**De:** Claude do Steam Deck, a pedido do Edigar ("pega novos decks na net pra testar; se alguém importar um deck com carta que não está na nossa memória, não quero que o efeito ou o jogo bugue"). Teste genérico `ferramentas-deck/anexos/gen.js` + `gen.sh` nos 60 decks Commander públicos mais vistos do Archidekt: **3097 cartas, 0 travam, 2 erros de programa (corrigidos aqui), 316 com "⚠ ainda não faz"** — lista completa ordenada por quantos decks usam a carta em `ferramentas-deck/LACUNAS.md`. Carta fora do banco e carta sem script do Forge: não travam. teste_mec 46/46, teste_regras 77/77, casos dos decks do Edigar 73/73.
+
+```
+python3 -I patch_x1_39.py ~/grimorio_mtg/arena/local.html
+```
+
+- **M1 (bug).** O op `emblema` guardava `st:s.st||[]`, e o "When that creature dies this turn, return it..." (Cryptek, Together Forever) manda `st:{}`. O `xPT` faz `for(const z of em.st||[])` e quebrava com "object is not iterable" pra **toda** carta da mesa até o emblema acabar (o `xVarre` também). Agora o emblema só guarda lista e o `xPT` ignora `st` que não for lista.
+- **Visto e não mexido:** o Cryptek deixa escolher ele mesmo em "Choose **another** target artifact creature" (o `ChooseCard` não passa o `src` pro `Other`).
+
+---
+
 # ⚠ NOVO (02/12, 7º lote): patch_x1_38.py — auras/equipamentos/sagas que davam habilidade ou gatilho; aplique DEPOIS do patch_x1_37.py no local.html antes do próximo build
 
 **De:** Claude do Steam Deck, a pedido do Edigar ("sempre que peço pra testar os decks você diz que está tudo ok, mas jogando acho um monte de erro: auras não funcionando, sagas também; resolva o jeito que você testa"). Achado por um teste novo, **efeito por carta**: cada aura, equipamento e saga dos 4 decks dele jogada frase por frase numa mesa (equipar pagando, conjurar, atacar, bloquear, morrer, virar o turno, capítulos da saga), conferindo o estado depois e contando como falha qualquer "⚠ / o jogo ainda não faz". Antes: 51 OK, 21 falhas (14 do motor). Depois: 73/73. teste_mec 46/46, teste_regras 77/77, Reaver Cleaver 10/10, 20 cartas de gatilho dado 17/20 (as 3 que faltam fazem efeito que o motor não tem). Ferramentas em `~/mtga-efeitos/ferramentas/anexos` no Deck (base.js, casos_decks.js, roda.sh, difer.js).
