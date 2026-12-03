@@ -1,3 +1,7 @@
+# ⚠ NOVO (03/12): patch_x1_61.py (exilar a encantada, só Espírito bloqueia); aplique DEPOIS do 60
+- **ME1-ME2.** ChangeZone Battlefield -> Exile `Defined$ Enchanted`: op `exiAnx` exila o hospedeiro da aura (Redemption Arc).
+- **ME3-ME4.** CantBlockBy `ValidBlocker$ Creature.nonSpirit` no alvo: kt `soEsp`, xBlqErr só deixa Espírito bloquear (Departed Deckhand).
+
 # ⚠ NOVO (03/12): patch_x1_60.py (mágica ou permanente pra posição do grimório, revelar mão do alvo); aplique DEPOIS do 59
 - **MD1-MD3.** ChangeZone Battlefield,Stack -> Library com LibraryPosition: op `pBibSP` (mágica da pilha via aoZona com `pos`, permanente via pBib) (Commit).
 - **MD4.** RevealHand sem Look, Defined Targeted + alvo jogador/oponente vira `verMao` (Kitesail Freebooter).
