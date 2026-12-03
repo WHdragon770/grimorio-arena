@@ -1,3 +1,22 @@
+# ⚠ NOVO (03/12, 5º lote): patch_x1_36.py — deck Ivora: saga, marcadores, Soulcleaver, mulligan e avisos do navegador; aplique DEPOIS do patch_x1_35.py no local.html antes do próximo build
+
+**De:** Claude do Steam Deck, a pedido do Edigar ("grimório Ivora: a saga não funciona", "pra cada bicho morto ganha um contador e nenhum lugar marca", "as logos ocupam muito espaço, troque por emoji", "o site mostra aviso do navegador quando clico pra mulligar"). Seções J1-J8. Testado numa partida contra o bot com o deck Ivora (clique de mouse de verdade), mesa das 75 cartas do deck (75 ok), teste_mec 46/46, teste_regras 77/77. **Precisa do `jsdlg.py` na mesma pasta** (o J5 usa ele pra achar as chamadas).
+
+```
+python3 -I patch_x1_35.py ~/grimorio_mtg/arena/local.html   # se ainda não aplicou
+python3 -I patch_x1_36.py ~/grimorio_mtg/arena/local.html   # tem que sair "falharam 0"; é reaplicável
+```
+
+- **J1 (bug).** A conta `Count$CardCounters.LORE` lia `c.mk.lore`, mas a saga guarda em `c.lore`: Ifrit, Warden of Inferno (verso do Clive) nunca voltava como Clive no capítulo III e era sacrificada.
+- **J2.** `c.lore` agora some no `xReset` (saiu do campo, perde o marcador de história).
+- **J3.** A saga só é sacrificada depois que o gatilho do último capítulo sai da pilha (antes eram 4 s fixos: se o oponente demorasse pra passar, ela saía antes de resolver).
+- **J4 (bug).** "Whenever another artifact or creature is put into a graveyard from the battlefield" (Tarrian's Soulcleaver e afins) não disparava nunca: o `xGatCampo` só tinha o texto "dies". Agora dispara no `xMorre` (seu) e no evento do oponente; artefato que não é criatura manda evento novo `cemCampo` (`{n,tok,k}`), tratado junto com o `morreu`.
+- **J5.** Os `confirm()`/`prompt()` do navegador viram janela do grimório (`xDlgC`/`xDlgP`, `<dialog id="g-dlg">`, fila uma por vez, "OK = X · Cancelar = Y" vira o texto dos botões). 75 chamadas trocadas por `(xDlgN()?confirm(...):await xDlgC(...))`: o bot (`XBOT`) continua no caminho síncrono antigo. 10 funções viraram `async` (xBotao, xEntrou, xEtbRep, xExtort, ymBotao, ymFaz, buClique, bSorteClique, bAplicaFaixa, ygImporta) e mais 8 arrows de clique/timer; ninguém usa o retorno delas. Depois da resposta roda `xSobe();xTudo()`. **Ficaram nativos (31)** os que estão no meio da resolução síncrona: `xFaz0`, `xPagaOu`, `xSai`, `xDraga`, `xEvAplica`, `fgEstSemB` e um filtro. Ideia pra eles: pausar o passo e continuar com `xFazDepois`.
+- **J6 (bug antigo).** Depois do mulligan ninguém pedia as cartas pro fundo (o jogador ficava com 7 e comprava 8; só o bot fazia). Agora, quando o jogo começa, abre o `xMarca` pra escolher `mull` (ou `mull-1` na mesa de 3+) cartas pro fundo. Botões do aviso do mulligan: "Fazer mulligan" / "Manter a mão".
+- **J7/J8.** Marcadores nomeados viram emoji com número (📜 história, 🔋 carga, ☠️ veneno, ⏳ tempo...; `XMKE`), o marcador de história aparece na carta, "solto" vira 🔓, ⚔/🛡 sem o nome (nome no title). No modo deitado (`body.x1-L`) o CSS escondia **todos** os marcadores (`.x1-mk{display:none}`): agora aparecem pequenos. As bolinhas de habilidade (`.x1-kic`) viram só o emoji, sem círculo e borda; +1/+1 vira "+N" no modo deitado.
+
+---
+
 # ⚠ NOVO (02/12, 4º lote): patch_x1_35.py — bloqueio passava sozinho + masmorra como carta de verdade; aplique DEPOIS do patch_x1_34.py no local.html antes do próximo build
 
 **De:** Claude do Steam Deck, a pedido do Edigar ("não está deixando eu bloquear" e "as dungeons são tokens e têm imagens"). Seções I1-I4 (4 trocas). Testado numa partida contra o bot (clique de mouse de verdade via CDP).
