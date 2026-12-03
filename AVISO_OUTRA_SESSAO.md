@@ -1,3 +1,11 @@
+# ⚠ NOVO (03/12): patch_x1_51.py (RepeatEach de oponentes, Play do cemitério, efeito até seu próximo turno); aplique DEPOIS do 50
+- **AA.** RepeatEach de oponentes + ChooseCard maior poder/VM + sacrifica ou volta pra mão: `sacr` com `pv` (só quem perdeu vida no turno, `e.pvT` marcado no `xSobe`), `dec` (um décimo arredondado pra cima) e `mao` (Papalymo Totolymo, Summon: Valefor, Legate Lanius).
+- **AB.** Play do próprio cemitério com qualquer tipo + `cmcLE/LT/EQ`; sem `ReplaceGraveyard` não exila (Goblin Dark-Dwellers, Horde of Notions).
+- **AC.** Oferta tentadora (`RepeatOptionalForEachPlayer`): oponentes recusam, o bônus "pra cada um que aceitar" fica 0 (Tempt with Vengeance, Tempt with Bunnies). Humano no multi também conta como recusa por enquanto.
+- **AD.** Effect `UntilYourNextTurn` só com estáticas de regra (RaiseCost, ReduceCost, MustAttack, CantAttackUnless, CantAttack, CantBlock, CantBeCast, CantBeActivated, CantTarget) vira objeto em `e.efT` (`fgEfs()`), lido por `fgEst` e `fgReduz`; o dono limpa no `xSobe` quando chega o turno dele (Kardur, The Akroan War cap 2, Elspeth Conquers Death cap 2, Summon: Yojimbo).
+- **AE/AF.** EachDamage só das viradas (Akroan cap 3); GainControl `LoseControl$ LeavesPlay` sozinho aceito (Akroan cap 1).
+- Falta: Elspeth cap 3 (P1P1,LOYALTY), Horus Heresy cap 3, Opportunistic Dragon (Animate tira habilidades).
+
 # ⚠ NOVO (03/12): patch_x1_46.py (X em habilidade ativada + custos); aplique DEPOIS do 45
 - **U1.** `xAtiva`: habilidade com `{X}` (ou custo extra com X) pergunta o X (`fgXHab`, bot pega o maior que paga), paga X de mana e põe `x` no item da pilha. Antes pagava X=0.
 - **U2.** Custos `tapXType<X/Tipo>`, `ExileFromGrave<X/Tipo>`, `RemoveAnyCounter<N/Any/Tipo>` (`rmAny`), `PutCardToLibFromBattlefield<1/-1/CARDNAME>` (`fundoS`).
