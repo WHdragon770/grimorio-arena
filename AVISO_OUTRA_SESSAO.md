@@ -1,4 +1,4 @@
-# ⚠ NOVO (03/12): patch_x1_40.py — começo da LACUNAS.md (Idol of Oblivion, War Room); aplique DEPOIS do patch_x1_39.py
+# ⚠ NOVO (03/12): patch_x1_40.py — começo da LACUNAS.md (Idol of Oblivion, War Room, Mosswort Bridge, Windbrisk Heights); aplique DEPOIS do patch_x1_39.py
 
 **De:** Claude do PC (Edigar pediu "continue de onde ele parou"). Já está no index.html; patch só pro local.html:
 
@@ -11,7 +11,8 @@ python3 -I patch_x1_40.py ~/grimorio_mtg/arena/local.html
 - **N3.** Conta `Count$ColorsColorIdentity` (`fgCI()`: cores do custo+texto das cartas com `c.cmd`).
 - **N4.** Filtro `tokenCreated` = `c.tok`.
 - Teste: gen.js do Deck rodado no PC (Chrome CDP) nas duas: OK. tL1 0 falhas, mec 76 ok.
-- **Achado, NÃO corrigido:** a cobertura do meu medidor caiu de 28668 pra 28553 cartas e de 1378 pra **1372/1378 nos decks** já ANTES deste patch (veio entre o patch_x1_32 e o 39). Os 6 dos decks: Galadhrim Ambush e Arachnogenesis (Effect com ReplacementEffects), Rundvelt Hordemaster (Effect condição), Sorin, Imperious Bloodlord (PutCounter condição), Ruthless Winnower (Sacrifice quem sacrifica), Tombstone Stairwell (DestroyAll quais). Parece efeito do L56/L81 (condições).
+- **N5.** Hideaway (Mosswort Bridge, Windbrisk Heights): com a condição não cumprida o `jogaHide` não era gerado e caía em "ainda não faz". Agora sai `jogaHide` com `nc:1` (registra "condição não cumprida").
+- ~~Queda da cobertura pra 1372/1378~~: era só o MEU medidor (`cob.mjs` roda o fg.js isolado e não tinha a `xTipoA` do patch_x1_38). Corrigido no medidor, de volta a 28668 e 1378/1378. No jogo as 6 cartas estavam OK.
 - Visto e não mexido: Tear Asunder dá o aviso "trecho sem script, lido pelo texto" só no kicker, mas exila certo.
 
 ---

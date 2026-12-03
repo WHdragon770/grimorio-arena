@@ -7,6 +7,8 @@ N2: custo PayLife<X> (War Room) não era lido. fgCusto aceita PayLife<SVar>; fgN
     na hora de checar (fgPodeHab) e de pagar (fgPagaEx).
 N4: filtro tokenCreated (ficha criada) = c.tok; com N1 o Idol of Oblivion compra só se criou ficha no turno.
 N3: conta Count$ColorsColorIdentity = cores da identidade do(s) comandante(s) (carta com c.cmd em qualquer zona).
+N5: Hideaway (Mosswort Bridge, Windbrisk Heights...): com a condição NÃO cumprida (poder < 10, < 3 atacantes) o Play
+    caía em "ainda não faz"; agora sai jogaHide com nc:1 e só registra "condição não cumprida". Cumprida = jogaHide, como já era.
 Reaplicável. Uso: python3 -I patch_x1_40.py ARQUIVO.html. Aplicar DEPOIS do patch_x1_39.py."""
 import sys
 HELP = r"""/*N1h*/function fgHora(n,ctx){if(!n||typeof n!=='object')return n;try{if(n.q==='entT')return xTT().ent.filter(c=>{try{return fgValid(c,n.v,ctx);}catch(er){return false;}}).length;if(n.q==='cmpT')return xTT().cmp||0;if(n.q==='dscT')return xTT().dsc||0;}catch(er){}return n;}
@@ -21,6 +23,8 @@ P = [
  ("/*N2b*/", "if(x.k==='vida'&&e.vida<x.n)", "if(x.k==='vida'&&e.vida</*N2b*/fgNV(x,ctx))", 'troca'),
  ("/*N2c*/", "else if(x.k==='vida'){e.vida-=x.n;}", "else if(x.k==='vida'){e.vida-=/*N2c*/fgNV(x,ctx);}", 'troca'),
  ("/*N4*/", "if(p==='token')return !!c.tok;if(p==='nonToken')", "if(p==='token')return !!c.tok;/*N4*/if(p==='tokenCreated')return !!c.tok;if(p==='nonToken')", 'troca'),
+ ("/*N5*/", "||fgCond(d,ctx,'Condition')===true))return [{op:'jogaHide'", "||/*N5*/fgCond(d,ctx,'Condition')===false||fgCond(d,ctx,'Condition')===true))return fgCond(d,ctx,'Condition')===false&&Object.keys(d).some(k=>k.startsWith('Condition'))?[{op:'jogaHide',nc:1}]:[{op:'jogaHide'", 'troca'),
+ ("/*N5b*/", "case 'jogaHide':{", "case 'jogaHide':{/*N5b*/if(s.nc){feito.push('condição não cumprida: não joga a carta escondida');break;}", 'troca'),
  ("/*N3*/", "/* E20 Tarmogoyf */", "/*N3*/if(v==='Count$ColorsColorIdentity')return fgCI();/* E20 Tarmogoyf */", 'troca'),
 ]
 def aplica(s):
