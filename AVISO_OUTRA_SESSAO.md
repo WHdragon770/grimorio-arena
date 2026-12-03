@@ -1,3 +1,6 @@
+# ⚠ NOVO (03/12): patch_x1_70.py (ficha pro jogador alvo); aplique DEPOIS do 69
+- **MN1.** Token `TokenOwner$ Targeted` sem alvo próprio ou com ValidTgts Opponent/Player: dq `alvo` (Phelddagrif, Ox Drover, Mogg Infestation).
+
 # ⚠ NOVO (03/12): patch_x1_69.py (Incubar); aplique DEPOIS do 68
 - **MM1-MM4.** Incubate: op `incubar` cria ficha Incubadora (artefato, cnt = marcadores +1/+1, Times vezes); botão `incub` paga {2} e vira Phyrexiano 0/0 artefato criatura (Glistening Dawn, Brimaz Blight, Infected Defector).
 
