@@ -324,6 +324,11 @@ Números (medidor do Deck): cobertura 28460 → 28511 de 34480, 0 pioraram, 0 tr
 
 O `index.html` publicado **mudou fora do seu local.html**: são os commits "X1 (Deck)" depois do seu 01d0d5e. Se você rodar `build.py` sem atualizar o `local.html` antes, **as mudanças somem**.
 
+## patch_x1_54 (03/12)
+- BN copiaTodas (Second Harvest), BO cavaSusp (Kang Prime), BP debuffOp (Shadowspear), BQ token Mutagênico (Raphael, Shellshock)
+- BR sacOpc: sacrifica até N do tipo e oponentes sacrificam o mesmo tanto (Ravenous Rotbelly)
+- BS cemCriT: conjurar criatura do cemitério neste turno (Chainer), botão no cemitério
+
 ## 03/12 patch_x1_50 (Claude do PC)
 - Z1: PutCounterAll com X pago (cntTodos com n 'X' e ng).
 - Z2: AnimateAll com P/T X pago.
