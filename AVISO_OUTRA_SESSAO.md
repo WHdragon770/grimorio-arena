@@ -1,3 +1,7 @@
+# ⚠ NOVO (03/12): patch_x1_58.py (ficha pra você e o oponente alvo, mágica pro fundo do grimório); aplique DEPOIS do 57
+- **MB1.** Token `TokenOwner$ TargetedAndYou`: ficha pra você + ficha pro alvo (Bloodroot Apothecary).
+- **MB2-MB3.** ChangeZone Stack -> Library `LibraryPosition$ -1`: op `embSelf` com `fundo:1`, vai pro fundo sem embaralhar (Ever After).
+
 # ⚠ NOVO (03/12): patch_x1_57.py (não pode atacar / atacar nem bloquear); aplique DEPOIS do 56
 - **MA1.** FGKW: `natkb` ("can't attack or block") e `natk` ("can't attack"), com e sem HIDDEN (Endbringer).
 - **MA2-MA3.** Ataque recusa natkb/natk; bloqueio recusa natkb.
