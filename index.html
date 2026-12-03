@@ -2251,6 +2251,7 @@ function rotulo(m){
   if(m.iron)return{k:'Recursão',d:'devolve 1 artefato do cemitério por turno'};
   if(m.plat)return{k:'Ameaça',d:'enquanto estiver em campo você não perde'};
   if(m.remEtb||m.remAtk)return{k:'Ameaça',d:`${m.p||0} de poder e tira ameaça do oponente`+(m.remAtk?' ao atacar':' ao entrar')};
+  /*K4 equip*/if(m.eqB&&!m.cri)return{k:'Ameaça',d:`a criatura equipada/encantada ganha +${m.eqB} de poder`};
   if(m.cri||m.tok||m.uin)return{k:'Ameaça',d:`${(m.p||0)+(m.tok||0)} de poder`+(m.morte?`; ao morrer deixa ${m.morte}`:'')};
   return{k:'Parada',d:'Lançada, mas o efeito não entra na conta'};
 }
@@ -3522,7 +3523,7 @@ async function traduz(en,r){const el=()=>$('#ficha').hidden?null:$('#ff-pt');
   const poe=(t,o)=>{TRAD[en]=t;try{localStorage.setItem('ga_trad',JSON.stringify(TRAD));}catch(e){}const e=el();if(e&&$('#ficha h3')?.textContent===en){e.innerHTML=ptTxt(t);$('#ff-orig').textContent='· '+o;}};
   const gg=async()=>{try{const r2=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt&dt=t&q='+encodeURIComponent(r[6]));const j=await r2.json();
       const t=(j[0]||[]).map(x=>x[0]||'').join('').trim();if(!t)throw 0;poe(t,'tradução do Google');}
-    catch(x){const e=el();if(e)e.innerHTML='<span class="fraca">Não deu pra traduzir agora.</span>';}};
+    catch(x){/*K5 trad*/if(!gg.n){gg.n=1;setTimeout(gg,1500);return;}const e=el();if(e)e.innerHTML='<span class="fraca">Não deu pra traduzir agora.</span>';}};
   gg();
 }
 const slug=s=>norm(s).replace(/[^a-z]+/g,'-');
@@ -6479,7 +6480,7 @@ function fgTrigVida(p,r){const g=p.trig||{};/* E0 cond do gatilho */if(p.tipo===
   if(p.tipo!=='T'||g.LifeTotal==null||r.some(o=>o.op==='nao'))return r;const c=String(g.LifeAmount||'');
   if(g.LifeTotal!=='You'||!/^(GE|GT|LE|LT|EQ|NE)\d+$/.test(c))return [{op:'nao',d:'condição de vida do gatilho ('+g.LifeTotal+' '+c+')'}];
   return [{op:'se',d:'n',q:{q:'vidaEu'},cmp:c,st:r}];}
-function fgEfeitos(tx,n,k){const s0=FG.get(fgN(n)),SG=[...FGG.values()];if(!s0&&!SG.length)return null;const nr=x=>xNorm(String(x).replace(/CARDNAME|NICKNAME|\bthis (?:creature|permanent|artifact|enchantment|land)\b|\b[Tt]his Saga\b/g,fgN(n)),n).toLowerCase().replace(/ of their choice/g,'').replace(/\([^)]*\)/g,'').replace(/[^a-z0-9]/g,''),t=nr(tx);if(t.length<5)return null;
+function fgEfeitos(tx,n,k){const s0=FG.get(fgN(n)),SG=[...FGG.values()];if(!s0&&!SG.length)return null;const nr=x=>xNorm(String(x).replace(/CARDNAME|NICKNAME|\bthis (?:creature|permanent|artifact|enchantment|land)\b|\b[Tt]his Saga\b/g,fgN(n)),n).toLowerCase().replace(/ of their choice/g,'').replace(/\([^)]*\)/g,'').replace(/[^a-z0-9]/g,''),t=nr(tx);if(t.length<5)return null;/*K7 SG*/if(SG.length>1){const lm=s=>{let b=1e9;try{for(const p of fgPartes(s)){const d=nr(p.desc);if(d.length>4&&(t.includes(d)||d.includes(t)))b=Math.min(b,t.includes(d)?0:d.length);}}catch(e){}return b;};const sc=new Map(SG.map(s=>[s,lm(s)]));SG.sort((a,b)=>sc.get(a)-sc.get(b));}
   for(const s of [s0,s0&&s0.alt,...SG].filter(Boolean)){const gz=SG.includes(s),P=fgPartes(s).map(p=>Object.assign(p,{nd:nr(p.desc)})).filter(p=>p.nd.length>4);
     let M=P.filter(p=>t.includes(p.nd));if(!M.length){M=P.filter(p=>p.nd.includes(t)).sort((a,b)=>a.nd.length-b.nd.length).slice(0,1);}
     if(!M.length&&!gz){const W=x=>new Set(xNorm(String(x).replace(/CARDNAME|NICKNAME/g,fgN(n)),n).toLowerCase().replace(/\([^)]*\)/g,'').split(/[^a-z0-9']+/).filter(w=>w.length>2&&!['the','and','this','card','that','its','your','you','all','from','with','for','each','cards'].includes(w))),tw=W(tx);
@@ -6746,7 +6747,7 @@ function xInfo(c){if(c.fd)return c.fdW?XFDW:XFD;if(c.elk||(c.ani&&c.ani.sem))ret
   o.mana=xManaTx(tipo,tx);
   const em=tx.match(/\bEquip(?:\s+[a-z ]+?)?\s*((?:\{[^}]+\})+)/);o.eq=em?em[1]:(o.equip?'{0}':'');
   const dm=tx.match(/(?:Equipped|Enchanted) creature gets ([+-]\d+)\/([+-]\d+)/),kg=new Set();
-  const km=tx.match(/(?:Equipped|Enchanted) creature (?:gets [+-]\d+\/[+-]\d+ and )?(?:has|gains) ([a-z ,]+?)(?:\.|\n|$| as long| and (?:is|can))/);
+  const km=tx.match(/(?:Equipped|Enchanted) creature (?:gets [+-]\d+\/[+-]\d+ and )?(?:has|gains) ([a-z ,]+?)(?:\.|\n|$| as long| and (?:is|can)| and ")/);/*K1 aspas*/
   if(km)km[1].split(/,\s*|\s+and\s+/).map(x=>x.trim()).forEach(x=>{if(KWS.includes(x))kg.add(x);});
   o.da=(dm||kg.size)?{p:dm?+dm[1]:0,t:dm?+dm[2]:0,kw:[...kg]}:null;
   o.pw=/\bPlaneswalker\b/.test(tipo);o.pz=/Enchanted creature can't attack/.test(tx)?(/can't attack or block/.test(tx)?2:1):0;
@@ -8369,6 +8370,8 @@ function xBlqErr(a,c){/* E18 */{const r0=fgEstBlq(a,c);if(r0)return r0;}const va
   return '';}
 function xBloqueia(c,ak){const a=((((X.ops||{})[(X.sala||{}).vez])||{}).campo||[]).find(q=>q.k===ak);if(!a)return;const va=xPT(a),vb=xPT(c);if(a.nbCor&&[...(c.cor?new Set(String(c.cor).split('')):xCorFonte(c.n))].some(q=>a.nbCor.includes(q)))return xAv(a.n+' não pode ser bloqueada por criaturas dessa cor neste turno.');
   if(va.kw.has('unblockable'))return xAv(a.n+' não pode ser bloqueada neste turno.');if(va.kw.has('flying')&&!vb.kw.has('flying')&&!vb.kw.has('reach'))return xAv(a.n+' voa: só bloqueia quem tem voar ou alcance.');if(xProtDe(a,c))return xAv(a.n+' tem proteção: '+c.n+' não pode bloquear.');{const er=xBlqErr(a,c);if(er)return xAv(er);}c.bl=ak;}
+/*K6 gatilho dado: script do Forge do equipamento/aura (AddTrigger) fica visível pro fgEfeitos, com a criatura como fonte */
+function xGanTrg(q){try{const f=fgDe(q),id='gt|'+q.n;if(!f||FGG.has(id))return;const T=[];for(const l of f.S||[]){const m=String(l).match(/AddTrigger\$ ([\w&, ]+?)(?: \||$)/);if(m)for(const nm of m[1].split(/[&,]/))if(f.sv&&f.sv[nm.trim()])T.push(f.sv[nm.trim()]);}if(T.length)FGG.set(id,{id,T,A:[],sv:f.sv||{}});}catch(e){}}
 function xDano(){const e=X.eu,s=X.sala,me=xUid();if(!s||!Object.keys(X.ops||{}).length)return;
   const PV=[X.eu,...Object.values(X.ops||{})].flatMap(p=>(p&&p.prevC)||[]).filter(q=>q.tn===(s.turno||0)),pvOk=(c,u)=>PV.some(q=>q.k?q.k===c.k:(()=>{try{return fgValid(c,q.v,{eu:u,src:'',sv:{}});}catch(er){return false;}})());
   const mk=(c,u)=>{const v=xPT(c);const ii=xInfo(c);return {c,u,P:(pvOk(c,u)||c.nCD===(s.turno||0))?0:Math.max(0,fgEstTou(c)?v.t:v.p),T:v.t,kw:v.kw,dmg:c.dn||0,dt:0,morto:0,mm:0,tox:(ii.toxic||0)+(c.toxT||0),bus:ii.bushido||0,ram:ii.rampage||0};};
@@ -8380,7 +8383,7 @@ function xDano(){const e=X.eu,s=X.sala,me=xUid();if(!s||!Object.keys(X.ops||{}).
   for(const x of [...A,...B])if(x.T<=0&&!x.morto){x.morto=1;}
   const aguenta=(L,n,f)=>L.slice().sort((p,q)=>((xProtDe(q.c,f.c)?2:q.kw.has('indestructible')?1:0)-(xProtDe(p.c,f.c)?2:p.kw.has('indestructible')?1:0))||((q.T-q.dmg)-(p.T-p.dmg)))[0];
   const G={},gp=u=>G[u]=G[u]||{dano:0,cmd:0,vg:0,ven:0,pw:{},cm:{}};let vgA=0;
-  const bate=(a,r)=>{const al=a.c.alv,u=xDefDe(a.c)||xOutro();if(al&&!String(al).startsWith('P:')&&xDonoK(al)){const g=gp(xDonoK(al));g.pw[al]=(g.pw[al]||0)+r;if(r>0){g.pf=g.pf||{};g.pf[al]=g.pf[al]||{};g.pf[al][a.c.k]=(g.pf[al][a.c.k]||0)+r;}}else{if((xPJBloq(u,a.c.n,1)&&!fgSemPrev(a.c,1))||xPvD(null,u,a.c,1))r=0;r=xEscD(null,u,r);r=xUmF(null,u,a.c,r);const g=gp(u);if(a.kw.has('infect'))g.ven+=r;else{g.dano+=r;if(r>0){g.fs=g.fs||{};g.fs[a.c.k]=(g.fs[a.c.k]||0)+r;}}if(r>0&&a.tox)g.ven+=a.tox;if(a.c.cmd){g.cmd+=r;g.cmK=g.cmK||{};g.cmK[a.c.n]=(g.cmK[a.c.n]||0)+r;}if(r>0){a.hp=(a.hp||0)+r;a.hu=u;}if(r>0)a.deuCb=1;}};
+  const bate=(a,r)=>{const al=a.c.alv,u=xDefDe(a.c)||xOutro();if(al&&!String(al).startsWith('P:')&&xDonoK(al)){const g=gp(xDonoK(al));g.pw[al]=(g.pw[al]||0)+r;/*K2 pw*/if(r>0)a.hpw=(a.hpw||0)+r;if(r>0){g.pf=g.pf||{};g.pf[al]=g.pf[al]||{};g.pf[al][a.c.k]=(g.pf[al][a.c.k]||0)+r;}}else{if((xPJBloq(u,a.c.n,1)&&!fgSemPrev(a.c,1))||xPvD(null,u,a.c,1))r=0;r=xEscD(null,u,r);r=xUmF(null,u,a.c,r);const g=gp(u);if(a.kw.has('infect'))g.ven+=r;else{g.dano+=r;if(r>0){g.fs=g.fs||{};g.fs[a.c.k]=(g.fs[a.c.k]||0)+r;}}if(r>0&&a.tox)g.ven+=a.tox;if(a.c.cmd){g.cmd+=r;g.cmK=g.cmK||{};g.cmK[a.c.n]=(g.cmK[a.c.n]||0)+r;}if(r>0){a.hp=(a.hp||0)+r;a.hu=u;}if(r>0)a.deuCb=1;}};
   for(const pas of [1,2]){const fere=x=>pas===1?(x.kw.has('first strike')||x.kw.has('double strike')):(!x.kw.has('first strike')||x.kw.has('double strike'));const hit=[];
     for(const a of A){if(a.morto||!fere(a))continue;const bs=blq(a),vv=bs.filter(b=>!b.morto);let r=a.P,deu=0;
       if(!bs.length||fgEstSemB(a)){bate(a,r);deu=r;}
@@ -8398,7 +8401,10 @@ function xDano(){const e=X.eu,s=X.sala,me=xUid();if(!s||!Object.keys(X.ops||{}).
    for(const a of H)if(a.hp>0)xGatCampo(/^(Whenever equipped creature deals combat damage(?: to a player)?, [^\n]+)$/im,a.c.n+' (equipada causou dano)',(m,q)=>q.an===a.c.k,null,Object.assign({},xTc(a.c),{tk:a.c.k,dano:a.hp,qtd:a.hp,td:'P:'+a.hu}));
    const gr=/Whenever one or more ((?:[A-Za-z -]*?))s? you control deal combat damage to a player, ([^\n]+)/i;for(const c of X.eu.campo.slice()){const m=xNorm(xInfo(c).tx,c.n).match(gr);if(!m)continue;const Q=H.filter(a=>xFiltro(m[1].replace(/creature/i,''),a.c));if(Q.length)setTimeout(()=>xGatTx(c,m[2],'dano de combate',{dano:Q.reduce((x,a)=>x+a.hp,0),p:0}),600);}}
    for(const a of A)if(a.hp){const tn=(X.sala||{}).turno||0;if(a.c.cdT!==tn){a.c.cdT=tn;a.c.cdU=[];}if(!a.c.cdU.includes(a.hu))a.c.cdU.push(a.hu);}
-   for(const a of A)if(a.hp){const m=xNorm(xInfo(a.c).tx,a.c.n).match(/(?:Whenever this (?:card|creature) deals|and whenever (?:it|this card) deals) combat damage to a player, ([^\n]+)/i);if(m)setTimeout(()=>xGatTx(a.c,m[1],'dano de combate',{dano:a.hp,p:xPT(a.c).p,td:'P:'+a.hu}),500);for(const q of X.eu.exi.filter(q=>q.cif&&q.cif===a.c.k))setTimeout(()=>xTempestade(q,1,String(xInfo(q).tx).replace(/^Cipher[^\n]*\n?/m,''),0,'cifra'),600);}
+   /*K3 gatilho dado*/for(const a of A)if(a.hp||a.hpw){const cs=[];{const m=xNorm(xInfo(a.c).tx,a.c.n).match(/(?:Whenever this (?:card|creature) deals|and whenever (?:it|this card) deals) combat damage to a player( or (?:a )?planeswalker)?, ([^\n]+)/i);if(m)cs.push([m[1],m[2],'dano de combate']);}
+    for(const q of fgTodos())if(q.an===a.c.k&&q!==a.c)for(const m of (xGanTrg(q),xNorm(xInfo(q).tx,q.n)).matchAll(/(?:Equipped|Enchanted) creature [^\n]*?"Whenever this creature deals combat damage to a player( or (?:a )?planeswalker)?, ([^"\n]+)"/gi))cs.push([m[1],m[2],a.c.n+' ('+q.n+')']);
+    for(const [pw,tx,nm] of cs){const n=(a.hp||0)+(pw?(a.hpw||0):0);if(n>0)setTimeout(()=>xGatTx(a.c,tx,nm,{dano:n,p:xPT(a.c).p,td:'P:'+(a.hu||xDefDe(a.c)||xOutro()),tk:a.c.k,tku:xUid()}),500);}}
+   for(const a of A)if(a.hp){for(const q of X.eu.exi.filter(q=>q.cif&&q.cif===a.c.k))setTimeout(()=>xTempestade(q,1,String(xInfo(q).tx).replace(/^Cipher[^\n]*\n?/m,''),0,'cifra'),600);}
   for(const a of A)for(const [t,exc] of a.dc||[]){const m=xNorm(xInfo(a.c).tx,a.c.n).match(/Whenever this (?:card|creature) deals (?:combat )?damage to a creature, (if that creature was dealt excess damage this turn, )?([^\n]+)/i);if(!m||(m[1]&&!exc))continue;
     const sm=m[2].match(/^that creature's controller sacrifices (?:a|an) (noncreature, nonland permanent|creature|nonland permanent|permanent)/i);
     if(sm){const nm=xNomeF(a.c),tp={'noncreature, nonland permanent':'nc','creature':'creature','nonland permanent':'nonland permanent','permanent':'permanent'}[sm[1].toLowerCase()];setTimeout(()=>{xLog(`${nm}: ${t.c.n} levou dano${exc?' excedente':''}, ${xNomeU(t.u)} sacrifica ${sm[1]}`);xEvia({op:'sacr',n:1,tipo:tp,nm,para:t.u});},500);}
