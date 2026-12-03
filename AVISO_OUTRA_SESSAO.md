@@ -1,3 +1,6 @@
+# ⚠ NOVO (03/12): patch_x1_68.py (permanente pro topo do grimório); aplique DEPOIS do 67
+- **ML1-ML2.** ChangeZone Battlefield -> Library sem Defined = a própria (Fencer Clique, op `topoSi`); Hidden `Creature.YouCtrl` pro topo: op `topoEsc` (Nulltread Gargantuan).
+
 # ⚠ NOVO (03/12): patch_x1_67.py (lampejo pra próxima do tipo escolhido); aplique DEPOIS do 66
 - **MK1-MK2.** CastWithFlash `Card.ChosenType`: op `lampejoT` (flV = tipoE da fonte, flU=1) (Progenitor's Icon).
 
