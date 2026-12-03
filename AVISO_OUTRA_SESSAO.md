@@ -1,3 +1,6 @@
+# ⚠ NOVO (03/12): patch_x1_63.py (criatura do cemitério do oponente pro seu campo); aplique DEPOIS do 62
+- **MG1-MG2.** ChangeZone Graveyard -> Battlefield GainControl `Creature.OppOwn/OppCtrl`: op `roubaCem` (escolha via xMarca, bot pega a de maior MV), lembra pros subs (Puppeteer Clique, Sepulchral Primordial).
+
 # ⚠ NOVO (03/12): patch_x1_62.py (trocar vida com resistência, próxima feitiçaria com lampejo); aplique DEPOIS do 61
 - **MF1-MF2.** ExchangeLifeVariant `Mode$ Toughness`: op `trocaVT` (você ou oponente alvo), resistência ajustada via `pT`, vida do oponente via `vidaFixa` (Tree of Redemption/Perdition).
 - **MF3-MF6.** CastWithFlash com ValidCard de tipo: lampejo com `flV` (tipo) e `flU` (só a próxima, limpa no xCastou) (Quicken).
