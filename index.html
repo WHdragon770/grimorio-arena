@@ -6857,15 +6857,19 @@ async function xRepPasta(pede){if(!window.showDirectoryPicker||!window.indexedDB
   const op=(m,f)=>new Promise(r=>{try{const t=db.transaction('h',m).objectStore('h'),q=f(t);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);}catch(er){r(null);}});
   let h=await op('readonly',t=>t.get('d'));if(h){let p=await h.queryPermission({mode:'readwrite'});if(p!=='granted')p=await h.requestPermission({mode:'readwrite'});if(p==='granted')return h;}
   if(!pede)return null;h=await window.showDirectoryPicker({id:'ga_rep',mode:'readwrite',startIn:'documents'});await op('readwrite',t=>t.put(h,'d'));return h;}
+/*MT2*/const GA_REP_URL='https://script.google.com/macros/s/AKfycbw_0yFaDJW8qnNe0n9BYtr5O1o-p4FALTpBulQM0OOjohSDVtXDeiqbcm3Arw49nS0j/exec';
+function xRepFila(){try{return JSON.parse(localStorage.getItem('ga_rep_fila')||'[]');}catch(er){return [];}}
+async function xRepPost(r){if(!GA_REP_URL)return false;try{await fetch(GA_REP_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(r)});return true;}catch(er){return false;}}
+async function xRepEnvia(r){const F=xRepFila();if(r)F.push(r);const resto=[];let ok=!!r;for(const q of F){if(await xRepPost(q))continue;resto.push(q);if(q===r)ok=false;}try{localStorage.setItem('ga_rep_fila',JSON.stringify(resto.slice(-20)));}catch(er){}return ok;}
+setTimeout(()=>{if(xRepFila().length)xRepEnvia(null);},8000);
 async function xReport(){const s=X.sala||{},q='🐞 O que deu errado? (carta, o que você fez, o que devia acontecer)';const nota=String((xDlgN()?prompt(q,''):await xDlgP(q,''))||'').trim();if(!nota)return null;
   const d=new Date(),z=n=>String(n).padStart(2,'0'),dt=`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}_${z(d.getHours())}h${z(d.getMinutes())}`,nome=`report_${dt}_${String(X.cod||'sem-sala').replace(/[^\w-]/g,'')}.txt`;
   const rl=(X.__rl&&X.__rl.cod===X.cod?X.__rl.L:[]),lg=rl.length?rl:(X.log||[]).map(l=>({h:new Date(l.ts||0).toLocaleTimeString(),n:l.nome,t:l.t}));
   const txt=['GRIMÓRIO ARENA · REPORT DO X1',`Quando: ${d.toLocaleString()} · sala ${X.cod||'-'}${xEsBot(X.cod)?' (treino contra bot)':''} · página de ${document.lastModified}`,'','== O QUE ACONTECEU (nota do jogador) ==',nota,'','== MESA AGORA ==',xRepEstado(),'',`== HISTÓRICO DA PARTIDA (${lg.length} linhas) ==`,...lg.map(l=>`${l.h||''} ${l.n?'['+l.n+'] ':''}${l.t}`),'','== ERROS DE JS ==',...((window.__repE||[]).length?window.__repE:['nenhum']),'',navigator.userAgent].join('\n');
   try{const A=JSON.parse(localStorage.getItem('ga_reports')||'[]');A.push({nome,txt:txt.slice(0,60000)});localStorage.setItem('ga_reports',JSON.stringify(A.slice(-20)));}catch(er){}
-  let onde='';try{const h=await xRepPasta(1);if(h){const fh=await h.getFileHandle(nome,{create:true}),w=await fh.createWritable();await w.write(txt);await w.close();onde='pasta '+h.name;}}catch(er){window.__repE.push('report pasta: '+er.message);}
-  if(!onde){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));a.download=nome;document.body.appendChild(a);a.click();a.remove();onde='downloads';}catch(er){}}
+  let onde='';/*MT1*/const env=await xRepEnvia({nome,nota,cod:X.cod||'',txt,ua:navigator.userAgent});onde=env?'servidor':'fila (manda quando der)';
   try{const u=window.firebase&&firebase.auth&&firebase.auth().currentUser;if(u&&!XBOT)xDB().collection('usuarios').doc(u.uid).collection('reports').add({nome,txt:txt.slice(0,900000),ts:Date.now()}).catch(()=>{});}catch(er){}
-  xAv(`🐞 Report salvo (${nome}) em ${onde||'memória do navegador'}.`);return {nome,txt,onde};}
+  xAv(`🐞 Report enviado (${nome}): ${onde||'memória do navegador'}.`);return {nome,txt,onde};}
 function xSaiLocal(){if(!XBOT){const fs=document.querySelectorAll('.x1-botfr');if(fs.length){fs.forEach(f=>f.remove());window.__xmk=null;}}X.un.forEach(f=>{try{f();}catch(e){}});X.un=[];X.cod='';X.sala=null;X.eu=null;X.ops={};X.foco='';X.log=[];}
 function xTudo(){xPintaFase();xPintaOp();xPintaEu();}
 function xOuve(){const r=xRef(),me=xUid();
