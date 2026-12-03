@@ -399,6 +399,9 @@ Números (medidor do Deck): cobertura 28460 → 28511 de 34480, 0 pioraram, 0 tr
 O `index.html` publicado **mudou fora do seu local.html**: são os commits "X1 (Deck)" depois do seu 01d0d5e. Se você rodar `build.py` sem atualizar o `local.html` antes, **as mudanças somem**.
 
 
+## Patch 76 (03/12) MS1-MS6
+Botão 🐞 Reportar ao lado do Histórico (lateral + topo). Salva .txt com nota + mesa + histórico completo (X.__rl) + erros JS. PC: pasta escolhida 1x (IndexedDB ga_rep), senão download. Reaplicar depois do 75.
+
 ## patch_x1_54 (03/12)
 - BN copiaTodas (Second Harvest), BO cavaSusp (Kang Prime), BP debuffOp (Shadowspear), BQ token Mutagênico (Raphael, Shellshock)
 - BR sacOpc: sacrifica até N do tipo e oponentes sacrificam o mesmo tanto (Ravenous Rotbelly)
