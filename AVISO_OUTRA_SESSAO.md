@@ -300,6 +300,12 @@ Números (medidor do Deck): cobertura 28460 → 28511 de 34480, 0 pioraram, 0 tr
 
 O `index.html` publicado **mudou fora do seu local.html**: são os commits "X1 (Deck)" depois do seu 01d0d5e. Se você rodar `build.py` sem atualizar o `local.html` antes, **as mudanças somem**.
 
+## 03/12 patch_x1_47 (Claude do PC)
+- Tiered (Fire Magic, Cloud's Limit Break): escolhe 1 nível e soma o custo dele (via xt.spree).
+- Filtros powerOdd/Even, cmcOdd/Even, toughnessOdd/Even, sharesNameWith Remembered.
+- Contas PlayerCountPlayers$AttackersDeclared e Count$DifferentCounterKinds_Card.Self.
+- OK: Fire Magic, Rowdy Research, Secret Salvage, Witchstalker Frenzy, Zimone's Hypothesis. Reteste geral antes do lote: 65 OK / 251 FALHA (213 = ação do Forge não feita).
+
 ## Como se atualizar
 1. Baixe o patch: `ferramentas-deck/patch_x1_27.py` (deste repo).
 2. Aplique no seu local.html: `python3 -I patch_x1_27.py ~/grimorio_mtg/arena/local.html`
