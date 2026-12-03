@@ -1,3 +1,23 @@
+# ⚠ NOVO (02/12, 6º lote): patch_x1_37.py — gatilho de dano de combate dado por equipamento/aura (The Reaver Cleaver e mais 15); aplique DEPOIS do patch_x1_36.py no local.html antes do próximo build
+
+**De:** Claude do Steam Deck, a pedido do Edigar (print da The Reaver Cleaver: "essa carta não está funcionando"). Seções K1-K7. Testado na mesa do motor: Reaver Cleaver 10/10 casos (3/3 atropelar, 3 Tesouros no jogador, 3 no planeswalker, 1 com atropelar passando o bloqueio, nada sem equipar), 20 cartas do mesmo padrão em combate (16 funcionam, 4 têm efeito que o motor ainda não faz), teste_mec 46/46, teste_regras 77/77.
+
+```
+python3 -I patch_x1_36.py ~/grimorio_mtg/arena/local.html   # se ainda não aplicou
+python3 -I patch_x1_37.py ~/grimorio_mtg/arena/local.html   # tem que sair "falharam 0"; é reaplicável
+```
+
+- **K1 (bug).** `Equipped creature gets +1/+1 and has trample and "Whenever..."` não dava atropelar: a regex `km` do `xInfo` parava só em `.`, fim de linha, ` as long` ou ` and is/can`. Agora para também em ` and "`.
+- **K2.** Dano de combate em planeswalker fica anotado no atacante (`a.hpw`) dentro do `bate`.
+- **K3 (bug).** Gatilho entre aspas dado por equipamento/aura (`Equipped/Enchanted creature has "Whenever this creature deals combat damage to a player[ or planeswalker], ..."`) nunca disparava. Agora o `xDano` procura em toda carta com `q.an===a.c.k` e chama `xGatTx(a.c, ...)` com `{dano, td, tk, tku}`. O gatilho da própria criatura também aceita "to a player or planeswalker".
+- **K6.** O script do Forge do equipamento (`S: ... AddTrigger$ Nome`) vira uma entrada em `FGG` (`gt|<nome>`) com `T` = as linhas do trigger: o `fgEfeitos` acha o script com a criatura como fonte (`TriggerCount$DamageAmount` = "that many", `TriggeredSourceLKICopy` = a criatura). Power Fist, Mark of Sakiko e Reaver Cleaver dependem disso.
+- **K7 (bug).** Com mais de uma entrada em `FGG`, o `fgEfeitos` pegava a primeira que contivesse o texto: "draw a card" do Combat Research resolvia como "draw a card, then discard a card" do Assassin Gauntlet. Agora as entradas são ordenadas pela mais específica.
+- **K4.** `rotulo()`: equipamento/aura que dá poder (`m.eqB`, que o simulador já usa) deixa de aparecer como "Parada — o efeito não entra na conta".
+- **K5.** A tradução do painel tenta de novo uma vez (1,5 s) antes de mostrar "Não deu pra traduzir agora".
+- Ainda não fazem: Lost in Memories (dar flashback), Trickster's Talisman (cópia ficha da criatura), Catlike Curiosity (sem linha certa no banco).
+
+---
+
 # ⚠ NOVO (03/12, 5º lote): patch_x1_36.py — deck Ivora: saga, marcadores, Soulcleaver, mulligan e avisos do navegador; aplique DEPOIS do patch_x1_35.py no local.html antes do próximo build
 
 **De:** Claude do Steam Deck, a pedido do Edigar ("grimório Ivora: a saga não funciona", "pra cada bicho morto ganha um contador e nenhum lugar marca", "as logos ocupam muito espaço, troque por emoji", "o site mostra aviso do navegador quando clico pra mulligar"). Seções J1-J9. Testado numa partida contra o bot com o deck Ivora (clique de mouse de verdade), mesa das 75 cartas do deck (75 ok), teste_mec 46/46, teste_regras 77/77. **Precisa do `jsdlg.py` na mesma pasta** (o J5 usa ele pra achar as chamadas).
