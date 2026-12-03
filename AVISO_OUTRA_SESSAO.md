@@ -1,3 +1,7 @@
+# ⚠ NOVO (03/12): patch_x1_55.py (marcador de habilidade em alvo e em todas as suas); aplique DEPOIS do 54
+- **K1-K3.** PutCounter com tipo de palavra-chave (Flying, Menace, Hexproof...) em alvo: op `kwCnt` via `xNoAlvo`/`xEfCarta`, grava em `c.kwC` (Butch DeLoria, Double Jump, Slippery Bogbonder).
+- **K4-K5.** PutCounterAll de palavra-chave nas suas criaturas filtradas: op `kwTodos` (Song of Eärendil cap 3).
+
 # ⚠ NOVO (03/12): patch_x1_53.py (conjurada da mão, Kroxa, compra+vida, palavra no seu turno, Mapa, marcador alvo, mesmo nome destrói); aplique DEPOIS do 52
 - **BH.** `Card.wasCastFromYourHand` (Transpose) e `ConditionNotPresent Card.Self+escaped` (Kroxa: sacrifica se não escapou).
 - **BI.** Draw `Player` + GainLife `RememberedController`: todos compram e ganham vida (Kwain).
