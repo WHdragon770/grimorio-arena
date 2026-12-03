@@ -40,6 +40,9 @@ function xDlgP(msg,def){return xDlgAbre(msg,{p:1,def});}
 '''
 
 CSS = r'''/* J5 css diálogo */
+/* J9 símbolos no painel */
+#x1-zoom .x1-kw img,body.x1-L #x1-zoom .x1-kw img,body.x1-gira #x1-zoom .x1-kw img{height:1em;width:1em;max-width:none;aspect-ratio:auto;border-radius:50%;box-shadow:none;transform:none;vertical-align:-.12em}
+#x1-zoom .x1-kw .sE{font-style:normal;white-space:nowrap}
 /* J8 selos compactos */
 body .x1-kic{gap:0}
 body .x1-kic i{background:none;border:0;box-shadow:none;border-radius:0;width:auto;height:auto;font-size:max(10px,calc(var(--cw,86px)*.17));line-height:1.05;filter:drop-shadow(0 1px 1px #000) drop-shadow(0 0 2px rgb(0 0 0/.9))}
@@ -59,6 +62,10 @@ body .x1-c .x1-st{font-size:.85rem;background:rgb(0 0 0/.55);padding:0 4px}body.
 
 
 XMKE = r"""/* J7 marcadores emoji */const XMKE={lore:'📜','história':'📜',historia:'📜',carga:'🔋',charge:'🔋',veneno:'☠️',poison:'☠️',tempo:'⏳',time:'⏳',sangue:'🩸',blood:'🩸',ki:'🌀',fade:'🌫️',age:'⌛',idade:'⌛',bore:'🕳️',escudo:'🛡️',shield:'🛡️',stun:'💫',oil:'🛢️','óleo':'🛢️',gold:'🪙',ouro:'🪙',divinity:'✨',xp:'⭐',experience:'⭐','experiência':'⭐',energy:'⚡',energia:'⚡',quest:'🗺️',level:'🎚️',nivel:'🎚️','nível':'🎚️',verse:'🎵',fuse:'🧨',egg:'🥚',slime:'🟢',flood:'🌊',ice:'🧊',gelo:'🧊',vitality:'💚',page:'📄',lucro:'💰',treasure:'💰','-1/-1':'🔻',devotion:'🙏',training:'🏋️',wish:'🌠',death:'💀',doom:'💀',hit:'🎯',arrowhead:'🏹',feather:'🪶',spore:'🍄',fungus:'🍄',blaze:'🔥',fire:'🔥',mining:'⛏️',plague:'🦠',corruption:'🦠',rad:'☢️',crank:'⚙️',study:'📚',dream:'💭',night:'🌙',fate:'🔮',omen:'🔮',page:'📄',velocity:'🏎️',speed:'🏎️'};"""
+
+JS9 = r'''/* J9 símbolos emoji */const XSIE={T:'🔄',Q:'🔃',W:'⚪',U:'🔵',B:'⚫',R:'🔴',G:'🟢',C:'◇',S:'❄️',X:'✖️',E:'⚡',P:'Φ'},XSIN=['0️⃣','1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣','🔟'];
+function xSimbE(t){return String(t).replace(/\{([^}]+)\}/g,(m,v)=>{const u=v.toUpperCase().replace('/','');const e=XSIE[u]||(/^\d+$/.test(u)?(XSIN[+u]||u):u.split('').map(x=>XSIE[x]||x).join(''));return `<i class="sE" title="${m}">${e}</i>`;});}
+'''
 
 P = []
 P.append(("/* J1 lore */",
@@ -91,6 +98,8 @@ P.append(("/* J8b cnt curto */",
 "if(c.cnt)b+=`<b class=\"x1-cnt\">${c.cnt>0?'+'+c.cnt+'/+'+c.cnt:c.cnt+'/'+c.cnt}</b>`;",
 "if(c.cnt)b+=`<b class=\"x1-cnt\" title=\"${Math.abs(c.cnt)} marcador(es) ${c.cnt>0?'+1/+1':'-1/-1'}\">${c.cnt>0?'+'+c.cnt:c.cnt}<span class=\"x1-cnt2\">${c.cnt>0?'/+'+c.cnt:'/'+c.cnt}</span></b>`;/* J8b cnt curto */",
 'troca'))
+P.append(("/* J9 símbolos emoji */", "const xKwHtml=L=>L.map(", JS9, 'antes'))
+P.append(("/* J9b painel */", "<p>${simb(h(o.d))}</p></div>`).join('');", "<p>${xSimbE(h(o.d))}</p></div>`).join('');/* J9b painel */", 'troca'))
 P.append(("/* J5 diálogo do grimório */", "async function xGatTx(c,m,rot,tc){", DLG, 'antes'))
 P.append(("/* J5 css diálogo */", "@keyframes x1KwPop{", CSS, 'antes'))
 
