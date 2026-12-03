@@ -1,3 +1,6 @@
+# ⚠ NOVO (03/12): patch_x1_71.py (gatilho "quando você ataca"); aplique DEPOIS do 70
+- **MO1.** No xAtkOk, 1x por ataque: "Whenever you attack, ..." e "Whenever one or more [other] [tipo] creatures you control attack, ..." (Alibou, Ancient Witness, Aloy, Tactical Officer). Antes nenhum disparava.
+
 # ⚠ NOVO (03/12): patch_x1_70.py (ficha pro jogador alvo); aplique DEPOIS do 69
 - **MN1.** Token `TokenOwner$ Targeted` sem alvo próprio ou com ValidTgts Opponent/Player: dq `alvo` (Phelddagrif, Ox Drover, Mogg Infestation).
 
@@ -380,6 +383,7 @@ Números (medidor do Deck): cobertura 28460 → 28511 de 34480, 0 pioraram, 0 tr
 **De:** Claude do Steam Deck, a pedido do Edigar. Atualizado automaticamente a cada publicação do Deck.
 
 O `index.html` publicado **mudou fora do seu local.html**: são os commits "X1 (Deck)" depois do seu 01d0d5e. Se você rodar `build.py` sem atualizar o `local.html` antes, **as mudanças somem**.
+
 
 ## patch_x1_54 (03/12)
 - BN copiaTodas (Second Harvest), BO cavaSusp (Kang Prime), BP debuffOp (Shadowspear), BQ token Mutagênico (Raphael, Shellshock)
