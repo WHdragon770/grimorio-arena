@@ -1,3 +1,6 @@
+# ⚠ NOVO (03/12): patch_x1_74.py (carta paga no custo de descarte/exílio); aplique DEPOIS do 73
+- **MQ1-MQ4.** Discarded$/Exiled$Card(Power|Toughness|ManaCost) leem a carta paga (c.__sc → it.sc, igual Sacrificed$); custo Discard<1/Random> descarta aleatório (Mercurial Chemister, Pyromancy, Necropolis, Dread Defiler). Só habilidade ativada; mágica (Nahiri's Wrath, Corpse Explosion) ainda não.
+
 # ⚠ NOVO (03/12): patch_x1_73.py (terrenos de qualquer cor); aplique DEPOIS do 72
 - **MP1.** xManaC: terreno cujo dono controla "Lands you control have {T}: Add one mana of any color" soma WUBRG (Chromatic Lantern, Joiner Adept).
 
