@@ -1,3 +1,7 @@
+# ⚠ NOVO (03/12): patch_x1_62.py (trocar vida com resistência, próxima feitiçaria com lampejo); aplique DEPOIS do 61
+- **MF1-MF2.** ExchangeLifeVariant `Mode$ Toughness`: op `trocaVT` (você ou oponente alvo), resistência ajustada via `pT`, vida do oponente via `vidaFixa` (Tree of Redemption/Perdition).
+- **MF3-MF6.** CastWithFlash com ValidCard de tipo: lampejo com `flV` (tipo) e `flU` (só a próxima, limpa no xCastou) (Quicken).
+
 # ⚠ NOVO (03/12): patch_x1_61.py (exilar a encantada, só Espírito bloqueia); aplique DEPOIS do 60
 - **ME1-ME2.** ChangeZone Battlefield -> Exile `Defined$ Enchanted`: op `exiAnx` exila o hospedeiro da aura (Redemption Arc).
 - **ME3-ME4.** CantBlockBy `ValidBlocker$ Creature.nonSpirit` no alvo: kt `soEsp`, xBlqErr só deixa Espírito bloquear (Departed Deckhand).
