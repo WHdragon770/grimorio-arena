@@ -1,3 +1,8 @@
+# ⚠ NOVO (03/12): patch_x1_56.py (Bargained, cada oponente descarta, ficha Kobolds); aplique DEPOIS do 55
+- **L1.** `Count$Bargained.A.B` no fgConta2 (Farsight Ritual: a conta sai, mas a carta ainda cai no aviso; falta achar onde).
+- **L2-L3.** Discard `Player.Opponent`/`Opponent` sem alvo: op `descOps` manda `descOp` pra todos ('*'), Random ou escolhido (Skull Rend).
+- **KK4.** FGTK2 `kobolds_of_kher_keep` 0/1 vermelha (Kher Keep). Marca KK4 porque /*L4*/ já existia no arquivo.
+
 # ⚠ NOVO (03/12): patch_x1_55.py (marcador de habilidade em alvo e em todas as suas); aplique DEPOIS do 54
 - **K1-K3.** PutCounter com tipo de palavra-chave (Flying, Menace, Hexproof...) em alvo: op `kwCnt` via `xNoAlvo`/`xEfCarta`, grava em `c.kwC` (Butch DeLoria, Double Jump, Slippery Bogbonder).
 - **K4-K5.** PutCounterAll de palavra-chave nas suas criaturas filtradas: op `kwTodos` (Song of Eärendil cap 3).
