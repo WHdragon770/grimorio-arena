@@ -7557,7 +7557,7 @@ function xDlgC(msg){const mu=/^Mulligan: /.test(String(msg));return xDlgAbre(msg
   xMarca(`Mulligan: escolha ${q} carta${q>1?'s':''} pra pôr no fundo do grimório`,e.mao.map(c=>({k:c.k,c,rot:c.n,on:0})),q,q).then(ks=>{ks=(ks||[]).slice(0,q);if(ks.length<q)for(const c of e.mao.slice().reverse())if(ks.length<q&&!ks.includes(c.k))ks.push(c.k);
    for(const k of ks){const c=e.mao.find(z=>z.k===k);if(c){e.mao.splice(e.mao.indexOf(c),1);e.bib.push(c);}}xLog(`pôs ${ks.length} no fundo do grimório (mulligan)`);xSobe();xTudo();});}catch(er){}},1200);
 function xDlgP(msg,def){return xDlgAbre(msg,{p:1,def});}
-async function xGatTx(c,m,rot,tc){/* F25 se tiver vida */{const iv=String(m).match(/^if you have (\d+) or (more|less|fewer) life, /i);if(iv&&X.eu){const n=+iv[1],v=X.eu.vida;if(iv[2]==='more'?v<n:v>n){xLog(`${c.n}: você tem ${v} de vida (precisa de ${n} ${iv[2]==='more'?'ou mais':'ou menos'}) — não disparou`);return;}}}if(/choose (?:one|two|three|one or both|one or more|any number)[^—–]*[—–-]\s*$/i.test(m)&&c.n){const tx=xNorm(xInfo(c).tx||'',c.n),i=tx.indexOf(m);if(i>=0){const b=tx.slice(i+m.length).match(/^(?:\s*\n\s*•[^\n]*)+/);if(b)m+=b[0];}}const st=xEfeitos(m,c.n,0,c.k);/* F1 se falso não dispara */if(st&&st.length===1&&st[0].op==='se'&&st[0].q===0&&st[0].d==='n'){xLog(`${c.n}: a condição do gatilho não foi cumprida (${String(m).slice(0,80)})`);return;}
+async function xGatTx(c,m,rot,tc){/*R84a*/{const iv=String(m).match(/^if (you have the initiative|you're the monarch|you are the monarch|you've completed a dungeon|you have completed a dungeon), /i);if(iv&&X.eu){const s=X.sala||{},me=xUid(),k=iv[1].toLowerCase(),ini=/initiative/.test(k),mon=/monarch/.test(k);const ok=ini?!!(s.ini&&s.ini.u===me):mon?!!(s.mon&&s.mon.u===me):(X.eu.dgOk||0)>0;if(!ok){xLog(`${c.n}: ${ini?'você não tem a iniciativa':mon?'você não é o monarca':'você ainda não completou uma masmorra'}, não disparou`);return;}}}/* F25 se tiver vida */{const iv=String(m).match(/^if you have (\d+) or (more|less|fewer) life, /i);if(iv&&X.eu){const n=+iv[1],v=X.eu.vida;if(iv[2]==='more'?v<n:v>n){xLog(`${c.n}: você tem ${v} de vida (precisa de ${n} ${iv[2]==='more'?'ou mais':'ou menos'}) — não disparou`);return;}}}if(/choose (?:one|two|three|one or both|one or more|any number)[^—–]*[—–-]\s*$/i.test(m)&&c.n){const tx=xNorm(xInfo(c).tx||'',c.n),i=tx.indexOf(m);if(i>=0){const b=tx.slice(i+m.length).match(/^(?:\s*\n\s*•[^\n]*)+/);if(b)m+=b[0];}}const st=xEfeitos(m,c.n,0,c.k);/* F1 se falso não dispara */if(st&&st.length===1&&st[0].op==='se'&&st[0].q===0&&st[0].d==='n'){xLog(`${c.n}: a condição do gatilho não foi cumprida (${String(m).slice(0,80)})`);return;}
   if(!st.length){xLog(`gatilho de ${c.n}: ${m} (o jogo ainda não faz esse gatilho)`);return xAv(`⚠ ${c.n} (${rot}): ${m.slice(0,140)} (o jogo ainda não faz esse gatilho)`);}
   X.__tcA=tc||null;let al;try{al=await xPedeAlvos(st,c.n,c.k);}finally{X.__tcA=null;}if(!al)return xLog(`gatilho de ${c.n} ficou sem alvo`);if(!(await xWard(al,c.n)))return;
   xLog(`gatilho de ${c.n} (${rot}) foi pra pilha: ${m}`);xEmpilha(Object.assign({id:xId(),de:xUid(),tipo:'etb',tx:m,nm:c.n,img:c.img||'',k:c.k,al},tc?{tc}:{}));}
@@ -8934,6 +8934,10 @@ async function xCastigo(v){const e=X.eu;let pagou=0;
   if(v.alt==='disc'&&e.mao.length){if(XBOT||(xDlgN()?confirm(`${v.nm}: descartar uma carta pra não perder ${v.n} de vida?`):await xDlgC(`${v.nm}: descartar uma carta pra não perder ${v.n} de vida?`))){await xDescarta(1,v.nm);pagou=1;}}
   else if(v.alt==='sac'){const L=e.campo.filter(c=>xInfo(c).cri||xInfo(c).land||fgTem(c,'Artifact'));if(L.length&&(XBOT?e.vida<=v.n+2:(xDlgN()?confirm(`${v.nm}: sacrificar artefato, criatura ou terreno pra não perder ${v.n} de vida?`):await xDlgC(`${v.nm}: sacrificar artefato, criatura ou terreno pra não perder ${v.n} de vida?`)))){await xSacrEu({n:1,v:'Artifact,Creature,Land',d:'um artefato, criatura ou terreno'},v.nm,'');pagou=1;}}
   if(!pagou){e.vida-=v.n;xLog(`perdeu ${v.n} de vida (${v.nm})`);}xSobe();xTudo();}
+/*R84b*//* quantas vezes a sala dispara: Hama Pashar (+1 cada) e antecedente Dungeon Delver (+1 por comandante criatura sua no campo) */
+function xSalaVezes(){const e=X.eu,me=xUid(),src=[];let n=1,dv=0;if(!e)return {n,src};for(const q of e.campo){const t=xInfo(q).tx||'';
+  if(/Commander creatures you own have "Room abilities of dungeons you own trigger an additional time/i.test(t))dv++;else if(/Room abilities of dungeons you own trigger an additional time/i.test(t)){n++;src.push(q.n);}}
+  if(dv)for(const q of e.campo)if(q.cmd&&xCri(q)&&(!q.dono0||q.dono0===me)){n+=dv;src.push(q.n+' (Dungeon Delver)');}return {n,src};}
 async function xVenture(nm,und){const e=X.eu;let d=e.dg;
   if(und&&(!d||!FGDG[d.d]))d=e.dg={d:'Undercity',r:0,p:[0]};
   else if(!d||!FGDG[d.d]){const n=XBOT?Object.keys(FGDG)[0]:await xDgEscolhe(nm);if(!n||!FGDG[n])return;d=e.dg={d:n,r:0,p:[0]};}
@@ -8942,9 +8946,10 @@ async function xVenture(nm,und){const e=X.eu;let d=e.dg;
   e.dgV={d:d.d,r:d.r,id:xId(),fim:sai.length?0:1};
   if(!sai.length){e.dgOk=(e.dgOk||0)+1;(e.dgL=e.dgL||[]).push(d.d);e.dg=null;xLog(`completou ${FGDGPT[d.d]}`);}
   xDgAviso(xUid(),e.dgV);
-  if(sala==='Throne of the Dead Three'){await xTrono();xSobe();xTudo();return;}
-  if(sala==="Mad Wizard's Lair"){await xLair();xSobe();xTudo();return;}
-  xGatTx({n:sala,k:'',img:''},tx,'sala da masmorra');xSobe();xTudo();}
+  /*R84c*/const vz=xSalaVezes();if(vz.n>1)xLog(`${sala}: a habilidade da sala dispara ${vz.n} vezes (${vz.src.join(', ')})`);
+  if(sala==='Throne of the Dead Three'){for(let q=0;q<vz.n;q++)await xTrono();xSobe();xTudo();return;}
+  if(sala==="Mad Wizard's Lair"){for(let q=0;q<vz.n;q++)await xLair();xSobe();xTudo();return;}
+  for(let q=0;q<vz.n;q++)await xGatTx({n:sala,k:'',img:''},tx,q?'sala da masmorra, de novo':'sala da masmorra');xSobe();xTudo();}
 /* Mad Wizard's Lair: compra 3, revela e pode conjurar 1 delas de graça (neste turno) */
 async function xLair(){const e=X.eu,s=X.sala||{},tn=s.turno||0,cs=[];for(let q=0;q<3&&e.bib.length;q++){const d=e.bib.shift();d.cT=tn;e.mao.push(d);cs.push(d);}
   xLog("Covil do Mago Louco: comprou e revelou "+(cs.map(c=>c.n).join(', ')||'nada'));

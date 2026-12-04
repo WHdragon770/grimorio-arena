@@ -1,0 +1,24 @@
+// casos_masmorra.js: R0008 (patch_x1_84). Iniciativa como condição de gatilho + sala dispara de novo (Dungeon Delver/Hama Pashar).
+(async()=>{const {ok,LG}=T;
+ await T.ini(['Safana, Calimport Cutthroat','Imoen, Mystic Trickster','Dungeon Delver','Hama Pashar, Ruin Seeker','Ravenloft Adventurer','Grizzly Bears','Wastes']);
+ const caso=async(n,f)=>{T.reset();for(const k of 'WUBRGC')X.eu.pool[k]=0;X.eu.dg=null;X.eu.dgOk=0;try{await f();}catch(e){ok(n+' (erro)',false,e.message+' '+String(e.stack).split('\n')[1]);}T.fecha(n);};
+ const tes=()=>X.eu.campo.filter(c=>c.tok&&/Treasure|Tesouro/i.test(c.n)).length;
+ const fim=async()=>{xGatCampo(/^At the beginning of (?:your|each) end step, ([^\n]+)$/im,'fim do turno');await T.pilha(800);};
+ const ini=()=>{X.sala.ini={u:'eu',id:'t1'};};
+ const vai=async()=>{await xVenture('Iniciativa',1);await T.pilha(800);};
+ const cmd=c=>{c.cmd=1;return c;};
+ await caso('Safana sem iniciativa',async()=>{T.eu('Safana, Calimport Cutthroat');await fim();ok('Safana sem iniciativa: 0 Tesouro',tes()===0,tes()+' '+LG.slice(-3));LG.length=0;});
+ await caso('Safana com iniciativa',async()=>{T.eu('Safana, Calimport Cutthroat');ini();await fim();ok('Safana com iniciativa: 1 Tesouro',tes()===1,tes()+' '+LG.slice(-3));});
+ await caso('Safana com iniciativa e masmorra completa',async()=>{T.eu('Safana, Calimport Cutthroat');ini();X.eu.dgOk=1;await fim();ok('Safana completou masmorra: 3 Tesouros',tes()===3,tes()+' '+LG.slice(-3));});
+ await caso('Imoen sem iniciativa',async()=>{T.eu('Imoen, Mystic Trickster');const m0=X.eu.mao.length;await fim();ok('Imoen sem iniciativa: não compra',X.eu.mao.length===m0,X.eu.mao.length+' '+LG.slice(-3));LG.length=0;});
+ await caso('Imoen com iniciativa',async()=>{T.eu('Imoen, Mystic Trickster');ini();const m0=X.eu.mao.length;await fim();ok('Imoen com iniciativa: compra 1',X.eu.mao.length===m0+1,X.eu.mao.length+' '+LG.slice(-3));});
+ await caso('Sala sem nada',async()=>{const m0=X.eu.mao.length;await vai();ok('Secret Entrance 1x: 1 terreno',X.eu.mao.length===m0+1,X.eu.mao.length-m0+' '+LG.slice(-4));});
+ await caso('Delver + Safana comandante',async()=>{cmd(T.eu('Safana, Calimport Cutthroat'));cmd(T.eu('Dungeon Delver'));const m0=X.eu.mao.length;await vai();ok('Delver+Safana: sala 2x = 2 terrenos',X.eu.mao.length===m0+2,X.eu.mao.length-m0+' '+LG.slice(-6));});
+ await caso('Delver sem comandante no campo',async()=>{T.eu('Safana, Calimport Cutthroat');cmd(T.eu('Dungeon Delver'));const m0=X.eu.mao.length;await vai();ok('Delver sem comandante criatura: 1x',X.eu.mao.length===m0+1,X.eu.mao.length-m0+' '+LG.slice(-4));});
+ await caso('Hama Pashar',async()=>{T.eu('Hama Pashar, Ruin Seeker');const m0=X.eu.mao.length;await vai();ok('Hama Pashar: 2x',X.eu.mao.length===m0+2,X.eu.mao.length-m0+' '+LG.slice(-4));});
+ await caso('Hama + Delver + Safana',async()=>{T.eu('Hama Pashar, Ruin Seeker');cmd(T.eu('Safana, Calimport Cutthroat'));cmd(T.eu('Dungeon Delver'));const m0=X.eu.mao.length;await vai();ok('Hama+Delver: 3x',X.eu.mao.length===m0+3,X.eu.mao.length-m0+' '+LG.slice(-4));});
+ await caso('Ravenloft conjurado (partida do report)',async()=>{cmd(T.eu('Safana, Calimport Cutthroat'));cmd(T.eu('Dungeon Delver'));const r=T.eu('Ravenloft Adventurer','mao');T.mana(3);T.mana(1,'B');const m0=X.eu.mao.length;await T.conj(r);await T.pilha(1500);
+   ok('Ravenloft: pegou iniciativa',!!(X.sala.ini&&X.sala.ini.u==='eu'),JSON.stringify(X.sala.ini));ok('Ravenloft+Delver: Secret Entrance 2x',X.eu.mao.length===m0-1+2,(X.eu.mao.length-m0+1)+' '+LG.slice(-6));
+   await fim();ok('fim do turno com iniciativa: 1 Tesouro',tes()===1,tes()+' '+LG.slice(-3));});
+ const R=window.__R;R.push('FIM '+R.filter(x=>x.startsWith('OK')).length+' OK, '+R.filter(x=>x.startsWith('FALHA')).length+' FALHA');
+})();
