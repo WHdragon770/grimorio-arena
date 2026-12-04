@@ -696,3 +696,8 @@ Botão 🐞 Reportar ao lado do Histórico (lateral + topo). Salva .txt com nota
 ## Lote 91 (04/12)
 - **SG2** "At the beginning of combat on each opponent's turn": dispara no observador da sala quando s.vez é do oponente e s.fase===2 (flag e.cbO); "that player controls" vira "an opponent controls" no alvo. Citadel Siege Dragons ok.
 - Auditoria (gacel/fumaca2.mjs + gatilho2.mjs, portas 9334/8766): gatilho2 agora escolhe o modo de cada linha "• Modo —" sozinho. Ainda conta falso SUSPEITO de quantidade (Outpost Khans exila 1 no jogo real); fumaca2 derruba o Chrome depois de ~10 cartas (memória). Não estão no gacel_lote.
+
+## Lote 92 (04/12)
+- **ED1** ChangeZone pro campo com `StaticEffect$` cujo SVar tem `AddType$ Enchantment` + `RemoveCardTypes$ True` marca soEnc nos ops doCem/doCemAlvo; doCem grava c.soEnc; xCri e cr0 (morte) tratam soEnc como não-criatura; xReset apaga. Gatilho de morte/saída da própria carta (F15) passa tk=c.k. Enduring Vitality ok (volta 1x, 2ª morte fica no cemitério).
+- **WV1** gatilho "creatures you control with power N or less/greater enter" (Welcoming Vampire).
+- Auditoria: Gift of Paradise (janela Encantar), Tidespout Tyrant (alvo já morrendo) e Replicating Ring/Outpost (manutenção dobrada no gatilho2) parecem artefato do teste, não do site.
