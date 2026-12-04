@@ -692,3 +692,7 @@ Botão 🐞 Reportar ao lado do Histórico (lateral + topo). Salva .txt com nota
 - CC1/CC2: "As X enters, choose a color" grava c.corE (W/U/B/R/G); fgProp ChosenColor/nonChosenColor; lorde "X you control of the chosen color/type get +N/+N" (z.ch) no xPT.
 - CP1: "choose a player/an opponent" grava c.jogE (uid); fgProp ChosenCtrl; xProtDe protege de "that player" e "the chosen color".
 - Testes: fumaca.mjs aceita FCAMPO="A|B" (mesa própria) e mostra cópia como "Clone=Alvo"; t_rep.mjs ganhou Banner + True-Name.
+
+## Lote 91 (04/12)
+- **SG2** "At the beginning of combat on each opponent's turn": dispara no observador da sala quando s.vez é do oponente e s.fase===2 (flag e.cbO); "that player controls" vira "an opponent controls" no alvo. Citadel Siege Dragons ok.
+- Auditoria (gacel/fumaca2.mjs + gatilho2.mjs, portas 9334/8766): gatilho2 agora escolhe o modo de cada linha "• Modo —" sozinho. Ainda conta falso SUSPEITO de quantidade (Outpost Khans exila 1 no jogo real); fumaca2 derruba o Chrome depois de ~10 cartas (memória). Não estão no gacel_lote.
