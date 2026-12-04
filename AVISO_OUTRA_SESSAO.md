@@ -672,3 +672,9 @@ Botão 🐞 Reportar ao lado do Histórico (lateral + topo). Salva .txt com nota
   - **R85x:** trocar de partida (`xEntra` em outra sala) fecha a ficha da carta (`#ficha`) e a carta grande (`#x1-zoom`) que ficaram abertas da partida anterior.
   - **R85y:** sair da sala (Sair do painel/barra, Sair da sala, voltar do navegador) também fecha a ficha e a carta grande: `hashchange` com `oldURL` em `#x1/<sala>` e hash novo diferente. Ficha aberta fora do X1 não é mexida.
   - Teste: `ferramentas-deck/anexos/casos_r85.js` (22 OK; a versão d02a472 falha 6). casos_decks 73/73, casos_masmorra 24/24; casos_marcadores e casos_custos com as mesmas falhas antigas.
+
+## Lote 87 (reports R0012-R0015)
+- TI1 `xAvCmp(e,n)`: toda compra avisa o oponente (comprouO) — antes só xCmp1; a compra do começo do turno e a compra em lote não disparavam Smothering Tithe.
+- OT1 no topo de `xGatTx`: texto com "only once each turn" dispara 1x por turno por carta (c.oT[texto]=turno). Losheel disparava 2x.
+- R0014/15 "ganhei do nada" NÃO é bug: Darksteel Angel = "You can't lose the game" (você ficou em -65 vivo); o bot conjurou Teferi's Protection, os anjos dele saíram de fase e ele (-66) perdeu.
+- Teste novo gacel/t_rep.mjs (no gacel_lote).
