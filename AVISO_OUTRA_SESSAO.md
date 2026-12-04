@@ -1,3 +1,8 @@
+## Lote 93 (04/12)
+- **FB1** fgEfeitos: gatilho (p.tipo==='T') com `Cost$` pagável (Discard/Sac/Return/tapXType/ExileFromGrave/Mill/PayEnergy, via fgCustoK) vira `pagaK sw:1` = "you may X. If you do". Antes o custo era ignorado e o efeito saía de graça (Furyblade, Springbloom; 318 cartas).
+- **FB2** pagaK guarda a 1ª carta paga em it.sc (xTc), então "equal to that creature's power" (Sacrificed$CardPower) funciona (Ruthless Technomancer).
+- gacel/fumaca2.mjs aceita FCAMPO="A|B" (WSLENV=FCAMPO) pra montar minha mesa.
+
 ## Lotes 89/90 (04/12)
 - **SG1** Sieges: modo Khans/Dragons escolhido na entrada (c.modoE); `xNormC(c)` lê só o modo escolhido (sem escolha = 1º modo). Use xNormC no lugar de xNorm(xInfo(c).tx,c.n).
 - Impulso: "exile the top card of your library. Until end of turn, you may play that card" virou exiJoga (antes só "top N cards").
