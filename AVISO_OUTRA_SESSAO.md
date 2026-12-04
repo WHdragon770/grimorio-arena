@@ -1,3 +1,10 @@
+## REGRA NOVA DE TESTE (04/12): "funciona" só depois de jogar a carta de verdade
+Cobertura (29119) só prova que o leitor entendeu o script, não que a carta faz o certo. mec/tL1 montam op na mão e não passam pela tela.
+- `gacel/fumaca.mjs "A|B"`: põe a carta na mão, paga, escolhe alvo, resolve e mostra a diferença na mesa (eu e bot, bot lido no iframe). Ler o efeito contra o texto da carta antes de dizer que ficou certo.
+- `gacel/reg_cartas.txt`: toda carta corrigida em lote/report entra aqui. `gacel_lote` roda a lista toda e BARRA em NADA / NAO ENTROU / TRAVOU / ERRO.
+- Limite: permanente com gatilho de manutenção/ataque/morte aparece só como ENTROU; o gatilho tem que ter teste próprio no mec.
+- Bug achado na 1ª rodada: Sun Titan devolve instantâneo (Sudden Shock) do cemitério pro campo; só pode permanente MV<=3.
+
 # ⚠ NOVO (03/12): patch_x1_81.py (retorno do report pro jogador); aplique DEPOIS do 80
 - **MX1.** Report leva token tk (guardado em localStorage ga_rep_meus).
 - **MX2.** xRepChecaR consulta GA_REP_URL?a=meus&t=... ao abrir e a cada 10 min; status vendo/corrigido/sem_problema vira aviso (xRepAviso) com a resposta. Marcar: ~/grimorio_reports/reports.sh status R000N corrigido "explicação".
