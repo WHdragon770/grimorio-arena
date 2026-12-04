@@ -1,3 +1,11 @@
+## Lotes 89/90 (04/12)
+- **SG1** Sieges: modo Khans/Dragons escolhido na entrada (c.modoE); `xNormC(c)` lê só o modo escolhido (sem escolha = 1º modo). Use xNormC no lugar de xNorm(xInfo(c).tx,c.n).
+- Impulso: "exile the top card of your library. Until end of turn, you may play that card" virou exiJoga (antes só "top N cards").
+- "Whenever a creature you control leaves the battlefield" dispara na morte (exílio/bounce não).
+- **MM2** xEtbRep: "Each other creature you control [of the chosen type] enters with an additional +1/+1 counter" (Metallic Mimic, tipoE).
+- **PR1** Prepared: c.prepd; "enters prepared"; ops prepS/prepA/prepT; menu da criatura 'prepc' conjura cópia da 2ª face (cp.prepCp some ao resolver) e desprepara.
+- Falta: Citadel Siege Dragons (início de combate do turno do oponente).
+
 ## REGRA NOVA DE TESTE (04/12): "funciona" só depois de jogar a carta de verdade
 Cobertura (29119) só prova que o leitor entendeu o script, não que a carta faz o certo. mec/tL1 montam op na mão e não passam pela tela.
 - `gacel/fumaca.mjs "A|B"`: põe a carta na mão, paga, escolhe alvo, resolve e mostra a diferença na mesa (eu e bot, bot lido no iframe). Ler o efeito contra o texto da carta antes de dizer que ficou certo.
