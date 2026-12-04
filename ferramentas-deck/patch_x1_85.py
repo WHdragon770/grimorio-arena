@@ -104,6 +104,10 @@ P += [
 P += [("/*R85w*/", "async function xDeNovo(){const s=X.sala||{};if(!xEsBot(X.cod)){location.hash='#x1';return;}const nb=s.nbot||1;",
   "async function xDeNovo(){const s=X.sala||{};if(!xEsBot(X.cod)){location.hash='#x1';return;}const nb=s.nbot||1;/*R85w*/xSaiLocal();")]
 
+# R85x: trocar de partida fecha a ficha da carta e a carta grande que ficaram abertas da partida anterior
+P += [("/*R85x*/", "document.querySelectorAll('.x1-fim,.x1-fimbar,.x1-cena').forEach(q=>q.remove());}",
+  "document.querySelectorAll('.x1-fim,.x1-fimbar,.x1-cena').forEach(q=>q.remove());/*R85x*/{const f=document.getElementById('ficha');if(f)f.hidden=true;const z=document.getElementById('x1-zoom');if(z)z.hidden=true;}}")]
+
 def aplica(s):
     feitos, pulados, falhou = [], [], []
     for marca, anc, novo in P:
