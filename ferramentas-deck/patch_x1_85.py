@@ -108,6 +108,10 @@ P += [("/*R85w*/", "async function xDeNovo(){const s=X.sala||{};if(!xEsBot(X.cod
 P += [("/*R85x*/", "document.querySelectorAll('.x1-fim,.x1-fimbar,.x1-cena').forEach(q=>q.remove());}",
   "document.querySelectorAll('.x1-fim,.x1-fimbar,.x1-cena').forEach(q=>q.remove());/*R85x*/{const f=document.getElementById('ficha');if(f)f.hidden=true;const z=document.getElementById('x1-zoom');if(z)z.hidden=true;}}")]
 
+# R85y: sair da sala (Sair, Sair da sala, voltar do navegador) também fecha a ficha e a carta grande
+P += [("/*R85y*/", "function xAnjoTx(",
+  "/*R85y*/addEventListener('hashchange',ev=>{const a=String(ev.oldURL||'').split('#')[1]||'',b=location.hash.slice(1);if(/^x1\\//.test(a)&&a!==b){const f=document.getElementById('ficha');if(f)f.hidden=true;const z=document.getElementById('x1-zoom');if(z)z.hidden=true;}});\nfunction xAnjoTx(")]
+
 def aplica(s):
     feitos, pulados, falhou = [], [], []
     for marca, anc, novo in P:

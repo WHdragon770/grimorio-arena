@@ -660,4 +660,5 @@ Botão 🐞 Reportar ao lado do Histórico (lateral + topo). Salva .txt com nota
   - R0009 (Bar the Gate sem mágica na pilha) não era bug: sem alvo válido não dá pra conjurar (regra 601.2c, igual ao Arena).
   - **R85w:** "Jogar de novo" chama `xSaiLocal()` antes de criar a sala nova: o `xSaiLocal` do `xEntra` tirava os iframes do bot e zerava o `__xmk` recém-criado, e a revanche caía no lobby. Testado numa partida real contra o bot (veneno 10 → cena → Ver a mesa → clique/duplo clique/arrastar/PASSAR não mudam nada → Jogar de novo → sala nova, sorteio, terreno jogado).
   - **R85x:** trocar de partida (`xEntra` em outra sala) fecha a ficha da carta (`#ficha`) e a carta grande (`#x1-zoom`) que ficaram abertas da partida anterior.
+  - **R85y:** sair da sala (Sair do painel/barra, Sair da sala, voltar do navegador) também fecha a ficha e a carta grande: `hashchange` com `oldURL` em `#x1/<sala>` e hash novo diferente. Ficha aberta fora do X1 não é mexida.
   - Teste: `ferramentas-deck/anexos/casos_r85.js` (22 OK; a versão d02a472 falha 6). casos_decks 73/73, casos_masmorra 24/24; casos_marcadores e casos_custos com as mesmas falhas antigas.
