@@ -678,3 +678,9 @@ Botão 🐞 Reportar ao lado do Histórico (lateral + topo). Salva .txt com nota
 - OT1 no topo de `xGatTx`: texto com "only once each turn" dispara 1x por turno por carta (c.oT[texto]=turno). Losheel disparava 2x.
 - R0014/15 "ganhei do nada" NÃO é bug: Darksteel Angel = "You can't lose the game" (você ficou em -65 vivo); o bot conjurou Teferi's Protection, os anjos dele saíram de fase e ele (-66) perdeu.
 - Teste novo gacel/t_rep.mjs (no gacel_lote).
+
+## Lote 88 (04/12)
+- CL1: "You may have this creature enter as a copy of ..." (Clone, Clever Impersonator, Spark Double, Phantasmal Image, Phyrexian Metamorph, Vizier, Mirror Image). xCloneRe/xCloneEtb antes do xEntrou; clO.perm não desfaz no fim do turno (só xReset ao sair). c.clEsp segura o 0/0 até escolher.
+- CC1/CC2: "As X enters, choose a color" grava c.corE (W/U/B/R/G); fgProp ChosenColor/nonChosenColor; lorde "X you control of the chosen color/type get +N/+N" (z.ch) no xPT.
+- CP1: "choose a player/an opponent" grava c.jogE (uid); fgProp ChosenCtrl; xProtDe protege de "that player" e "the chosen color".
+- Testes: fumaca.mjs aceita FCAMPO="A|B" (mesa própria) e mostra cópia como "Clone=Alvo"; t_rep.mjs ganhou Banner + True-Name.
