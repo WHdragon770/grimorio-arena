@@ -7385,7 +7385,7 @@ function xFimMostra(el,ganhei,mortos){X.fimC=X.cod;document.body.classList.add('
 function xFimBarra(ganhei,el){document.querySelectorAll('.x1-fimbar').forEach(q=>q.remove());const b=document.createElement('div');b.className='x1-fimbar'+(ganhei?' win':'');
   b.innerHTML=`<b>${ganhei?'🏆 VITÓRIA':'☠ DERROTA'}</b><span>partida encerrada · só pra ver</span>${xEsBot(X.cod)?'<button type="button" data-f="novo">🔁 Jogar de novo</button>':''}<button type="button" data-f="sair">🚪 Sair</button><button type="button" data-f="res">🏁</button>`;
   b.querySelectorAll('[data-f]').forEach(q=>q.onclick=()=>{const f=q.dataset.f;if(f==='novo')xDeNovo();else if(f==='sair')location.hash='#x1';else{b.remove();document.body.appendChild(el);}});document.body.appendChild(b);}
-async function xDeNovo(){const s=X.sala||{};if(!xEsBot(X.cod)){location.hash='#x1';return;}const nb=s.nbot||1;
+async function xDeNovo(){const s=X.sala||{};if(!xEsBot(X.cod)){location.hash='#x1';return;}const nb=s.nbot||1;/*R85w*/xSaiLocal();
   if(!s.botDeck||!(BK.lst||[]).some(d=>d.id===s.botDeck))return xCriaBot(nb===3?3:1);window.__xmk=xMock();const me=xUid()||(CT.u?CT.u.uid:'voce');
   const cs='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='BOT';for(let i=0;i<4;i++)c+=cs[Math.random()*cs.length|0];const nm=CT.u?ctNome(CT.u):'Você';
   await window.__xmk.collection('x1').doc(c).set(Object.assign({dono:me,jog:[me],nomes:{[me]:nm},botDeck:s.botDeck,ts:Date.now()},nb>1?{max:nb+1,nbot:nb}:{}));location.hash='#x1/'+c;}

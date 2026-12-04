@@ -100,6 +100,10 @@ P += [
  ("/*R85v*/", "mana:c.mana?['W','U','B','R','G']:null,sacMana:!!c.mana,eq:'',aura:0,da:null};", "mana:c.mana?['W','U','B','R','G']:null,sacMana:!!c.mana&&!c.manaT/*R85v*/,eq:'',aura:0,da:null};"),
 ]
 
+# R85w: "Jogar de novo" sai da sala velha antes de criar a nova (o xSaiLocal do xEntra apagava o __xmk da sala nova e caía no lobby)
+P += [("/*R85w*/", "async function xDeNovo(){const s=X.sala||{};if(!xEsBot(X.cod)){location.hash='#x1';return;}const nb=s.nbot||1;",
+  "async function xDeNovo(){const s=X.sala||{};if(!xEsBot(X.cod)){location.hash='#x1';return;}const nb=s.nbot||1;/*R85w*/xSaiLocal();")]
+
 def aplica(s):
     feitos, pulados, falhou = [], [], []
     for marca, anc, novo in P:
