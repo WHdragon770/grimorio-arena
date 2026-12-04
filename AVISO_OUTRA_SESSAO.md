@@ -429,6 +429,9 @@ Números (medidor do Deck): cobertura 28460 → 28511 de 34480, 0 pioraram, 0 tr
 O `index.html` publicado **mudou fora do seu local.html**: são os commits "X1 (Deck)" depois do seu 01d0d5e. Se você rodar `build.py` sem atualizar o `local.html` antes, **as mudanças somem**.
 
 
+- 04/12 tarde: além do `fumaca.mjs` tem o `gatilho.mjs` (gacel): põe a carta no campo e provoca ATAQUE / MANUTENÇÃO / MORTE conforme o texto, mostra o diff. Rodar `gatilho.mjs deck 120` em todo lote que mexer em gatilho. Sun Titan resolvido (Permanent agora exclui Instant/Sorcery).
+- AINDA ABERTO: ETBReplacement em geral (~400 cartas: Clone e família entram 0/0, ChooseColor/ChooseType/PutCounter/ChoosePlayer...). O cob.mjs não pega linha [K] desse tipo.
+
 ## Patch 77 (03/12) MT1-MT2
 Report do 🐞 não salva mais no PC: vai pro Apps Script (GA_REP_URL) -> planilha + pasta 'Grimório Arena - Reports' no Drive do Edigar. Falhou = fila no localStorage, reenvia. Ler com o repo privado WHdragon770/grimorio-reports (./reports.sh lista|ler|status).
 
