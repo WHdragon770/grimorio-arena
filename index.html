@@ -6844,7 +6844,7 @@ function xVoidV(){/* Dauthi Voidwalker e afins: carta que iria pro meu cemitéri
     X.__campoV=new Set(e.campo.map(c=>c.k));}
   X.__cemV=new Set(e.cem.map(c=>c.k));}
 function xSobe(){clearTimeout(X.tm);X.tm=setTimeout(()=>{xVoidV();xVidaT(X.eu);const e=X.eu;if(!e||!X.cod)return;/*AA4*//*AD6*/if(e.efT&&e.efT.length){const s=X.sala||{};e.efT=e.efT.filter(f=>!((f.eot||s.vez===xUid())/*BE4*/&&(s.turno||0)>f.t0));}{const tu=(X.sala||{}).turno||0;if(typeof e.__vU==='number'&&e.vida<e.__vU)e.pvT=tu;e.__vU=e.vida;}/* F6 cemitério de qualquer lugar */try{const pri=X.__gaE!==e;if(pri){X.__gaS=new WeakSet();X.__gaE=e;}for(const c of e.cem){if(X.__gaS.has(c))continue;X.__gaS.add(c);if(pri||c.tok)continue;const ga=xNorm(xInfo(c).tx||'',c.n).match(/^When this (?:card|creature) is put into a graveyard from anywhere, ([^\n]+)$/im);if(ga)setTimeout(()=>{if(e.cem.includes(c))xGatTx(c,ga[1],'foi pro cemitério',{tk:c.k});},360);}}catch(er){}if(e.__vv!=null&&e.vida<e.__vv)e.vpT=(X.sala||{}).turno||0;/* E18 não ganha vida */if(e.__vv!=null&&e.vida>e.__vv){const z=fgEstJog('CantGainLife',xUid());if(z){xLog(`não pode ganhar vida (${z.q.n}): +${e.vida-e.__vv} ignorado`);e.vida=e.__vv;}}if(e.__vv!=null&&e.vida>e.__vv){/* E16 dobra vida */const kd=e.campo.filter(c=>!c.fd&&/If you would gain life, you gain twice that much life instead/i.test(String(xInfo(c).tx||''))).length;if(kd){const g=e.vida-e.__vv,ex=g*(Math.pow(2,Math.min(kd,10))-1);e.vida+=ex;xLog(`ganho de vida dobrado (${kd}x): +${g} virou +${g+ex}`);}xGanhouVida(e.vida-e.__vv);}e.__vv=e.vida;/* E21 veneno */if(e.__vn!=null&&(e.ven||0)>e.__vn){const z=fgEst('CantPutCounter',['ValidPlayer','CounterType','ValidCard']).find(z=>z.d.ValidPlayer&&fgJogV(xUid(),z.d.ValidPlayer,z.u,z.q)&&(!z.d.CounterType||/Poison/i.test(z.d.CounterType)));if(z){xLog(`não pode receber marcadores de veneno (${z.q.n}): +${(e.ven||0)-e.__vn} ignorado`);e.ven=e.__vn;}}e.__vn=e.ven||0;const me=xUid(),r=xRef();
-  r.collection('pub').doc(me).set(xLimpo({nome:e.nome,deck:e.deck,vida:e.vida,ven:e.ven,/*R2d*/rad:e.rad||0,anjoT:e.anjoT||0,surT:e.surT||0,vpT:e.vpT||0,dnT:e.dnT||null,pc:e.pc||{},dc:e.dc,bibV:e.bibV||0,imp:e.imp,mull:e.mull,nb:e.bib.length,nm:e.mao.length,campo:e.campo,cem:e.cem,exi:e.exi,cmdz:e.cmdz,pool:e.pool,ter:e.ter,tv:e.tv,tl:e.tl,gv:e.gv,fv:e.fv,evs:e.evs,prevC:e.prevC||[],prevD:e.prevD||[],escD:e.escD||[],atr:e.atr||[],emb:e.emb||[],protJ:e.protJ||[],tvO:e.tvO||0,mm:e.mm||[],/* G4 pub rev */rev:e.rev||null,dg:e.dg||null,dgOk:e.dgOk||0,dgL:e.dgL||[],dgV:e.dgV||null,ts:Date.now()})).catch(er=>xAv('Não sincronizou ('+(er.code||'erro')+')'));
+  r.collection('pub').doc(me).set(xLimpo({nome:e.nome,deck:e.deck,vida:e.vida,ven:e.ven,/*R2d*/rad:e.rad||0,anjoT:e.anjoT||0,surT:e.surT||0,vpT:e.vpT||0,dnT:e.dnT||null,pc:e.pc||{},dc:e.dc,bibV:e.bibV||0,imp:e.imp,mull:e.mull,nb:e.bib.length,nm:e.mao.length,campo:e.campo,cem:e.cem,exi:e.exi,cmdz:e.cmdz,pool:e.pool,ter:e.ter,tv:e.tv,tl:e.tl,gv:e.gv,fv:e.fv,evs:e.evs,prevC:e.prevC||[],prevD:e.prevD||[],escD:e.escD||[],atr:e.atr||[],emb:e.emb||[],protJ:e.protJ||[],tvO:e.tvO||0,mm:e.mm||[],rl:e.rl||null,/*RL1*//* G4 pub rev */rev:e.rev||null,dg:e.dg||null,dgOk:e.dgOk||0,dgL:e.dgL||[],dgV:e.dgV||null,ts:Date.now()})).catch(er=>xAv('Não sincronizou ('+(er.code||'erro')+')'));
   r.collection('priv').doc(me).set(xLimpo({bib:e.bib,mao:e.mao,ts:Date.now()})).catch(()=>{});},200);}
 function xLog(t){if(!X.cod)return;/*MS2*/try{if(!X.__rl||X.__rl.cod!==X.cod)X.__rl={cod:X.cod,L:[]};X.__rl.L.push({h:new Date().toLocaleTimeString(),n:X.eu?X.eu.nome:'',t:String(t)});if(X.__rl.L.length>3000)X.__rl.L.shift();}catch(er){}/* G4 revelou */try{xRevLog(t);}catch(er){}xRef().collection('log').add({uid:xUid(),nome:X.eu?X.eu.nome:ctNome(xEuU()),t:String(t).slice(0,300),ts:Date.now()}).catch(()=>{});}
 /*MS1*/window.__repE=window.__repE||[];window.addEventListener('error',ev=>{window.__repE.push(new Date().toLocaleTimeString()+' '+(ev.message||'')+' @'+String(ev.filename||'').split('/').pop()+':'+(ev.lineno||''));if(window.__repE.length>40)window.__repE.shift();});window.addEventListener('unhandledrejection',ev=>{window.__repE.push(new Date().toLocaleTimeString()+' promise: '+String((ev.reason&&(ev.reason.stack||ev.reason.message))||ev.reason).split('\n').slice(0,2).join(' | ').slice(0,300));if(window.__repE.length>40)window.__repE.shift();});
@@ -6901,7 +6901,7 @@ async function xEntra(cod){xSaiLocal();if(xEsBot(cod)&&!window.__xmk&&!XBOT){try
       await r.update({jog:xEsBot(cod)?window.__xmk.au(me):firebase.firestore.FieldValue.arrayUnion(me),['nomes.'+me]:ctNome(xEuU())});}
     const [p,q]=await Promise.all([r.collection('priv').doc(me).get(),r.collection('pub').doc(me).get()]);
     if(p.exists&&q.exists){const a=q.data(),b=p.data();X.eu={nome:a.nome,deck:a.deck,vida:a.vida,ven:a.ven||0,/*R2e*/rad:a.rad||0,pc:a.pc||{},dc:a.dc||0,bibV:a.bibV||0,imp:a.imp||0,mull:a.mull||0,campo:a.campo||[],cem:a.cem||[],exi:a.exi||[],cmdz:a.cmdz||[],bib:b.bib||[],mao:b.mao||[],
-      pool:Object.assign(xPool0(),a.pool),ter:a.ter||0,tv:a.tv||0,tl:a.tl||0,gv:a.gv||'',fv:a.fv||'',evs:a.evs||[],prevC:a.prevC||[],prevD:a.prevD||[],escD:a.escD||[],atr:a.atr||[],emb:a.emb||[],protJ:a.protJ||[],tvO:a.tvO||0,mm:a.mm||[]};}
+      pool:Object.assign(xPool0(),a.pool),ter:a.ter||0,tv:a.tv||0,tl:a.tl||0,gv:a.gv||'',fv:a.fv||'',evs:a.evs||[],prevC:a.prevC||[],prevD:a.prevD||[],escD:a.escD||[],atr:a.atr||[],emb:a.emb||[],protJ:a.protJ||[],tvO:a.tvO||0,mm:a.mm||[],rl:a.rl||null/*RL2*/};}
     if(X.cod!==cod)return;xOuve();xPinta();if(xEsBot(cod)&&!XBOT&&!$('#x1-botf')){const ds=BK.lst.filter(x=>x.cmd&&x.c&&x.c.length);for(let b=0;b<(d.nbot||1);b++){const f=document.createElement('iframe');f.id=b?'x1-botf'+b:'x1-botf';f.className='x1-botfr';f.hidden=true;f.title='bot';
       const dk=b?ds[Math.random()*ds.length|0].id:(d.botDeck||'');f.src=location.pathname+'?bot='+cod+(b?'&u=bot'+(b+1):'')+'&deck='+encodeURIComponent(dk)+'#x1/'+cod;setTimeout(()=>document.body.appendChild(f),b*700);}}}
   catch(e){X.cod='';xPinta('Não deu pra entrar ('+(e.code||e)+')');}}
@@ -8696,7 +8696,7 @@ function xCampo(l,z,op){const top=l.filter(c=>!(c.an&&xExiste(c.an)));
 function xPoolH(p,meu){const l=['W','U','B','R','G','C'].filter(k=>(p||{})[k]>0);return `<span class="x1-pool" title="Mana solta (some ao mudar de fase)"><small>Mana</small>${l.map(k=>`<span>${SV(k)}${p[k]>1?'×'+p[k]:''}</span>`).join('')||'<span class="fraca">0</span>'}${meu&&l.length?'<button data-x="limpa" title="Esvaziar">✕</button>':''}</span>`;}
 const PCN={energy:'energia',experience:'experiência',rad:'radiação',ticket:'bilhete'};
 function xPlacar(e,meu,u){const x=(k,rot,cl)=>(e[k]||0)>0?`<span class="x1-pt ${cl}" title="${rot}"><b>${e[k]}</b><small>${rot}</small></span>`:'';
-  return `<div class="x1-plac"><span class="x1-av${meu?' eu':''}" title="Vida"><i>${h((e.nome||'?').trim()[0]||'?').toUpperCase()}</i><b class="x1-vida">${e.vida||0}</b></span><div class="x1-quem"><b>${h(e.nome)}</b><small>${h(e.deck||'')}</small></div>${x('ven','veneno','vn')}${/*R2f*/x('rad','radiação','vn')}${x('dc','dano cmd','dcm')}${Object.entries(e.pc||{}).filter(q=>q[1]>0).map(([k,v])=>`<span class="x1-pt pc" title="${h(PCN[k]||k)}"><b>${v}</b><small>${h(PCN[k]||k)}</small></span>`).join('')}${xDgChip(e,u)}${xPoolH(e.pool,meu)}</div>`;}
+  return `<div class="x1-plac"><span class="x1-av${meu?' eu':''}" title="Vida"><i>${h((e.nome||'?').trim()[0]||'?').toUpperCase()}</i><b class="x1-vida">${e.vida||0}</b></span><div class="x1-quem"><b>${h(e.nome)}</b><small>${h(e.deck||'')}</small></div>${x('ven','veneno','vn')}${/*R2f*/x('rad','radiação','vn')}${x('dc','dano cmd','dcm')}${Object.entries(e.pc||{}).filter(q=>q[1]>0).map(([k,v])=>`<span class="x1-pt pc" title="${h(PCN[k]||k)}"><b>${v}</b><small>${h(PCN[k]||k)}</small></span>`).join('')}${xDgChip(e,u)}${typeof xAmpChip==='function'?xAmpChip(e)/*RL3*/:''}${xPoolH(e.pool,meu)}</div>`;}
 function xPintaFase(){const el=$('#x1-fase');if(!el)return;const s=X.sala||{},me=xUid(),eu=s.vez===me,f=s.fase||0,e=X.eu||{},o=X.op;
   if(!s.turno){const nj=(s.jog||[]).length,np=Object.keys(X.ops||{}).length+(X.eu?1:0),pr=X.eu&&o&&np>=nj,mx=xMax();
     el.innerHTML=`<div class="x1-fz"><span>${pr?(mx>2?`${np} na mesa${np<mx?` (cabem ${mx}, dá pra esperar mais)`:''}.`:'Os dois estão na mesa.')+' Quem quiser, faz mulligan agora.':mx>2?`Mesão: ${np} de ${mx} prontos. Esperando o pessoal escolher o deck.`:'Esperando os dois escolherem o deck.'}</span><span class="x1-esp"></span>${pr?'<button class="prim" data-x="sorteia">🎲 Sortear quem começa</button>':''}</div>`;return;}
@@ -9486,6 +9486,56 @@ document.addEventListener('click',ev=>{const li=ev.target.closest('#x1 .x1-fs li
   const r=li.getBoundingClientRect();xMenuAbre('Automático até…',o,'livre','',r.left,r.bottom+4);},true);
 
 /* setas de alvo estilo Arena: da carta na pilha até cada alvo */
+/*RL4*/const RL_DEC=60000,RL_ROPE=20000,RL_EXT=30000,RL_ACAO=25000,RL_TOT=30*60000,RL_TX0=1,RL_TXMAX=3;
+function xRelOn(){try{return !XBOT&&!!X.cod&&(!xEsBot(X.cod)||!!localStorage.getItem('ga_rltest'));}catch(er){return false;}}
+function xRelQuem(){const s=X.sala||{};if(!s.turno)return [];const P=s.pilha||[],v=xVivos();if(P.length)return s.rz?[]:[s.pri];
+  if(s.cb==='blq'){const at=u=>Object.values(X.ops||{}).concat([X.eu]).some(p=>p&&(p.campo||[]).some(c=>c.atk&&xDefDe(c)===u));return (s.def||(s.jog||[]).filter(u=>u!==s.vez)).filter(u=>!(s.bq||[]).includes(u)&&v.includes(u)&&at(u));}
+  const pa=s.para||{};for(const u in pa){const p=pa[u];if(p&&p.ok&&p.vez===s.vez&&p.f===(s.fase||0))return [u];}return [s.vez];}
+function xMMSS(ms){ms=Math.max(0,ms);const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;return m+':'+String(s).padStart(2,'0');}
+function xAmpChip(e){if(!xRelOn()||!e||!e.rl)return '';const r=e.rl;return `<span class="x1-pt x1-amp" title="Tempo extra: ${r.tx||0} · cronômetro da partida: ${xMMSS(r.rel)}"><b>⌛${r.tx||0}</b><small>${xMMSS(r.rel)}</small></span>`;}
+function xRelPassa(){const s=X.sala||{},me=xUid(),P=s.pilha||[];
+  if(P.length){if(s.pri===me&&!s.rz)xPassaPri();return;}
+  if(s.cb==='blq'&&s.vez!==me)return xBotao('blqok');
+  if(s.cb==='dano'&&s.vez===me)return xBotao('dano');
+  const pm=(s.para||{})[me];if(pm&&pm.ok)return xSegue();
+  if(s.vez===me){X.rlPassa=s.turno;if(X.auto)xAutoDesl();}}
+document.addEventListener('pointerdown',ev=>{try{if(!ev.isTrusted||!ev.target.closest('#x1,dialog'))return;if(!X.rlFim||!xRelQuem().includes(xUid()))return;
+  X.rlFim=Math.max(X.rlFim,Date.now()+RL_ACAO);}catch(er){}},true);
+setInterval(()=>{try{const now=Date.now(),s=X.sala||{},me=xUid(),e=X.eu;const ult=X.rlUlt||now;X.rlUlt=now;
+  if(!xRelOn()||!e||!s.turno||X.fimF||xMorto(e)){X.rlK='';return;}
+  if(!e.rl)e.rl={tx:RL_TX0,sem:0,rel:RL_TOT,ate:0};const r=e.rl;
+  /* fim do meu turno: +1 tempo extra a cada 3 turnos sem estopim */
+  if(X.rlVez===me&&s.vez!==me&&X.rlT){if(r.ropeT===X.rlT)r.sem=0;else if(++r.sem>=3){r.sem=0;if(r.tx<RL_TXMAX){r.tx++;xLog(`⌛ +1 tempo extra (3 turnos sem estopim): agora ${r.tx}`);}}xSobe();}
+  if(s.vez===me)X.rlT=s.turno;X.rlVez=s.vez;
+  /* tempo acabou e sem tempo extra: passa o turno inteiro */
+  if(X.rlPassa===s.turno&&s.vez===me&&!(s.pilha||[]).length&&!s.cb&&!document.querySelector('dialog[open]')&&now-(X.rlPT||0)>900){X.rlPT=now;const f=s.fase||0;
+    if(f===2)xBotao('atkok');else if(f<4)xBotao('fase');else{while(e.mao.length>xMaoMax()){const c=e.mao.splice(Math.floor(Math.random()*e.mao.length),1)[0];e.cem.push(xReset(c));xLog(`descartou ${c.n} (o tempo acabou)`);}X.rlPassa=0;xBotao('passa');}return;}
+  if(!xRelQuem().includes(me)){X.rlK='';if(r.ate){r.ate=0;xSobe();}return;}
+  const k=[s.turno,s.vez,s.fase,(s.pilha||[]).length,s.pri,s.cb,(s.bq||[]).join()].join('|');if(X.rlK!==k){X.rlK=k;X.rlFim=now+RL_DEC;if(r.ate){r.ate=0;xSobe();}}
+  /* cronômetro da partida */
+  r.rel=Math.max(0,(r.rel==null?RL_TOT:r.rel)-Math.min(2000,now-ult));if(!X.rlPub||now-X.rlPub>15000){X.rlPub=now;xSobe();}
+  if(r.rel<=5*60000&&!r.av5){r.av5=1;xAv('Menos de 5 minutos no seu cronômetro da partida. Se acabar, você perde.');xLog('⌛ menos de 5 min no cronômetro da partida');}
+  if(r.rel<=0&&!r.perdeu){r.perdeu=1;e.vida=0;xLog('⌛ o cronômetro da partida acabou: perdeu');xSobe();xTudo();return;}
+  const rest=X.rlFim-now;
+  if(rest<=RL_ROPE&&r.ate!==X.rlFim){r.ate=X.rlFim;r.ropeT=s.vez===me?s.turno:r.ropeT;xSobe();}
+  if(rest>RL_ROPE&&r.ate){r.ate=0;xSobe();}
+  if(rest<=0){if(document.querySelector('dialog[open]'))return;
+    if((r.tx||0)>0){r.tx--;X.rlFim=now+RL_EXT;r.ate=0;r.ropeT=s.vez===me?s.turno:r.ropeT;xLog(`⏳ tempo extra usado (sobra${r.tx===1?'':'m'} ${r.tx})`);xAv('⏳ TEMPO EXTRA USADO');xSobe();}
+    else{X.rlFim=now+RL_EXT;r.ate=0;xLog('⌛ o tempo acabou: passou automático');xSobe();xRelPassa();}}}catch(er){console.log('relogio',er);}},250);
+/* estopim queimando em volta do avatar de quem está sem tempo (o meu e o dos outros, pelo pub) */
+setInterval(()=>{try{if(!xRelOn())return;if(X.fimF){document.querySelectorAll('#x1 .x1-rope').forEach(q=>q.remove());return;}const now=Date.now(),me=xUid(),E=v=>CSS.escape(String(v));
+  const L=[[me,X.eu,document.querySelector('#x1-eu .x1-av')]];for(const [u,p] of Object.entries(X.ops||{}))L.push([u,p,document.querySelector(`#x1-op [data-u="${E(u)}"] .x1-av`)||(u===xOutro()?document.querySelector('#x1-op .x1-av'):null)]);
+  const q=xRelQuem();for(const [u,p,av] of L){if(!av)continue;let rp=av.querySelector('.x1-rope');const ate=p&&p.rl&&p.rl.ate,r=ate?ate-now:0;
+    if(!ate||r<=0||r>RL_ROPE+1500||!q.includes(u)){if(rp)rp.remove();continue;}
+    if(!rp){rp=document.createElement('span');rp.className='x1-rope';rp.innerHTML='<span class="x1-rpr"></span><em></em>';av.appendChild(rp);}
+    rp.style.setProperty('--rp',Math.max(0,Math.min(1,r/RL_ROPE)).toFixed(3));rp.lastChild.textContent=Math.ceil(r/1000);}}catch(er){}},200);
+(()=>{const st=document.createElement('style');st.textContent=`
+#x1 .x1-av .x1-rope{position:absolute;inset:-10px;pointer-events:none}
+#x1 .x1-av .x1-rpr{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#ffb347 0,#ff5a1f calc(var(--rp)*360deg),rgb(255 255 255/.08) calc(var(--rp)*360deg));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));filter:drop-shadow(0 0 6px #ff5a1f);animation:x1rope .35s ease-in-out infinite alternate}
+#x1 .x1-av .x1-rope em{position:absolute;top:-14px;right:-14px;font-style:normal;font-weight:800;font-size:13px;background:#ff5a1f;color:#1b0f08;border-radius:10px;padding:1px 6px;z-index:2}
+@keyframes x1rope{to{filter:drop-shadow(0 0 12px #ffb347)}}
+#x1 .x1-amp b{color:#ffcc66}
+@media (prefers-reduced-motion:reduce){#x1 .x1-av .x1-rpr{animation:none}}`;document.head.appendChild(st);})();
 /*MZ9*/(()=>{const st=document.createElement('style');st.textContent=`
 #x1-setasc{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:61;overflow:visible}
 #x1-setasc>path{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:12 7;animation:x1seta .9s linear infinite;filter:drop-shadow(0 0 5px rgb(0 0 0/.6))}
