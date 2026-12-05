@@ -712,3 +712,7 @@ Botão 🐞 Reportar ao lado do Histórico (lateral + topo). Salva .txt com nota
 - **ED1** ChangeZone pro campo com `StaticEffect$` cujo SVar tem `AddType$ Enchantment` + `RemoveCardTypes$ True` marca soEnc nos ops doCem/doCemAlvo; doCem grava c.soEnc; xCri e cr0 (morte) tratam soEnc como não-criatura; xReset apaga. Gatilho de morte/saída da própria carta (F15) passa tk=c.k. Enduring Vitality ok (volta 1x, 2ª morte fica no cemitério).
 - **WV1** gatilho "creatures you control with power N or less/greater enter" (Welcoming Vampire).
 - Auditoria: Gift of Paradise (janela Encantar), Tidespout Tyrant (alvo já morrendo) e Replicating Ring/Outpost (manutenção dobrada no gatilho2) parecem artefato do teste, não do site.
+
+## Lote 95 (05/12)
+- **R95a-c** brilho azul (classe `x1-podeJ`) nas cartas da mão que dá pra jogar agora, igual o Arena. `xJogavel(c)` usa o mesmo caminho do xConjura: xPode/lampejo/Abeyance/fgEstNao, terreno do turno (xTerMax), fgReduz (redutores do campo, emblemas e da própria carta), afinidade, delve, convocar, "You may pay ... rather than", omni/gratisMao/cuAlt, More Than Meets the Eye, verso de MDFC/aventura, alt:/dash/warp do xOpcoes; vida pro phyrexiano. `xJogaBrilho` roda no fim do xCbUI (mesmo lugar do brilho do comandante), com X.__mudo=1 pra não soltar ⚠ do fgReduz. Bot não calcula.
+- Teste: ferramentas-deck/anexos/casos_r95.js (partida real contra o bot, minha vez): 27 OK. Custos alternativos que não são mana (Fireblast, Force of Will) não brilham porque o motor ainda não conjura por eles.
