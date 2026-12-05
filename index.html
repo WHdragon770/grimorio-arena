@@ -6908,7 +6908,7 @@ function xTudo(){xPintaFase();xPintaOp();xPintaEu();}
 function xOuve(){const r=xRef(),me=xUid();
   X.un.push(r.onSnapshot(s=>{X.sala=s.data()||null;if(!X.eu)return xPinta();xTurno();xTudo();}));
   X.un.push(r.collection('pub').onSnapshot(q=>{X.ops={};const v0=X.__vOps||{};q.forEach(d=>{if(d.id!==me)X.ops[d.id]=d.data();});/* E17 oponente perdeu vida */{const nv0={};for(const [u,p] of Object.entries(X.ops)){nv0[u]=p.vida;const a=v0[u];if(a!=null&&p.vida<a&&X.eu){const dif=a-p.vida,tn=(X.sala||{}).turno||0;X.__lacoT=X.__lacoT===tn?tn:(X.__lacoN=0,tn);if(X.eu.campo.some(c=>/^Whenever an opponent loses life/im.test(xNorm(xInfo(c).tx||'',c.n)))){if(++X.__lacoN>(X.__lacoTrip?3:30)){if(!X.__lacoTrip||X.__lacoN===4){X.__lacoTrip=1;xLog('⚠ laço obrigatório sem fim (oponente perde vida → gatilho): parei o laço neste turno (30 voltas na 1ª vez, 3 nas seguintes). Na regra de papel seria empate.');}}else xGatCampo(/^Whenever an opponent loses life(?: during your turn)?, ([^\n]+)$/im,xNomeU(u)+' perdeu '+dif+' de vida',null,null,{vida:dif,tku:u,ganhou:dif});}}}X.__vOps=nv0;}/* G4 vigia */try{xRevVigia();}catch(er){}xDgVigia();if(xVarre())xSobe();xTudo();if(X.lst&&X.lst.z.startsWith('op'))xListaPinta();},()=>{}));
-  X.un.push(r.collection('log').orderBy('ts','desc').limit(80).onSnapshot(q=>{X.log=q.docs.map(d=>d.data()).reverse();xPintaLog();},()=>{}));}
+  X.un.push(r.collection('log').orderBy('ts','desc').limit(80).onSnapshot(q=>{X.log=q.docs.map(d=>d.data()).reverse();xPintaLog();/*R96e*/try{xSomLog();}catch(er){}},()=>{}));}
 async function xCriaBot(nb){nb=nb===3?3:1;const sel=$('#x1-botdeck'),ds=BK.lst.filter(d=>d.cmd&&d.c&&d.c.length);if(!ds.length)return xAv('Monte um deck com comandante primeiro (Meus decks).');
   let id=sel?sel.value:'';if(!id||id==='?')id=ds[Math.random()*ds.length|0].id;window.__xmk=xMock();const me=xUid()||(CT.u?CT.u.uid:'voce');
   const cs='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='BOT';for(let i=0;i<4;i++)c+=cs[Math.random()*cs.length|0];
@@ -7384,7 +7384,7 @@ function xFimJogo(s,me){if(!s.turno||X.fimF===s.turno+'.'+(s.jog||[]).join())ret
 /* fim de partida: cena do golpe final, depois painel (ver a mesa / jogar de novo / sair); a mesa fica só pra ver */
 function xAcabou(){return !!X.fimF&&!!X.cod&&X.fimC===X.cod&&String(location.hash).includes(X.cod);}
 function xFimMotivo(u){const p=xPub(u)||{};return p.bibV?['📚','comprou com o grimório vazio']:p.vida<=0?['💀','vida '+p.vida]:(p.dc||0)>=21?['⚔️','21 de dano de comandante']:['🧪',(p.ven||10)+' de veneno'];}
-function xFimMostra(el,ganhei,mortos){X.fimC=X.cod;document.body.classList.add('x1-acabou');const bot=xEsBot(X.cod);
+function xFimMostra(el,ganhei,mortos){/*R96g*/if(X.fimC!==X.cod)xSom(ganhei?'vitoria':'derrota',.3);X.fimC=X.cod;document.body.classList.add('x1-acabou');const bot=xEsBot(X.cod);
   el.innerHTML=el.innerHTML.replace(/<button type="button">Fechar<\/button>/,`<span class="x1-fimbt"><button type="button" data-f="ver">👁 Ver a mesa</button>${bot?'<button type="button" data-f="novo">🔁 Jogar de novo</button>':''}<button type="button" data-f="sair">🚪 Sair</button></span>`);
   const age=f=>{if(f==='ver'){el.remove();xFimBarra(ganhei,el);}else if(f==='novo')xDeNovo();else if(f==='sair')location.hash='#x1';};
   el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>age(b.dataset.f));
@@ -8503,7 +8503,7 @@ async function xAtkOk(at){/*R85l*/if(xAcabou())return xAv('A partida acabou: dá
 function xAtqResolve(it,nv){const e=X.eu,src=e.campo.find(q=>q.k===it.k),tx=it.tx,f=[];let feito=0;
   const an=String(tx).match(/^annihilator (\d+)$/i);if(an){const u=((it.al||[])[0]||'').slice(2)||xOutro();if(nv)nv.push({id:xId(),de:xUid(),para:u,op:'aniq',n:+an[1],nm:it.nm});xLog(`${it.nm}: aniquilador ${an[1]}, ${xNomeU(u)} sacrifica ${an[1]} permanente${an[1]>1?'s':''}`);return 1;}
   if(/put an artifact creature card from your hand onto the battlefield tapped and attacking/i.test(tx)){const mk=((it.al||[])[0]||'').slice(2),c=e.mao.find(q=>q.k===mk);
-    if(c){e.mao.splice(e.mao.indexOf(c),1);Object.assign(c,{tap:1,atk:1,sk:1});e.campo.push(c);f.push(`pôs ${c.n} virada e atacando`);feito=1;}else f.push('não pôs criatura');
+    if(c){e.mao.splice(e.mao.indexOf(c),1);Object.assign(c,{tap:1,atk:1,sk:1});e.campo.push(c);f.push(`pôs ${c.n} virada e atacando`);feito=1;/*R96a*/setTimeout(()=>xEntrou(c),450);}else f.push('não pôs criatura');
     if(feito&&src&&/convert this card at end of combat/i.test(tx)){src.cvf=1;f.push('converte no fim do combate');}
     xLog(`${it.nm}: ${f.join(' · ')}`);return 1;}
   if(/attacking creatures you control gain (\w+) until end of turn/i.test(tx)){const kw=tx.match(/attacking creatures you control gain (\w+)/i)[1].toLowerCase(),at=e.campo.filter(q=>q.atk);
@@ -8667,7 +8667,7 @@ function xVida(campo,d){const e=X.eu;const de=X.vt[campo]?X.vt[campo].de:e[campo
   const rot={vida:'vida',ven:'veneno',dc:'dano de comandante recebido'}[campo];
   X.vt[campo]={de,tm:setTimeout(()=>{const a=e[campo];delete X.vt[campo];if(a!==de)xLog(`${rot}: ${de} → ${a}`);},1500)};xSobe();xPintaEu();}
 async function xAtkTodas(){/*R85m*/if(xAcabou())return xAv('A partida acabou: dá pra ver a mesa, Sair ou Jogar de novo.');const e=X.eu;if(!e)return;const L=e.campo.filter(c=>!c.atk&&xPodeAtk(c));if(!L.length)return xAv('Nenhuma criatura pode atacar agora.');const us=xOpsL().filter(u=>!xMorto(X.ops[u]));let u=us[0]||xOutro();if(us.length>1&&!XBOT){const q=await xMarca('Atacar com todas: qual jogador?',us.map((x,j)=>({k:x,rot:(X.ops[x]||{}).nome||'jogador',on:j===0?1:0})),1,1);if(!q)return;u=q[0];}for(const c of L)await xAcao('campo',c.k,'atk:P:'+u);xLog(`atacou com todas (${L.length}) em ${xNomeU(u)}`);xSobe();xTudo();}
-async function xBotao(a){/*R85o*/if(xAcabou()&&!/^(sair|hist|report|link|lado|dg:|opcem|opexi|opcmdz|bot|bot3|criar|criar4)$|^dg:/.test(String(a))){xAv('A partida acabou: dá pra ver a mesa, Sair ou Jogar de novo.');return;}const e=X.eu,s=X.sala||{},me=xUid();/*MS3*/if(a==='report')return xReport();if(String(a).startsWith('dg:'))return xDgVer(a.slice(3)||me);if(a==='atktodas')return xAtkTodas();
+async function xBotao(a){/*R96f*/if(a==='som')return xSomBotao();/*R85o*/if(xAcabou()&&!/^(sair|hist|report|link|lado|dg:|opcem|opexi|opcmdz|bot|bot3|criar|criar4)$|^dg:/.test(String(a))){xAv('A partida acabou: dá pra ver a mesa, Sair ou Jogar de novo.');return;}const e=X.eu,s=X.sala||{},me=xUid();/*MS3*/if(a==='report')return xReport();if(String(a).startsWith('dg:'))return xDgVer(a.slice(3)||me);if(a==='atktodas')return xAtkTodas();
   /*MW1*/if(a==='passa'&&(s.jog||[]).length>1&&s.turno&&(()=>{try{return xVivos().length<=1;}catch(er){return false;}})()){xAv('A partida acabou. Pra jogar de novo: Sair da sala.');return;}if(a==='auto'){/*MZ5*/if(X.auto){xAutoDesl();xLog('⏸ automático desligado');return;}const f0=s.fase||0;return xAutoLiga(f0>=4?xProx(s.vez):s.vez,4,1);}
   if(String(a).startsWith('fz:')){const [,f,u]=String(a).split(':');return xAutoLiga(u,+f,0);}if(a==='segue')return xSegue();
   if((a==='fase'||a==='passa'||a==='atkok')&&xVez()){const sg=xSegura();if(sg){if(!XBOT)xAv(`Esperando ${xNomeU(sg)}: ele parou nesta fase (igual ao Arena). Quando ele apertar Continuar, segue.`);return;}}
@@ -8796,6 +8796,68 @@ function xPintaOp(){const el=$('#x1-op');if(!el)return;if(xMax()>2)return xPinta
   if(!o){const ns=X.sala?Object.entries(X.sala.nomes||{}).filter(([u])=>u!==xUid()).map(([,n])=>n):[];
     el.innerHTML=`<p class="nota">${ns.length?h(ns[0])+' entrou e está escolhendo o deck…':`Esperando o outro jogador. Mande o código <b class="mono">${X.cod}</b> ou o link da sala.`}</p>`;return;}
   el.innerHTML=xOpH(o);}
+/*R96b*/
+const XSOM={c:null,g:null,ult:{},cod:'',ts:0};
+function xSomOn(){try{return localStorage.getItem('ga_som')!=='0';}catch(er){return true;}}
+function xSomCtx(){if(XSOM.c){if(XSOM.c.state==='suspended')XSOM.c.resume().catch(()=>{});return XSOM.c;}
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;const c=new A();XSOM.c=c;XSOM.g=c.createGain();XSOM.g.gain.value=.55;
+  const k=c.createDynamicsCompressor();XSOM.g.connect(k);k.connect(c.destination);return c;}
+function xSomT(f,t,d,o){o=o||{};const c=XSOM.c,os=c.createOscillator(),g=c.createGain();os.type=o.w||'sine';os.frequency.setValueAtTime(f,t);
+  if(o.f2)os.frequency.exponentialRampToValueAtTime(o.f2,t+d);const v=o.v==null?.25:o.v;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(o.a||.008));
+  g.gain.exponentialRampToValueAtTime(0.0001,t+d);let n=os;if(o.lp){const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=o.lp;os.connect(fl);n=fl;}
+  n.connect(g);g.connect(XSOM.g);os.start(t);os.stop(t+d+.05);}
+function xSomR(t,d,o){o=o||{};const c=XSOM.c,n=Math.max(1,Math.floor(c.sampleRate*d)),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);
+  for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;const fl=c.createBiquadFilter();fl.type=o.tipo||'lowpass';
+  fl.frequency.setValueAtTime(o.f||1000,t);if(o.f2)fl.frequency.exponentialRampToValueAtTime(o.f2,t+d);fl.Q.value=o.q||1;const g=c.createGain();const v=o.v==null?.3:o.v;
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(o.a||.005));g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  s.connect(fl);fl.connect(g);g.connect(XSOM.g);s.start(t);s.stop(t+d+.05);}
+const XSOMS={
+  terreno:t=>{xSomT(120,t,.22,{f2:60,v:.55});xSomR(t,.09,{f:380,v:.35});},
+  conjura:t=>{[523,659,784].forEach((f,i)=>xSomT(f,t+i*.06,.32,{w:'triangle',v:.16}));xSomT(1568,t+.12,.4,{v:.05});xSomR(t,.35,{tipo:'highpass',f:3000,f2:7000,v:.05});},
+  entra:t=>{xSomT(392,t,.45,{v:.22});xSomT(784,t,.35,{v:.07});xSomT(587,t+.09,.5,{v:.2});xSomR(t,.12,{f:500,v:.15});},
+  resolve:t=>{xSomT(660,t,.25,{v:.14});xSomT(990,t+.05,.25,{v:.06});},
+  gatilho:t=>{xSomT(880,t,.14,{f2:1320,v:.12});xSomT(1320,t+.08,.18,{v:.06});},
+  ataque:t=>{xSomR(t,.34,{tipo:'bandpass',f:350,f2:2600,q:1.2,v:.55,a:.03});xSomT(140,t,.25,{f2:90,w:'sawtooth',v:.08,lp:600});},
+  bloqueio:t=>{xSomT(220,t,.18,{w:'square',v:.07,lp:1800});xSomT(331,t,.16,{w:'square',v:.05,lp:2200});xSomR(t,.07,{tipo:'highpass',f:2500,v:.25});},
+  dano:t=>{xSomR(t,.16,{f:900,v:.55});xSomT(95,t,.22,{f2:45,v:.55});},
+  danoEu:t=>{xSomR(t,.22,{f:700,v:.7});xSomT(80,t,.35,{f2:35,v:.7});xSomT(60,t,.3,{w:'sawtooth',v:.12,lp:300});},
+  morte:t=>{xSomT(300,t,.55,{f2:70,w:'sawtooth',v:.12,lp:900});xSomR(t,.45,{f:600,f2:120,v:.2});},
+  vida:t=>{[523,659,784,1047].forEach((f,i)=>xSomT(f,t+i*.05,.3,{v:.12}));},
+  marcador:t=>{xSomT(1200,t,.05,{w:'square',v:.05,lp:3000});xSomT(1600,t+.06,.07,{w:'square',v:.05,lp:3500});},
+  compra:t=>{xSomR(t,.08,{tipo:'highpass',f:1800,f2:4500,v:.28});},
+  vez:t=>{xSomT(523,t,.7,{v:.2});xSomT(784,t,.7,{v:.1});xSomT(659,t+.16,.8,{v:.2});xSomT(988,t+.16,.8,{v:.09});},
+  turno:t=>{xSomT(392,t,.3,{v:.1});},
+  passa:t=>{xSomT(330,t,.16,{f2:262,v:.08});},
+  vitoria:t=>{[523,659,784,1047,784,1047].forEach((f,i)=>xSomT(f,t+i*.13,i>3?.9:.3,{w:'triangle',v:.2}));xSomT(262,t+.52,1.2,{v:.12});},
+  derrota:t=>{[392,311,262,196].forEach((f,i)=>xSomT(f,t+i*.28,.6,{w:'sawtooth',v:.1,lp:900}));},
+  clique:t=>{xSomT(1000,t,.035,{v:.05});}
+};
+function xSom(nm,atraso){if(XBOT||!xSomOn()||!XSOMS[nm])return;const c=xSomCtx();if(!c||c.state!=='running')return;
+  const t=c.currentTime+(atraso||0)+.01;if(XSOM.ult[nm]&&t-XSOM.ult[nm]<.08)return;XSOM.ult[nm]=t;try{XSOMS[nm](t);}catch(er){}}
+function xSomTipo(t,uid){t=String(t||'');const eu=X.eu&&X.eu.nome,me=uid===xUid();
+  if(/VENCE o jogo|morreu: .* o jogo/.test(t))return '';
+  if(/começou o turno/.test(t))return me?'vez':'turno';
+  if(/^combate:|tomou \d+|de dano|causou \d+/.test(t))return (eu&&(t.includes(eu+' tomou')||/em você\b/.test(t)))?'danoEu':'dano';
+  if(/atacou/.test(t))return 'ataque';
+  if(/bloque/.test(t))return 'bloqueio';
+  if(/morreu|destruí|destruiu|foi pro cemitério|sacrificou/.test(t))return 'morte';
+  if(/ganhou \d+ de vida|ganhou \d+\b/.test(t))return 'vida';
+  if(/jogou o terreno/.test(t))return 'terreno';
+  if(/^conjurou|\bconjurou\b/.test(t))return 'conjura';
+  if(/entrou no campo/.test(t))return 'entra';
+  if(/resolveu/.test(t))return 'resolve';
+  if(/foi pra pilha|gatilho/.test(t))return 'gatilho';
+  if(/marcador/.test(t))return 'marcador';
+  if(/comprou/.test(t))return 'compra';
+  if(/passou o turno/.test(t))return 'passa';
+  return '';}
+function xSomLog(){/*R96c*/if(XBOT)return;const L=X.log||[];let mx=0;for(const d of L)if((d.ts||0)>mx)mx=d.ts||0;
+  if(XSOM.cod!==X.cod){XSOM.cod=X.cod;XSOM.ts=mx;return;}
+  const nv=L.filter(d=>(d.ts||0)>XSOM.ts).sort((a,b)=>(a.ts||0)-(b.ts||0));if(mx>XSOM.ts)XSOM.ts=mx;if(!nv.length)return;
+  let i=0;const vis=new Set();for(const d of nv){const k=xSomTipo(d.t,d.uid);if(!k||vis.has(k))continue;vis.add(k);xSom(k,i*.14);if(++i>=3)break;}}
+function xSomBotao(){/*R96d*/try{localStorage.setItem('ga_som',xSomOn()?'0':'1');}catch(er){}
+  document.querySelectorAll('[data-x="som"]').forEach(b=>b.textContent=xSomOn()?'🔊 Som':'🔇 Som');if(xSomOn())xSom('vez');}
+document.addEventListener('pointerdown',ev=>{if(XBOT)return;xSomCtx();const b=ev.target&&ev.target.closest&&ev.target.closest('#x1 button');if(b&&b.dataset.x!=='som')setTimeout(()=>xSom('clique'),0);},{capture:true,passive:true});
 function xPintaLog(){const el=$('#x1-log');if(!el)return;const me=xUid();
   el.innerHTML=X.log.map(l=>`<p class="${l.uid===me?'eu':''}"><b>${h(l.nome)}</b> ${xSym(h(l.t))}</p>`).join('')||'<p class="fraca">Nada ainda. Tudo que vocês fizerem aparece aqui.</p>';el.scrollTop=el.scrollHeight;}
 function xPintaEu(){const e=X.eu,el=$('#x1-eu');if(!el||!e)return;const s=X.sala||{};
@@ -8814,7 +8876,7 @@ function xPinta(msg){const el=$('#x1');if(!el)return;xForgeCarrega();
      <div class="painel x1-botp"><h3>🤖 Treinar contra o bot</h3><p class="nota">Partida só sua, sem internet de outra pessoa. O bot joga com um dos seus decks.</p>${(()=>{const ds=BK.lst.filter(d=>d.cmd&&d.c&&d.c.length);return ds.length?`<div class="linha"><select id="x1-botdeck"><option value="?">Deck aleatório</option>${ds.map(d=>`<option value="${h(d.id)}">${h(d.nome||d.cmd)}</option>`).join('')}</select><button class="prim" data-x="bot">Jogar contra o bot</button><button data-x="bot3">👥 Mesão contra 3 bots</button></div>`:'<p class="nota">Monte um deck com comandante em <a href="#decks">Meus decks</a> primeiro.</p>';})()}</div>
      <div class="painel"><h3>Entrar numa sala</h3><p class="nota">Recebeu um código? Digite aqui.</p><form id="x1-fent" class="linha"><input id="x1-cod" placeholder="Ex.: K7M2QX" maxlength="8" autocomplete="off" required><button class="prim">Entrar</button></form></div>
      <p class="nota">Jogo com regras: turno e fases, só passa quem está na vez, conjurar paga a mana (vira os terrenos sozinho), 1 terreno por turno, criatura nova fica com enjoo, combate com bloqueio e dano automático, equipar e encantar, marcadores e fichas. Efeito de carta (comprar 2, destruir, buscar) você faz pelo ⚙ Efeitos e pelo menu da carta. Sua mão e seu grimório ficam escondidos do outro.</p></div>${m}`;return;}
-  const topo=`<div class="x1-topo"><span>${xEsBot(X.cod)?(xMax()>2?'🤖 Mesão contra 3 bots':'🤖 Treino contra o bot'):`${xMax()>2?'Mesão':'Sala'} <b class="mono">${X.cod}</b>`}</span>${xEsBot(X.cod)?'':'<button data-x="link">🔗 Copiar link</button>'}<button data-x="sair">Sair da sala</button><span class="x1-esp"></span><button data-x="hist" class="x1-bhist">📜 Histórico</button><button data-x="report" class="x1-bhist" title="Reportar erro">🐞 Reportar</button><!--/*MS4*/--><button data-x="lado" class="x1-blado">📱 ${document.body.classList.contains('x1-ladoon')?'Voltar em pé':'Jogar de lado'}</button><button data-x="d20">🎲 d20</button><button data-x="d6">🎲 d6</button><button data-x="moeda">🪙 Moeda</button></div>`;
+  const topo=`<div class="x1-topo"><span>${xEsBot(X.cod)?(xMax()>2?'🤖 Mesão contra 3 bots':'🤖 Treino contra o bot'):`${xMax()>2?'Mesão':'Sala'} <b class="mono">${X.cod}</b>`}</span>${xEsBot(X.cod)?'':'<button data-x="link">🔗 Copiar link</button>'}<button data-x="sair">Sair da sala</button><span class="x1-esp"></span><button data-x="hist" class="x1-bhist">📜 Histórico</button><button data-x="report" class="x1-bhist" title="Reportar erro">🐞 Reportar</button><!--R96h--><button data-x="som" class="x1-bhist" title="Ligar/desligar efeitos sonoros">${xSomOn()?'🔊':'🔇'} Som</button><!--/*MS4*/--><button data-x="lado" class="x1-blado">📱 ${document.body.classList.contains('x1-ladoon')?'Voltar em pé':'Jogar de lado'}</button><button data-x="d20">🎲 d20</button><button data-x="d6">🎲 d6</button><button data-x="moeda">🪙 Moeda</button></div>`;
   if(!X.eu){const ds=BK.lst.filter(d=>d.cmd&&d.c&&d.c.length);
     el.innerHTML=topo+(X.cod&&X.un.length?`<div class="painel"><h3>Escolha seu deck</h3>${ds.length?`<div class="linha"><select id="x1-deck">${ds.map(d=>`<option value="${h(d.id)}">${h(d.nome||d.cmd)} · ${h(d.cmd)} (${bTotal(d)})</option>`).join('')}</select><button class="prim" data-x="comecar">Começar com este deck</button></div><p class="nota">O grimório é embaralhado e você já compra 7. Vida começa em 40.</p>`:'<p class="nota">Você ainda não tem deck com comandante. Monte um em <a href="#decks">Meus decks</a>.</p>'}</div><div id="x1-op" class="${xMax()>2?'x1-ops':'x1-lado x1-opl'}"></div>`:'')+m;xPintaOp();return;}
   el.innerHTML=topo+`<div class="x1-mesa"><div class="x1-tab"><div id="x1-op" class="${xMax()>2?'x1-ops':'x1-lado x1-opl'}"></div><div class="x1-faseb"><div id="x1-fase"></div><form id="x1-fchat" class="linha"><input id="x1-msg" placeholder="Mensagem pro outro jogador" maxlength="200" autocomplete="off"><button>Enviar</button></form></div><div id="x1-eu" class="x1-lado x1-eul"></div></div><aside class="x1-lat"><small class="x1-lath">Histórico da partida <button data-x="report" class="x1-brep" title="Reportar erro com o histórico">🐞 Reportar</button></small><!--/*MS5*/--><div id="x1-log" aria-live="polite"></div></aside></div>${m}`;
