@@ -1,0 +1,42 @@
+// casos_r94.js: R0016 (Knockout Maneuver: fonte do dano = alvo anterior), luta com ParentTarget (Prey Upon, Ancient Animus)
+// e janela nova de vidência/vigiar/olhar o topo (ordem do topo escolhida, Confirmar).
+(async()=>{const {ok,LG}=T;
+ await T.ini(['Knockout Maneuver','Prey Upon','Ancient Animus','Grizzly Bears','Hill Giant','Opt','Lightning Bolt','Wastes','Forest','Island','Mountain']);
+ const caso=async(n,f)=>{T.reset();for(const k of 'WUBRGC')X.eu.pool[k]=0;try{await f();}catch(e){ok(n+' (erro)',false,e.message+' '+String(e.stack).split('\n')[1]);}T.fecha(n);};
+ const vivo=(z,c)=>z.campo.includes(c);
+ await caso('Knockout Maneuver',async()=>{const a=T.eu('Grizzly Bears'),b=T.op('Hill Giant'),q=T.eu('Knockout Maneuver','mao');T.mana(3,'G');
+   let n=0;await T.conj(q,(t,l)=>{n++;return n===1?l.find(x=>x.c===a):l.find(x=>x.c===b)||l[0];});
+   ok('Knockout: +1/+1 no urso',((a.mk||{}).P1P1||(a.mk||{})['+1/+1']||0)===1||xPT(a).p===3,JSON.stringify(a.mk)+' '+xPT(a).p);
+   ok('Knockout: urso 3/3 dá 3 no Hill Giant',LG.some(t=>/Grizzly Bears causou 3 de dano em Hill Giant/.test(t))&&JSON.stringify(T.EV).includes(b.k),LG.slice(-3).join(' / '));
+   ok('Knockout: urso não tomou dano (não é luta)',!(a.dn||0),'dn='+a.dn);
+   ok('Knockout: sem "quem ia lutar saiu"',!LG.some(t=>/quem ia lutar saiu/.test(t)),LG.slice(-3).join(' / '));});
+ await caso('Prey Upon',async()=>{const a=T.eu('Hill Giant'),b=T.op('Grizzly Bears'),q=T.eu('Prey Upon','mao');T.mana(1,'G');
+   let n=0;await T.conj(q,(t,l)=>{n++;return n===1?l.find(x=>x.c===a)||l[0]:l.find(x=>x.c===b)||l[0];});
+   ok('Prey Upon: Hill Giant luta com o urso',LG.some(t=>/Hill Giant lutou com Grizzly Bears \(3 x 2\)/.test(t))&&JSON.stringify(T.EV).includes(b.k),LG.slice(-3).join(' / '));
+   ok('Prey Upon: Hill Giant tomou 2',(a.dn||0)===2||!vivo(X.eu,a),'dn='+a.dn);});
+ await caso('Ancient Animus',async()=>{const a=T.eu('Hill Giant'),b=T.op('Grizzly Bears'),q=T.eu('Ancient Animus','mao');T.mana(2,'G');
+   let n=0;await T.conj(q,(t,l)=>{n++;return n===1?l.find(x=>x.c===a)||l[0]:l.find(x=>x.c===b)||l[0];});
+   ok('Ancient Animus: luta',LG.some(t=>/Hill Giant lutou com Grizzly Bears/.test(t))&&JSON.stringify(T.EV).includes(b.k),LG.slice(-3).join(' / '));
+   ok('Ancient Animus: sem "quem ia lutar saiu"',!LG.some(t=>/quem ia lutar saiu/.test(t)),LG.slice(-3).join(' / '));});
+ const top=(...ns)=>{X.eu.bib.unshift(...ns.map(n=>xCarta(n)));};
+ const dl=()=>document.getElementById('x1-dlg');
+ const clica=sel=>{const b=dl().querySelector(sel);if(!b)throw new Error('sem botão '+sel);b.click();};
+ const nomes=k=>X.eu.bib.slice(0,k).map(c=>c.n).join(',');
+ await caso('Vidência 3: fundo + ordem',async()=>{top('Forest','Island','Mountain');const [F,I,M]=X.eu.bib.slice(0,3);xLista('bib','Vidência 3: mande pro topo ou pro fundo',3);
+   ok('janela nova aberta',!!dl().querySelector('[data-vzona="topo"]')&&dl().open,dl().innerHTML.slice(0,200));
+   clica(`[data-vz="${I.k}|fundo"]`);clica(`[data-vm="${M.k}|-1"]`);
+   ok('ainda não mexeu no grimório antes de confirmar',nomes(3)==='Forest,Island,Mountain',nomes(3));
+   clica('[data-vok]');ok('topo = Mountain, Forest; Island no fundo',nomes(2)==='Mountain,Forest'&&X.eu.bib[X.eu.bib.length-1]===I,nomes(3)+' fundo='+X.eu.bib[X.eu.bib.length-1].n);
+   ok('janela fechou',!dl().open);ok('log de vidência',LG.some(t=>/vidência: 2 no topo.*1 pro fundo/.test(t)),LG.slice(-2).join(' / '));});
+ await caso('Vidência 3: fechar sem mexer não muda',async()=>{top('Forest','Island','Mountain');xLista('bib','Vidência 3: x',3);dl().close();
+   ok('ordem igual',nomes(3)==='Forest,Island,Mountain',nomes(3));});
+ await caso('Vidência: fechar no ✕ aplica o que está na tela',async()=>{top('Forest','Island','Mountain');const [F,I,M]=X.eu.bib.slice(0,3);xLista('bib','Vidência 3: x',3);
+   clica(`[data-vm="${F.k}|1"]`);clica('[data-xfecha]');ok('Island, Forest, Mountain',nomes(3)==='Island,Forest,Mountain',nomes(3));});
+ await caso('Vigiar 2: uma pro cemitério',async()=>{top('Forest','Island');const [F,I]=X.eu.bib.slice(0,2);xLista('bib','Vigiar 2 (x): deixe no topo ou mande pro cemitério',2);
+   ok('vigiar tem botão de cemitério',!!dl().querySelector(`[data-vz="${F.k}|cem"]`),dl().innerHTML.slice(0,300));clica(`[data-vz="${F.k}|cem"]`);clica('[data-vok]');
+   ok('Forest no cemitério, Island no topo',X.eu.cem.includes(F)&&X.eu.bib[0]===I,nomes(2)+' cem='+X.eu.cem.map(c=>c.n));});
+ await caso('Opt (vidência 1 de mágica)',async()=>{top('Forest','Island');const F=X.eu.bib[0];const q=T.eu('Opt','mao');T.mana(1,'U');await T.conj(q);
+   ok('Opt abriu a janela nova',dl().open&&!!dl().querySelector('[data-vzona="fundo"]'),String(dl().open)+' '+LG.slice(-3).join(' / '));
+   if(dl().open){clica(`[data-vz="${F.k}|fundo"]`);clica('[data-vok]');}ok('Forest foi pro fundo e comprou a Island depois',X.eu.bib[X.eu.bib.length-1]===F&&X.eu.mao.some(c=>c.n==='Island'),X.eu.bib.slice(-1)[0].n+' mão='+X.eu.mao.map(c=>c.n));});
+ await caso('Bolt depois (motor ok)',async()=>{const b=T.op('Grizzly Bears'),q=T.eu('Lightning Bolt','mao');T.mana(1,'R');await T.conj(q,(t,l)=>l.find(x=>x.c===b)||l[0]);ok('Bolt no urso',JSON.stringify(T.EV).includes(b.k),'');});
+ T.R.push('FIM');})();'casos ok'

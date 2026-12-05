@@ -1,3 +1,9 @@
+## Lote 94 (05/12, Deck): report R0016 + vidência
+- **R94a-d** (R0016 Knockout Maneuver): passo com fonte = alvo da parte anterior (`DamageSource$ ParentTarget|Targeted` → op morde, `Fight Defined$ ParentTarget` → op luta) ganha `pt:1`; na resolução `ultA` (alvo do passo anterior, guardado antes do `const pa=`) vira a fonte. Antes usava it.k (a própria mágica, já no cemitério) e dava "quem ia lutar saiu". Vale também pra Prey Upon/Ancient Animus/Ruthless Predation pelo script do Forge.
+- **R94e-i** vidência/olhar o topo/vigiar (xLista com L.n na bib): janela nova `xVidPinta` com faixas Topo e Fundo (ou Cemitério no Vigiar), ◀ ▶ e arrastar mudam a ordem do topo (1ª = em cima), ✔ Confirmar aplica tudo de uma vez (`xVidAplica`); fechar (✕/Esc) aplica o que está na tela; `xVidClick` trata os cliques antes do listener antigo. Estado em X.lst.o {topo,fundo|cem,dest,vig,mud}.
+- **R94j** vidência no meio da mágica (Opt: "Scry 1. Draw a card.") agora espera a escolha e só depois roda o resto (X.lst.fim → xFazDepois), como o reordena. Antes comprava primeiro e a vidência via a carta de baixo.
+- Teste: ferramentas-deck/anexos/casos_r94.js (29 OK) com `roda_h.sh` (página SEM ?bot=1, porque no bot a vidência não abre janela). casos_decks/r85/masmorra/marcadores/custos iguais antes e depois.
+
 ## Lote 93 (04/12)
 - **FB1** fgEfeitos: gatilho (p.tipo==='T') com `Cost$` pagável (Discard/Sac/Return/tapXType/ExileFromGrave/Mill/PayEnergy, via fgCustoK) vira `pagaK sw:1` = "you may X. If you do". Antes o custo era ignorado e o efeito saía de graça (Furyblade, Springbloom; 318 cartas).
 - **FB2** pagaK guarda a 1ª carta paga em it.sc (xTc), então "equal to that creature's power" (Sacrificed$CardPower) funciona (Ruthless Technomancer).
