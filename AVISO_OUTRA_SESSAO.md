@@ -1,3 +1,6 @@
+## Lote 109 (07/12, PC)
+- Só testes (motor já fazia): casos_r109.js (28 OK) cobre Goblin Recruiter, Farhaven Elf, Animate Dead, Bojuka Bog (evento zonas cem→exi), Herald of the Pantheon, Sea Gate Restoration, Kami of Transience, Butcher of Malakir, Grand Abolisher, Plundering Barbarian.
+
 ## Lote 108 (07/12, PC)
 - R108a: fgConta lê RememberedLKI$CardPower/Toughness vindo de Destroy com alvo + RememberLKI como Targeted$Card... (Noxious Gearhulk ganhava 0, agora ganha a resistência).
 - R108b: tutor do bot não junta cartas de mesmo nome (Ranger of Eos pegava 1 de 2 Llanowar); só junta com s.dif ("different names").
