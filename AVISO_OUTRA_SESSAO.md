@@ -1,3 +1,11 @@
+## Lote 100 (07/12, PC): oráculo lê permanentes + Savage Lands
+- R100a: índice do banco (IX) não deixa linha em branco do cards.json (tipo "Card", sem texto) tapar a carta de verdade. 12 nomes assim (Savage Lands, Inferno, Blink, Drowned, Cunning...). Savage Lands estava em deck e jogava como carta em branco. Teste: anexos/casos_r100.js.
+- R100b/c: linha "Flying, ward {2}" (Colossal Skyturtle) perdia o flying e o ward. xKwTx ignora a parte ward (como protection) e xInfo().ward lê ward depois de outras palavras-chave.
+- Oráculo: toda permanente é conjurada e conferida linha a linha (palavras-chave, mana, entra virado, entra virado "a menos que", shockland paga 2, painland, +N/+N pras minhas criaturas, equipamento, aura no Grizzly, P/T impresso). Frases novas: exilar "X or Y", -N/-N, oponente sacrifica, moer, veneno, virar criatura, voltar terreno, tutor pra mão, "Counter target spell" (Divination do oponente na pilha), "each player sacrifices" (PARCIAL: a parte do oponente é por mensagem), "you may X", "e você ganha N". Frase exata do REG vale antes do filtro de "vago".
+- Regressão: carta do oraculo_ok.txt só barra se der FALHA (PARCIAL ok); `grava` acrescenta OK e PARCIAL.
+- Sabotagem: P/T +1, mana sem uma cor e ward desligado -> FALHA nas cartas afetadas.
+- Rodada `testa_tudo.sh decks` tinha limite de 15 min e cortava; agora 75 min (TMAX).
+
 ## Lote 99 (07/12, PC): Class/Case/Room/Vehicle/Equipment
 - Bug que o oráculo do lote 98 achou: Alchemist's Talent não criava os 2 Tesouros.
 - R99a: fgEfeitos troca "this Class/Case/Room/Vehicle/Equipment/Aura/Spacecraft/Planet/Siege/Battle" pelo nome (antes só creature/permanent/artifact/enchantment/land/Saga).

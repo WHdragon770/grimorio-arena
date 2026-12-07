@@ -29,11 +29,14 @@ Tudo fica em `ferramentas-deck/anexos/` e roda igual nos dois lados (node + nave
 
 ## Como ler o oráculo
 
-- **OK**: todas as frases do efeito foram entendidas e bateram. Entra no `oraculo_ok.txt`.
+- **OK**: todas as frases do efeito foram entendidas e bateram. Entra no `oraculo_ok.txt` (PARCIAL também entra: o que foi conferido não pode virar FALHA).
 - **FALHA**: o número não bate ou o motor avisou. **É bug.** Corrigir ou explicar no AVISO por que não é.
 - **PARCIAL / MANUAL**: texto com X, escolha, condição, "for each", modo, ou frase que o oráculo não sabe ler. O oráculo NÃO garante essas: precisam de `casos_rNN.js` escrito à mão quando forem mexidas ou reportadas.
 
-O oráculo foi provado contra sabotagem: com o motor quebrado de propósito (compra não compra, dano sai com 1 a menos) ele dá FALHA em todas. Ao ensinar uma frase nova pra ele (lista `REG` no `casos_oraculo.js`), fazer o mesmo teste: quebrar e ver a FALHA.
+**Permanentes (lote 100):** toda permanente é conjurada (não só as com "When ... enters"). Confere linha por linha: palavras-chave (Flying, Vigilance, Infect...), mana ("{T}: Add {C}{C}", "{G} or {W}", "any color", tipo básico da terra), "enters tapped", "creatures you control get +N/+N", "Equipped creature gets +N/+N" (equipa o Grizzly), aura "Enchanted creature gets +N/+N [and has X]" (no Grizzly), shockland (paga 2 e entra desvirada), "enters tapped unless..." (mesa: 1 oponente, 1 Forest), painland (mana conferida, o 1 de dano fica PARCIAL), P/T impresso de criatura sem modificador (clone "copy of" fica fora), ward conferido em xInfo().ward. Terra com mais de uma linha de Add e só parte lida: se o motor dá o que foi lido e mais, vira PARCIAL. Permanente que sai do campo pelo próprio texto (sacrifica, volta pra mão, fight, venture, behold) vira PARCIAL, não FALHA. "Each player sacrifices": a parte do oponente vai por mensagem pro cliente dele, então fica PARCIAL. Carta sem dados no banco (tipo "Card") = FALHA.
+**Frases novas (lote 100):** exilar "artifact or creature", -N/-N, oponente sacrifica, moer (eu e oponente), veneno, virar criatura, voltar terreno pra mão, "you may X" (lê como X), "A and you gain N life" (separa), tutor pra mão, "Counter target [noncreature] spell" (põe uma Divination do oponente na pilha e confere que não resolveu). Frase que bate exata no REG vale mesmo com palavra do filtro "vago" (search, then...).
+
+O oráculo foi provado contra sabotagem: com o motor quebrado de propósito (compra não compra, dano sai com 1 a menos; no lote 100: P/T +1 e mana faltando uma cor) ele dá FALHA em todas. Ao ensinar uma frase nova pra ele (lista `REG` no `casos_oraculo.js`), fazer o mesmo teste: quebrar e ver a FALHA.
 
 ## Comandos
 
