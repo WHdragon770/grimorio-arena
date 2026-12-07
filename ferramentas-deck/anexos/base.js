@@ -23,7 +23,7 @@ window.__R=[];window.T=(()=>{
   async dano(){try{xDano();}catch(e){LG.push('ERRO xDano '+e.message+' '+String(e.stack).split('\n')[1]);}await T.pilha(1200);},
   async conj(c,pick){window.__pick=pick||null;const z=X.eu.mao.includes(c)?'mao':X.eu.cem.includes(c)?'cem':'mao';X.sala.fase=1;try{await xConjura(z,c.k);}catch(e){LG.push('ERRO xConjura '+e.message+' '+String(e.stack).split('\n')[1]);}await T.pilha(800);window.__pick=null;},
   kw(c){return [...xPT(c).kw];},
-  ruins(){return LG.filter(t=>/ainda não|⚠|sem script|ERRO|não sabe|sem a carta|não está anexada/i.test(t));},
+  ruins(){return LG.filter(t=>/ainda não|⚠|sem script|\bERRO\b|não sabe|sem a carta|não está anexada/i.test(t));},
   // fim do caso: avisos do motor contam como falha
   fecha(n){const r=T.ruins();ok(n+': sem aviso do motor',!r.length,r.join(' / '));},
  };return T;})();'base ok'

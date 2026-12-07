@@ -1,3 +1,10 @@
+## Lote 101 (07/12, PC): checagem das 1565 cartas dos decks (15 FALHAs)
+- R101a: conta do Forge Count$LifeOppsLostThisTurn (Vampire Socialite). O sync dos oponentes (E17) soma a vida perdida em xPerdeuOp(u,dif) -> X.__lop/X.__lopT; lido como q:'lop'. Teste: anexos/casos_r101.js (também prowess em "Double strike, prowess").
+- Oráculo: efeito no oponente vai por evento pro cliente dele (mill, ven, sacr, carta/pump), agora conferido pelo evento. Prowess o motor lê pelo texto (não é kw). Fabricate/Modular/etc não cobram P/T impresso.
+- base.js: T.ruins usava /ERRO/i e "Terror of the Peaks" virava aviso falso; agora \bERRO\b.
+- Marcador +1/+1 fica em c.cnt (não c.mk).
+- Sobram 2 lacunas do motor: Ertai Resurrected (gatilho modal "choose up to one —") e Herald of the Forgotten (TriggeredCardController$ValidGraveyard ... withCycling).
+
 ## Lote 100 (07/12, PC): oráculo lê permanentes + Savage Lands
 - R100a: índice do banco (IX) não deixa linha em branco do cards.json (tipo "Card", sem texto) tapar a carta de verdade. 12 nomes assim (Savage Lands, Inferno, Blink, Drowned, Cunning...). Savage Lands estava em deck e jogava como carta em branco. Teste: anexos/casos_r100.js.
 - R100b/c: linha "Flying, ward {2}" (Colossal Skyturtle) perdia o flying e o ward. xKwTx ignora a parte ward (como protection) e xInfo().ward lê ward depois de outras palavras-chave.

@@ -84,7 +84,7 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
    for(const x of (L||[])){if(/^When (?:this [a-z]+|this card) enters(?: the battlefield)?, /i.test(x))continue;const r=linhaPerm(x);if(r){if(r.t!=='nada')ex.push(r);if(r.dor)nsabe.push('1 de dano ao usar a mana');}else nsabe.push(x);}
    const tl=(L||[]).join(' ');
    if(i0.land&&!/Add \{|Add (?:one|two|three) mana|Add \w+ mana/i.test(tl)){const B={Plains:'W',Island:'U',Swamp:'B',Mountain:'R',Forest:'G'};const cs=Object.keys(B).filter(k=>new RegExp('\\b'+k+'\\b').test(i0.tipo)).map(k=>B[k]);if(cs.length)ex.push({t:'mana',cs});}
-   if(i0.cri&&!/\bget|gets|power|toughness|counter|\+\d|-\d|\*|enters with|equal to|as long as|base|copy of/i.test(tl)&&!/\*/.test(String(i0.p)+String(i0.t)))ex.push({t:'pt',n:+i0.p,n2:+i0.t});
+   if(i0.cri&&!/\bget|gets|power|toughness|counter|fabricate|modular|graft|bloodthirst|riot|evolve|amplify|sunburst|devour|unleash|outlast|adapt|\+\d|-\d|\*|enters with|equal to|as long as|base|copy of/i.test(tl)&&!/\*/.test(String(i0.p)+String(i0.t)))ex.push({t:'pt',n:+i0.p,n2:+i0.t});
   }
   const h=T.op('Hill Giant'),g=T.eu('Grizzly Bears');const opA=T.op('Sol Ring'),opE=T.op('Glorious Anthem'),opL=T.op('Forest');T.eu('Forest');const opKs=[h,opA,opE,opL].map(c=>c.k);for(let i=0;i<3;i++)T.op('Wastes','mao');
   const fake=ex.some(e=>e.t==='anula')?{id:xId(),de:'a',tipo:'mag',c:xCarta('Divination'),an:null,al:[],x:0,nm:'Divination',img:''}:null;if(fake)X.sala.pilha.push(fake);const bo0=X.ops.a.bib.length;
@@ -109,15 +109,15 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
    case 'perde':{const d=v0-X.eu.vida;if(d!==e.n)err.push(`perder ${e.n} de vida: perdeu ${d}`);break;}
    case 'pump':{const p=xPT(g);if(p.p-gp0!==e.n||p.t-gt0!==e.n2)err.push(`+${e.n}/+${e.n2}: ficou ${p.p}/${p.t} (era ${gp0}/${gt0})`);break;}
    case 'mk':{const d=((g.mk||{}).P1P1||(g.mk||{})['+1/+1']||0)-mk0;if(d!==e.n)err.push(`${e.n} marcador(es) +1/+1: pôs ${d}`);break;}
-   case 'encolhe':{const vivo=X.ops.a.campo.includes(h);const p=xPT(h);if(vivo&&(3-p.p!==e.n||3-p.t!==e.n2))err.push(`-${e.n}/-${e.n2} no Hill Giant: ficou ${p.p}/${p.t}`);if(!vivo&&e.n2<3)err.push(`-${e.n}/-${e.n2} não mata 3/3, mas Hill Giant saiu do campo`);break;}
+   case 'encolhe':{if(evs.some(v=>v.k===h.k&&v.o==='pump'&&v.x&&v.x.p===-e.n&&v.x.t===-e.n2))break;/* pro oponente vai por evento */const vivo=X.ops.a.campo.includes(h);const p=xPT(h);if(vivo&&(3-p.p!==e.n||3-p.t!==e.n2))err.push(`-${e.n}/-${e.n2} no Hill Giant: ficou ${p.p}/${p.t}`);if(!vivo&&e.n2<3)err.push(`-${e.n}/-${e.n2} não mata 3/3, mas Hill Giant saiu do campo`);break;}
    case 'sacCada':{nsabe.push('cada jogador sacrifica: a parte do oponente vai por mensagem pro cliente dele');break;}
-   case 'sacOp':{const d=1-X.ops.a.campo.filter(c=>xInfo(c).cri).length;if(d!==Math.min(e.n,1))err.push(`oponente sacrificar ${e.n}: sacrificou ${d}`);break;}
-   case 'millOp':{const d=X.ops.a.cem.filter(c=>c.n==='Wastes').length;if(d!==e.n)err.push(`oponente moer ${e.n}: moeu ${d}`);break;}
+   case 'sacOp':{const es=evs.filter(v=>v.op==='sacr');if(es.length){const n=es.reduce((a,v)=>a+(+v.n||0),0);if(n!==e.n)err.push(`oponente sacrificar ${e.n}: evento pede ${n}`);break;}const d=1-X.ops.a.campo.filter(c=>xInfo(c).cri).length;if(d!==Math.min(e.n,1))err.push(`oponente sacrificar ${e.n}: sacrificou ${d}`);break;}
+   case 'millOp':{const es=evs.filter(v=>v.op==='mill');if(es.length){const n=es.reduce((a,v)=>a+(+v.n||0),0);if(n!==e.n)err.push(`oponente moer ${e.n}: evento pede ${n}`);break;}const d=X.ops.a.cem.filter(c=>c.n==='Wastes').length;if(d!==e.n)err.push(`oponente moer ${e.n}: moeu ${d}`);break;}
    case 'mill':{const d=X.eu.cem.filter(c=>c.n==='Wastes').length;if(d!==e.n)err.push(`moer ${e.n}: moeu ${d}`);break;}
-   case 'veneno':{const d=+X.ops.a.ven||0;if(d!==e.n)err.push(`${e.n} veneno no oponente: ficou ${d}`);break;}
+   case 'veneno':{const d=(+X.ops.a.ven||0)+evs.filter(v=>v.op==='ven').reduce((a,v)=>a+(+v.n||0),0);if(d!==e.n)err.push(`${e.n} veneno no oponente: ficou ${d}`);break;}
    case 'vira':{if(!h.tap)err.push('virar criatura do oponente: Hill Giant desvirado');break;}
    case 'voltaTer':{const d=X.eu.mao.filter(c=>xInfo(c).land).length;if(d!==e.n)err.push(`voltar ${e.n} terreno(s) pra mão: voltou ${d}`);break;}
-   case 'kw':{if(!qc){break;}const k=new Set([...xPT(qc).kw].map(x=>String(x).toLowerCase()));const f=e.kw.filter(x=>!k.has(x));if(f.length)err.push('sem palavra-chave: '+f.join(', ')+' (tem: '+[...k].join(', ')+')');break;}
+   case 'kw':{if(!qc){break;}const k=new Set([...xPT(qc).kw].map(x=>String(x).toLowerCase()));const f=e.kw.filter(x=>!k.has(x)&&x!=='prowess'/* prowess o motor lê pelo texto (casos_r101) */);if(f.length)err.push('sem palavra-chave: '+f.join(', ')+' (tem: '+[...k].join(', ')+')');break;}
    case 'mana':{if(!qc)break;const U=a=>{const b=[...[...a].join('')];return e.lista?b.sort().join(''):[...new Set(b)].sort().join('');};const v=U(xManaC(qc)||[]);const w=U(e.cs);const nAdd=(xInfo(qc).tx.match(/^[^\n]*:[^\n]*\bAdd\b/gim)||[]).length;if(v!==w&&nAdd>ex.filter(x=>x.t==='mana').length&&[...new Set([...w])].every(k=>v.includes(k)))nsabe.push(`mana: tem outra linha de Add (motor dá ${v})`);else if(v!==w)err.push(`mana: texto dá ${w}, motor dá ${v||'nada'}`);break;}
    case 'ward':{if(qc&&!xInfo(qc).ward)err.push('sem ward');break;}
    case 'pt':{if(!qc)break;const p=xPT(qc);if(p.p!==e.n||p.t!==e.n2)err.push(`entrou ${p.p}/${p.t}, impresso ${e.n}/${e.n2}`);break;}
