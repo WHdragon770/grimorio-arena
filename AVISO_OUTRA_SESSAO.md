@@ -1,3 +1,9 @@
+## Lote 102 (07/12, PC): Ertai Resurrected + Herald of the Forgotten (fecha as FALHAs dos decks)
+- R102a: gatilho Charm com MinCharmNum$ 0 descrito como "choose up to one —" (antes "choose one —", não batia com o texto e caía em "trecho sem script"). Ertai Resurrected agora destrói/anula pelo script.
+- R102b: fgConta lê TriggeredCardController$Valid<Zona> como Count$Valid<Zona>; fgProp lê withCycling / withTypeCycling pelo texto. Herald of the Forgotten devolve as permanentes com cycling.
+- Teste: anexos/casos_r102.js. Alvo no teste vai pelo 2º argumento do T.conj (o __pick não é usado pra alvo).
+- Rodada dos decks: 15 FALHAs -> 0 (linhas trocadas no oraculo_decks_saida.txt) e `grava` feito.
+
 ## Lote 101 (07/12, PC): checagem das 1565 cartas dos decks (15 FALHAs)
 - R101a: conta do Forge Count$LifeOppsLostThisTurn (Vampire Socialite). O sync dos oponentes (E17) soma a vida perdida em xPerdeuOp(u,dif) -> X.__lop/X.__lopT; lido como q:'lop'. Teste: anexos/casos_r101.js (também prowess em "Double strike, prowess").
 - Oráculo: efeito no oponente vai por evento pro cliente dele (mill, ven, sacr, carta/pump), agora conferido pelo evento. Prowess o motor lê pelo texto (não é kw). Fabricate/Modular/etc não cobram P/T impresso.

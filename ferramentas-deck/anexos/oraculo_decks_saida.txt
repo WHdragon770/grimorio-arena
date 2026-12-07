@@ -415,7 +415,7 @@ MANUAL Dream Devourer | entrou sem aviso; não sei conferir: Each nonland card i
 PARCIAL Dreamtide Whale | não conferido: Vanishing 2. Whenever a player casts their second spell each turn, proliferate.
 PARCIAL Drift of Phantasms | não conferido: Transmute {1}{U}{U}
 OK    Drifting Meadow | virado, mana
-FALHA Drown in Ichor | -4/-4 no Hill Giant: ficou 4/4 || texto: Target creature gets -4/-4 until end of turn. Proliferate
+PARCIAL Drown in Ichor | não conferido: Proliferate
 PARCIAL Drowned Catacomb | não conferido: This land enters tapped unless you control an Island or a Swamp.
 PARCIAL Drownyard Temple | não conferido: {3}: Return this card from your graveyard to the battlefield tapped.
 PARCIAL Druid of Purification | não conferido: ETB com X/escolha/condição
@@ -463,7 +463,7 @@ PARCIAL Enduring Vitality | não conferido: Creatures you control have "{T}: Add
 MANUAL Enlightened Tutor | texto com X/escolha/condição: Search your library for an artifact or enchantment card, reveal it, then shuffle and put that card on top
 MANUAL Enslaved Dwarf | entrou sem aviso; não sei conferir: {R}, Sacrifice this creature: Target black creature gets +1/+0 and gains first strike until end of turn.
 MANUAL Entomb | texto com X/escolha/condição: Search your library for a card, put that card into your graveyard, then shuffle
-FALHA Ertai Resurrected | motor avisou: ⚠ Ertai Resurrected: trecho sem script, lido pelo texto: choose up to one — / gatilho de Ertai Resurrected: choose up to one — (o jogo ainda não faz esse gatilh || texto: choose up to one —
+MANUAL Ertai Resurrected | entrou sem aviso; não sei conferir: ETB com X/escolha/condição. • Counter target spell, activated ability, or triggered ability. Its controller draws a card
 MANUAL Escape Protocol | entrou sem aviso; não sei conferir: Whenever you cycle a card, you may pay {1}. When you do, exile target artifact or creature you control, then return it t
 MANUAL Escape Tunnel | entrou sem aviso; não sei conferir: {T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.. 
 MANUAL Esper Sentinel | entrou sem aviso; não sei conferir: Whenever an opponent casts their first noncreature spell each turn, draw a card unless that player pays {X}, where X is 
@@ -643,7 +643,7 @@ PARCIAL Hedron Archive | não conferido: {2}, {T}, Sacrifice this artifact: Draw
 PARCIAL Heliod, Sun-Crowned | não conferido: As long as your devotion to white is less than five, this card isn't a creature.. Whenever you gain life, put a +1/+1 co
 PARCIAL Hellkite Courser | não conferido: put a commander you own from the command zone onto the battlefield. It gains haste. Return it to the command zone at the
 MANUAL Helm of Awakening | entrou sem aviso; não sei conferir: Spells cost {1} less to cast.
-FALHA Herald of the Forgotten | motor avisou: ⚠ conta do Forge ainda não lida: TriggeredCardController$ValidGraveyard Permanent.YouOwn+withCycling,Permanent.YouOwn+withTypeCycling || texto: if you cast it, return any number of target permanent cards with cycling abilities from your graveyard to the battlefield
+PARCIAL Herald of the Forgotten | não conferido: ETB com X/escolha/condição
 PARCIAL Herald of the Pantheon | não conferido: Enchantment spells you cast cost {1} less to cast.. Whenever you cast an enchantment spell, you gain 1 life.
 MANUAL Herald's Horn | entrou sem aviso; não sei conferir: As this artifact enters, choose a creature type.. Creature spells you cast of the chosen type cost {1} less to cast.. At
 MANUAL Heraldic Banner | entrou sem aviso; não sei conferir: As this artifact enters, choose a color.. Creatures you control of the chosen color get +1/+0.. {T}: Add one mana of the
@@ -690,7 +690,7 @@ PARCIAL Indomitable Might | não conferido: Enchanted creature's controller may 
 PARCIAL Indulgent Aristocrat | não conferido: {2}, Sacrifice a creature: Put a +1/+1 counter on each Vampire you control.
 MANUAL Inexorable Tide | entrou sem aviso; não sei conferir: Whenever you cast a spell, proliferate.
 MANUAL Infectious Bite | texto com X/escolha/condição: Target creature you control deals damage equal to its power to target creature you don't control. Each opponent gets a p
-FALHA Infectious Inquiry | 1 veneno no oponente: ficou 0 || texto: You draw two cards. you lose 2 life. Each opponent gets a poison counter
+OK    Infectious Inquiry | compra 2, perde 2, veneno 1
 OK    Infernal Grasp | destroi, perde 2
 PARCIAL Ingenious Artillerist | não conferido: Whenever one or more artifacts you control enter, this creature deals that much damage to each opponent.
 PARCIAL Ingenious Infiltrator | não conferido: Ninjutsu {U}{B}. Whenever a Ninja you control deals combat damage to a player, draw a card.
@@ -820,7 +820,7 @@ MANUAL Marauding Mako | entrou sem aviso; não sei conferir: Whenever you discar
 MANUAL March of the Drowned | texto com X/escolha/condição: Choose one — • Return target creature card from your graveyard to your hand. • Return two target Pirate cards from your 
 MANUAL Mardu Ascendancy | entrou sem aviso; não sei conferir: Whenever a nontoken creature you control attacks, create a 1/1 red Goblin creature token that's tapped and attacking.. S
 PARCIAL Mardu Siegebreaker | não conferido: exile up to one other target creature you control until this creature leaves the battlefield. Whenever this creature att
-FALHA Marionette Apprentice | entrou 2/3, impresso 1/2 || texto: Fabricate 1. Whenever another creature or artifact you control is put into a graveyard from the battlefield, each opponent loses 1 life.
+MANUAL Marionette Apprentice | entrou sem aviso; não sei conferir: Fabricate 1. Whenever another creature or artifact you control is put into a graveyard from the battlefield, each oppone
 MANUAL Marionette Master | entrou sem aviso; não sei conferir: Fabricate 3. Whenever an artifact you control is put into a graveyard from the battlefield, target opponent loses life e
 PARCIAL Markov Baron | não conferido: Other Vampires you control get +1/+1.. Madness {2}{B}
 PARCIAL Markov Enforcer | não conferido: Whenever this creature or another Vampire you control enters, this creature fights up to one target creature an opponent
@@ -942,7 +942,7 @@ MANUAL Nirkana Revenant | entrou sem aviso; não sei conferir: Whenever you tap 
 OK    Nomad Outpost | virado, mana
 MANUAL Norn's Decree | entrou sem aviso; não sei conferir: Whenever one or more creatures an opponent controls deal combat damage to you, that opponent gets a poison counter.. Whe
 MANUAL Notorious Throng | texto com X/escolha/condição: Prowl {5}{U} Create X 1/1 black Faerie Rogue creature tokens with flying, where X is the damage dealt to your opponents 
-FALHA Nowhere to Run | -3/-3 no Hill Giant: ficou 4/4 || texto: target creature an opponent controls gets -3/-3 until end of turn
+PARCIAL Nowhere to Run | não conferido: Creatures your opponents control can be the targets of spells and abilities as though they didn't have hexproof. Ward ab
 PARCIAL Noxious Gearhulk | não conferido: ETB com X/escolha/condição
 MANUAL Nurturing Peatland | entrou sem aviso; não sei conferir: {T}, Pay 1 life: Add {B} or {G}.. {1}, {T}, Sacrifice this land: Draw a card.
 PARCIAL Nykthos, Shrine to Nyx | não conferido: {2}, {T}: Choose a color. Add an amount of mana of that color equal to your devotion to that color.
@@ -1012,11 +1012,11 @@ PARCIAL Plundering Barbarian | não conferido: ETB com X/escolha/condição. •
 PARCIAL Poison-Tip Archer | não conferido: Whenever another creature dies, each opponent loses 1 life.
 MANUAL Polluted Delta | entrou sem aviso; não sei conferir: {T}, Pay 1 life, Sacrifice this land: Search your library for an Island or Swamp card, put it onto the battlefield, then
 OK    Polluted Mire | virado, mana
-FALHA Pompous Battlemage | sem palavra-chave: prowess (tem: ) || texto: Prowess. This creature enters prepared.
+PARCIAL Pompous Battlemage | não conferido: This creature enters prepared.
 MANUAL Ponder | texto com X/escolha/condição: Look at the top three cards of your library, then put them back in any order. shuffle. Draw a card
 PARCIAL Pongify | não conferido: Its controller creates a 3/3 green Ape creature token
 MANUAL Portable Hole | entrou sem aviso; não sei conferir: exile target nonland permanent an opponent controls with mana value 2 or less until this artifact leaves the battlefield
-FALHA Portal to Phyrexia | oponente sacrificar 3: sacrificou 0 || texto: each opponent sacrifices three creatures of their choice
+PARCIAL Portal to Phyrexia | não conferido: At the beginning of your upkeep, put target creature card from a graveyard onto the battlefield under your control. It's
 MANUAL Powerstone Minefield | entrou sem aviso; não sei conferir: Whenever a creature attacks or blocks, this enchantment deals 2 damage to it.
 OK    Prairie Stream | virado, mana
 MANUAL Precipitous Drop | entrou sem aviso; não sei conferir: venture into the dungeon. Enchanted creature gets -2/-2. It gets -5/-5 instead as long as you've completed a dungeon.. s
@@ -1032,7 +1032,7 @@ MANUAL Privileged Position | entrou sem aviso; não sei conferir: Other permanen
 OK    Prodigious Growth | aura 7
 PARCIAL Professional Face-Breaker | não conferido: Whenever one or more creatures you control deal combat damage to a player, create a Treasure token.. Sacrifice a Treasur
 MANUAL Professor's Warning | texto com X/escolha/condição: Choose one — • Put a +1/+1 counter on target creature. • Target creature gains indestructible until end of turn
-FALHA Prologue to Phyresis | 1 veneno no oponente: ficou 0 || texto: Each opponent gets a poison counter. Draw a card
+OK    Prologue to Phyresis | veneno 1, compra 1
 MANUAL Propaganda | entrou sem aviso; não sei conferir: Creatures can't attack you unless their controller pays {2} for each creature they control that's attacking you.
 MANUAL Prophetic Ravings | entrou sem aviso; não sei conferir: Enchanted creature has haste and "{T}, Discard a card: Draw a card."
 PARCIAL Prosperous Thief | não conferido: Ninjutsu {1}{U}. Whenever one or more Ninja or Rogue creatures you control deal combat damage to a player, create a Trea
@@ -1112,7 +1112,7 @@ FIM oraculo OK=13 FALHA=3 PARCIAL=32 MANUAL=52
 PARCIAL Rilsa Rael, Kingpin | não conferido: you take the initiative. Whenever you attack, target attacking creature gains deathtouch until end of turn. If you've co
 PARCIAL Rimrock Knight | não conferido: This creature can't block.
 MANUAL Ripples of Undeath | entrou sem aviso; não sei conferir: At the beginning of your first main phase, mill three cards. Then you may pay {1} and 3 life. If you do, put a card from
-FALHA Riptide Gearhulk | sem palavra-chave: prowess (tem: double strike) || texto: for each opponent, put up to one target nonland permanent that player controls into its owner's library third from the top
+PARCIAL Riptide Gearhulk | não conferido: ETB com X/escolha/condição
 PARCIAL Riptide Laboratory | não conferido: {1}{U}, {T}: Return target Wizard you control to its owner's hand.
 MANUAL Rising of the Day | entrou sem aviso; não sei conferir: Creatures you control have haste.. Legendary creatures you control get +1/+0.
 PARCIAL Rith, Liberated Primeval | não conferido: Other Dragons you control have ward {2}.. At the beginning of your end step, if a creature or planeswalker an opponent c
@@ -1161,7 +1161,7 @@ PARCIAL Scion of Oona | não conferido: Other Faerie creatures you control get +
 PARCIAL Scion of the Ur-Dragon | não conferido: {2}: Search your library for a Dragon permanent card and put it into your graveyard. If you do, this card becomes a copy
 OK    Scoured Barrens | vida 1, virado, mana
 PARCIAL Scourge of Valkas | não conferido: Whenever this creature or another Dragon you control enters, it deals X damage to any target, where X is the number of D
-FALHA Scrapyard Recombiner | entrou 2/2, impresso 0/0 || texto: Modular 2. {T}, Sacrifice an artifact: Search your library for a Construct card, reveal it, put it into your hand, then shuffle.
+MANUAL Scrapyard Recombiner | entrou sem aviso; não sei conferir: Modular 2. {T}, Sacrifice an artifact: Search your library for a Construct card, reveal it, put it into your hand, then 
 MANUAL Scroll Rack | entrou sem aviso; não sei conferir: {1}, {T}: Exile any number of cards from your hand face down. Put that many cards from the top of your library into your
 MANUAL Sea Gate Restoration | texto com X/escolha/condição: Draw cards equal to the number of cards in your hand plus one. You have no maximum hand size for the rest of the game
 MANUAL Seal of Cleansing | entrou sem aviso; não sei conferir: Sacrifice this enchantment: Destroy target artifact or enchantment.
@@ -1356,7 +1356,7 @@ MANUAL Temur Battlecrier | entrou sem aviso; não sei conferir: During your turn
 MANUAL Terisiare's Devastation | texto com X/escolha/condição: You lose X life and create X tapped Powerstone tokens. Then all creatures get -1/-1 until end of turn for each artifact 
 OK    Terminate | destroi
 MANUAL Terramorphic Expanse | entrou sem aviso; não sei conferir: {T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.
-FALHA Terror of the Peaks | motor avisou: conjurou Terror of the Peaks / Terror of the Peaks resolveu e entrou no campo || texto: Flying. Spells your opponents cast that target this creature cost an additional 3 life to cast.. Whenever another creature you control enter
+PARCIAL Terror of the Peaks | não conferido: Spells your opponents cast that target this creature cost an additional 3 life to cast.. Whenever another creature you c
 MANUAL Test of Endurance | entrou sem aviso; não sei conferir: At the beginning of your upkeep, if you have 50 or more life, you win the game.
 MANUAL Tetsuko Umezawa, Fugitive | entrou sem aviso; não sei conferir: Creatures you control with power or toughness 1 or less can't be blocked.
 MANUAL Tezzeret the Seeker | entrou sem aviso; não sei conferir: +1: Untap up to two target artifacts.. −X: Search your library for an artifact card with mana value X or less, put it on
@@ -1376,7 +1376,7 @@ PARCIAL Think Twice | não conferido: Flashback {2}{U}
 MANUAL Thirst for Knowledge | texto com X/escolha/condição: Draw three cards. Then discard two cards unless you discard an artifact card
 MANUAL Thornbite Staff | entrou sem aviso; não sei conferir: Equipped creature has "{2}, {T}: This creature deals 1 damage to any target" and "Whenever a creature dies, untap this c
 OK    Thought Monitor | compra 2, kw, pt 2
-FALHA Thought Scour | oponente moer 2: moeu 0 || texto: Target player mills two cards. Draw a card
+OK    Thought Scour | millOp 2, compra 1
 MANUAL Thought Sponge | entrou sem aviso; não sei conferir: This creature enters with a number of +1/+1 counters on it equal to the greatest number of cards an opponent has drawn t
 PARCIAL Thought Vessel | não conferido: You have no maximum hand size.
 PARCIAL Thousand-Faced Shadow | não conferido: Ninjutsu {2}{U}{U}. When this creature enters from your hand, if it's attacking, create a token that's a copy of another
@@ -1459,7 +1459,7 @@ PARCIAL Valgavoth's Lair | não conferido: This land enters tapped. As it enters
 MANUAL Valiant Endeavor | texto com X/escolha/condição: Roll two d6 and choose one result. Destroy each creature with power greater than or equal to that result. Then create a 
 MANUAL Valley Floodcaller | entrou sem aviso; não sei conferir: You may cast noncreature spells as though they had flash.. Whenever you cast a noncreature spell, Birds, Frogs, Otters, 
 OK    Vampire Nighthawk | kw, kw, kw, pt 2
-FALHA Vampire Socialite | motor avisou: ⚠ conta do Forge ainda não lida: Count$LifeOppsLostThisTurn || texto: if an opponent lost life this turn, put a +1/+1 counter on each other Vampire you control
+PARCIAL Vampire Socialite | não conferido: ETB com X/escolha/condição. As long as an opponent lost life this turn, each other Vampire you control enters with an ad
 OK    Vampire of the Dire Moon | kw, kw, pt 1
 PARCIAL Vampires' Vengeance | não conferido: ELA deals 2 damage to each non-Vampire creature
 MANUAL Vampiric Tutor | texto com X/escolha/condição: Search your library for a card, then shuffle and put that card on top. You lose 2 life
@@ -1510,7 +1510,7 @@ MANUAL Wand of Wonder | entrou sem aviso; não sei conferir: {4}, {T}: Roll a d2
 MANUAL Wandering Archaic | entrou sem aviso; não sei conferir: Whenever an opponent casts an instant or sorcery spell, they may pay {2}. If they don't, you may copy that spell. You ma
 PARCIAL Warren Instigator | não conferido: Whenever this creature deals damage to an opponent, you may put a Goblin creature card from your hand onto the battlefie
 PARCIAL Warren Soultrader | não conferido: Pay 1 life, Sacrifice another creature: Create a Treasure token.
-FALHA Watcher of the Wayside | oponente moer 2: moeu 0 || texto: target player mills two cards. You gain 2 life
+OK    Watcher of the Wayside | millOp 2, vida 2, pt 3
 MANUAL Waterlogged Grove | entrou sem aviso; não sei conferir: {T}, Pay 1 life: Add {G} or {U}.. {1}, {T}, Sacrifice this land: Draw a card.
 FIM oraculo OK=11 FALHA=2 PARCIAL=44 MANUAL=43
 MANUAL Waterlogged Teachings // Inundated Archive | texto com X/escolha/condição: Search your library for an instant card or a card with flash, reveal it, put it into your hand, then shuffle
