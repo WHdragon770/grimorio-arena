@@ -1,3 +1,8 @@
+## Lote 106 (07/12, PC)
+- R106a: painland/Talisman (Shivan Reef, Talisman of X, Barbarian Ring...): pagar com a mana colorida tira 1 de vida (xDorMana + xAplica); {C} não dói.
+- Oráculo: confere Toxic N, "can't be blocked", "can't block and can't be blocked", "attacks each combat if able", "doesn't untap" e a dor da painland (antes "não conferido").
+- casos_r106.js (19 OK). Sonda casos_sonda_tmp.js saiu do repo.
+
 ## Lotes 103b, 104, 105 (07/12, PC)
 - R103c: animação de morte contínua, sem a parada no brilho do R103a (parecia travar e depois morria rápido). 1600 ms, fica cinza e desliza pro cemitério.
 - R104a: passo de desvirar lê "This artifact/creature doesn't untap during your untap step" da própria carta (xNaoDesv): Basalt/Grim Monolith, Mana Vault e Battered Golem não desviram mais sozinhos. casos_r104.js.

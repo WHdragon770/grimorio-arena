@@ -6854,7 +6854,8 @@ function xPaga(e,cs,extra,conv){const pool=Object.assign(xPool0(),e.pool),tap=[]
     if(k){pool[k]--;g--;if(k!=='C')sp.add(k);continue;}if(!usa(()=>true))break;}
   if(g>0)falta.push(g+' genérica');
   return falta.length?{ok:false,falta}:{ok:true,pool,tap,vida,cor:[...sp],cv:tap.filter(([c])=>F.some(f=>f.cv&&f.c===c)).length};}
-function xAplica(e,r){e.pool=r.pool;r.tap.forEach(([c])=>c.tap=1);if(r.vida)e.vida-=r.vida;
+/*R106a*/function xDorMana(c){const t=String(xInfo(c).tx||''),n=String(c.n||'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return new RegExp('^\\{T\\}: Add [^\\n]*\\{[WUBRG]\\}[^\\n]*\\. (?:This (?:land|artifact)|'+(n||'@@')+') deals 1 damage to you\\.?$','mi').test(t);}
+function xAplica(e,r){e.pool=r.pool;r.tap.forEach(([c])=>c.tap=1);if(r.vida)e.vida-=r.vida;{const dr=r.tap.filter(([c,o])=>[...(o||'')].some(y=>y!=='C')&&xDorMana(c));if(dr.length){e.vida-=dr.length;r.dor=dr.length;xLog(`${dr.map(([c])=>xNomeF(c)).join(', ')}: ${dr.length} de dano em você (mana colorida)`);}}
   /* F20 vida no pagamento */let gv=0;for(const [c] of r.tap)gv+=xManaVida(c);if(gv)e.vida+=gv;
   const n=r.tap.map(([c])=>c.n);return (n.length?'virou '+n.join(', '):'')+(r.vida?(n.length?' e ':'')+`pagou ${r.vida} de vida`:'')+(gv?` · ganhou ${gv} de vida`:'');}
 
