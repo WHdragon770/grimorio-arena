@@ -1,3 +1,7 @@
+## Lote 103 (07/12, PC): animação de morte mais lenta
+- R103a: xVisFantasma (carta saindo do campo) 720 -> 1500 ms (sem destino 520 -> 1200), fica parada no brilho até 40% antes de voar; pulo no cemitério em 1300 ms.
+- R103b: .slot.sai do replay da Análise .9s -> 1.6s. Pedido do Edigar ("muito rápido").
+
 ## Lote 102 (07/12, PC): Ertai Resurrected + Herald of the Forgotten (fecha as FALHAs dos decks)
 - R102a: gatilho Charm com MinCharmNum$ 0 descrito como "choose up to one —" (antes "choose one —", não batia com o texto e caía em "trecho sem script"). Ertai Resurrected agora destrói/anula pelo script.
 - R102b: fgConta lê TriggeredCardController$Valid<Zona> como Count$Valid<Zona>; fgProp lê withCycling / withTypeCycling pelo texto. Herald of the Forgotten devolve as permanentes com cycling.
