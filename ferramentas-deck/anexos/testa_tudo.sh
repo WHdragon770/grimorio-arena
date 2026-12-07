@@ -28,4 +28,4 @@ cai=$(grep -E '^FALHA' $T/o.txt | head -8)
 [ $ruim = 1 ] && { echo BARRA;exit 1; }
 echo PASSA
 if [ "$1" = grava ] && [ -s "$D/oraculo_decks_saida.txt" ]; then
-  grep -E '^(OK|PARCIAL)' "$D/oraculo_decks_saida.txt" | sed -E 's/^(OK|PARCIAL) *//; s/ | .*//' | sort -u | comm -13 <(grep -v '^#' "$D/oraculo_ok.txt" | sort -u) - >> "$D/oraculo_ok.txt"; echo "oraculo_ok.txt: $(grep -vc '^#' "$D/oraculo_ok.txt") cartas";fi
+  grep -E '^(OK|PARCIAL)' "$D/oraculo_decks_saida.txt" | sed -E 's/^(OK|PARCIAL) *//; s/ \| .*//' | sort -u | comm -13 <(grep -v '^#' "$D/oraculo_ok.txt" | sort -u) - >> "$D/oraculo_ok.txt"; echo "oraculo_ok.txt: $(grep -vc '^#' "$D/oraculo_ok.txt") cartas";fi

@@ -1,3 +1,9 @@
+## Lotes 103b, 104, 105 (07/12, PC)
+- R103c: animação de morte contínua, sem a parada no brilho do R103a (parecia travar e depois morria rápido). 1600 ms, fica cinza e desliza pro cemitério.
+- R104a: passo de desvirar lê "This artifact/creature doesn't untap during your untap step" da própria carta (xNaoDesv): Basalt/Grim Monolith, Mana Vault e Battered Golem não desviram mais sozinhos. casos_r104.js.
+- R105a: Sair do fim de partida (painel e barra) tira o painel de vitória/derrota da tela (xFimTira, também no hashchange). casos_r105.js.
+- testa_tudo.sh grava: o sed cortava o nome no 1º espaço (`|` virava "ou" no sed -E). O oraculo_ok.txt foi refeito com nomes inteiros (814 cartas). O lote 102 tinha gravado 700 nomes cortados e o push do 103 saiu com a checagem barrando.
+
 ## Lote 103 (07/12, PC): animação de morte mais lenta
 - R103a: xVisFantasma (carta saindo do campo) 720 -> 1500 ms (sem destino 520 -> 1200), fica parada no brilho até 40% antes de voar; pulo no cemitério em 1300 ms.
 - R103b: .slot.sai do replay da Análise .9s -> 1.6s. Pedido do Edigar ("muito rápido").
