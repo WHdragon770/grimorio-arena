@@ -1,0 +1,9 @@
+# casos que o testa_tudo.sh roda SEMPRE. modo: bot (mesa falsa, ?bot=1) | h (página humana) | partida (partida real contra o bot, minha vez)
+# Lote novo = casos_rNN.js novo + uma linha aqui. Caso que ficou velho por mudança de outro lote: ATUALIZAR a expectativa, nunca apagar a linha.
+casos_decks.js bot
+casos_masmorra.js bot
+casos_r85.js bot
+casos_r94.js h
+casos_r95.js partida
+casos_r96.js h
+casos_r97.js h

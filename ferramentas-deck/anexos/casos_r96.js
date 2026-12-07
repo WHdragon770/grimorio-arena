@@ -19,11 +19,11 @@
  const S=[['eu começou o turno 3: desvirou tudo e comprou 1','vez'],['A começou o turno 4: desvirou tudo','turno','a'],['jogou o terreno Forest','terreno'],
    ['conjurou Sol Ring · virou Forest','conjura'],['Sol Ring resolveu e entrou no campo','entra'],['Opt resolveu: vidência 1','resolve'],
    ['atacou com Leonin Abunas 2/5 (total 2)','ataque'],['combate: A tomou 9','dano'],['combate: T tomou 3','danoEu'],['Grizzly Bears morreu','morte'],
-   ['Bolt resolveu: 3 de dano em Grizzly Bears','dano'],['Soul Warden: ganhou 1 de vida','vida'],['gatilho de ataque de Ultra Magnus foi pra pilha','gatilho'],
+   ['Bolt resolveu: 3 de dano em Grizzly Bears','fogo'],['Soul Warden: ganhou 1 de vida','vida'],['gatilho de ataque de Ultra Magnus foi pra pilha','gatilho'],
    ['passou o turno','passa'],['escolheu os bloqueios de A','bloqueio'],['Bot morreu: perdeu o jogo (vida 0)','']];
  for(const [t,k,u] of S)ok('som de "'+t+'" = '+(k||'nada'),tp(t,u)===k,tp(t,u));
- try{const c=xSomCtx();ok('AudioContext criado',!!c,String(c));let er='';for(const k in XSOMS){try{XSOMS[k](c.currentTime+.01);}catch(e){er+=k+': '+e.message+' ';}}ok('todos os sons montam sem erro ('+Object.keys(XSOMS).length+')',!er,er);}catch(e){ok('sons (erro)',false,e.message);}
+ try{const c=xSomCtx();ok('AudioContext criado',!!c,String(c));/* lote 97: XSOMS virou lista de arquivos; tocar cada um é testado no casos_r97.js */let er='';for(const k in XSOMS){if(!Array.isArray(XSOMS[k])||!XSOMS[k].length)er+=k+' ';}ok('todo evento tem lista de sons ('+Object.keys(XSOMS).length+')',!er,er);}catch(e){ok('sons (erro)',false,e.message);}
  try{X.cod='BOTTR';X.log=[{t:'velho',ts:1,uid:'eu'}];xSomLog();X.log.push({t:'jogou o terreno Forest',ts:2,uid:'eu'},{t:'conjurou X',ts:3,uid:'eu'});xSomLog();ok('xSomLog anda sem erro e avança o ts',XSOM.ts===3,XSOM.ts);}catch(e){ok('xSomLog (erro)',false,e.message);}
- const on0=xSomOn();await xBotao('som');ok('botão Som alterna',xSomOn()!==on0,xSomOn());await xBotao('som');ok('botão Som volta',xSomOn()===on0,xSomOn());
+ /* lote 97: botão Som abre o painel de volume; testado no casos_r97.js */
  ok('página humana (XBOT vazio, som ativo)',!XBOT,XBOT);
  T.R.push('FIM');})();'ok'

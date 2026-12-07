@@ -1,3 +1,11 @@
+## Lote 98 (07/12, PC): jeito novo de testar carta (LER ferramentas-deck/COMO_TESTAR_CARTA.md)
+- Site (index.html) NÃO mudou. Só ferramentas de teste em ferramentas-deck/anexos.
+- **roda.mjs**: roda qualquer casos_*.js em node (PC com Chrome, Deck com Brave via CDP_PORT). `--h` página humana, `--partida` partida real contra o bot (casos_r95), `--ns lista --lote 100` lista de cartas.
+- **casos_oraculo.js**: lê o texto da carta e confere o NÚMERO na mesa (compra, vida, dano, descarte, destruir/exilar/voltar, +N/+N, marcadores, fichas). Provado com o motor sabotado: compra que não compra e dano 1 a menos dão FALHA. Nas 1565 cartas dos decks: 49 OK, 1 FALHA real, 18 PARCIAL, 1497 MANUAL (permanente sem "When ... enters", X, escolha: precisam de caso à mão).
+- **testa_tudo.sh**: casos.lista (7 casos, 235 OK) + oráculo nas 49 do oraculo_ok.txt + barra lote >= 98 sem casos_rNN.js. PASSA/BARRA. Rodar antes de TODO push.
+- casos_r96.js atualizado em 3 linhas (o lote 97 trocou o som: Bolt toca "fogo", XSOMS virou lista, botão abre painel). Não era bug do site.
+- **BUG achado, NÃO corrigido (aguarda o Edigar):** Alchemist's Talent não cria os 2 Tesouros. O fgEfeitos troca "this creature|permanent|artifact|enchantment|land" pelo nome, mas não "this Class" (e provavelmente Case, Room, Vehicle, Equipment), então o ETB não casa com o script do Forge.
+
 ## Lote 97 (05/12, Deck): sons gravados + música de fundo + volume
 - **R97a** troca o bloco de som do lote 96 (do `/*R96b*/` até o listener de pointerdown) por sons gravados CC0 em `som/*.ogg` (créditos em `som/CREDITOS.txt`; Kenney, JaggedStone, artisticdude, rubberduck, Joth, RandomMind no OpenGameArt). `XSOMS` agora é evento → camadas `[arquivo|grupo, vol, velocidade, atraso]`, `XSOMF` = grupos com variações, `xSomToca`. Música `som/musica1.ogg`/`musica2.ogg` alternando (`xMusTick` a cada 1,5 s: só com X.cod no hash, aba visível e depois do 1º toque). Painel 🔊 Som (`xSomBotao`, `#x1-sompn`): Efeitos 35% e Música 20% padrão, `ga_somv`/`ga_musv`. Tirou o clique dos botões. Novos tipos: `fogo` (dano vindo de "resolveu:"), `embaralha`.
 - **R97b** CSS do painel.

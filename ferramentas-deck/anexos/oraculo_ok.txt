@@ -1,0 +1,51 @@
+# cartas aprovadas pelo oráculo (texto x mesa batem). Nenhuma pode piorar: testa_tudo.sh barra.
+# Atualizar com: ./testa_tudo.sh decks && ./testa_tudo.sh grava
+Abundant Growth
+Acidic Slime
+Anguished Unmaking
+Baleful Strix
+Bedevil
+Beetleback Chief
+Boon of the Wish-Giver
+Confounding Conundrum
+Coveted Jewel
+Disenchant
+Dismal Backwater
+Dori, Bearer of Friends
+Dragon Fodder
+Fell the Profane
+Firebender Ascension
+Gift of Paradise
+Gilded Goose
+Glimmerlight
+Goblin Instigator
+Hordeling Outburst
+Infernal Grasp
+Jungle Hollow
+Jwar Isle Refuge
+Kenrith's Transformation
+Khalni Garden
+Krenko's Command
+Krosan Grip
+Lightning Bolt
+Lórien Revealed
+Memnarch, the Warden
+Meteor Golem
+Patron of the Vein
+Putrefy
+Rain of Riches
+Ravenous Chupacabra
+Scoured Barrens
+Shock
+Siege-Gang Commander
+Stalactite Dagger
+Stoke the Flames
+Sudden Shock
+Terminate
+Thought Monitor
+Treasure Cruise
+Unsummon
+Vindicate
+Wedding Invitation
+Witch Enchanter // Witch-Blessed Meadow
+Within Range
