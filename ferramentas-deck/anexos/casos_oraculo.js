@@ -54,6 +54,8 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
   if((m=lo.match(new RegExp(`^(other )?creatures you control get \\+${W}\\/\\+${W}$`,'i'))))return {t:'anthem',n:nm(m[2]),n2:nm(m[3])};
   if((m=lo.match(new RegExp(`^equipped creature gets \\+${W}\\/\\+${W}$`,'i'))))return {t:'equip',n:nm(m[1]),n2:nm(m[2])};
   if(/^equip (?:\{[^}]+\})+$/i.test(lo))return {t:'nada'};
+  /*O107*/if(/^you have no maximum hand size$/.test(lo))return {t:'semmax'};
+  if(/^(?:umbra|totem) armor$/.test(lo))return {t:'nada'};
   /*O106*/if((m=lo.match(/^toxic (\d+)$/)))return {t:'toxic',n:+m[1]};
   if(/^this creature can't be blocked$/.test(lo))return {t:'nbloq'};
   if(/^this creature can't block and can't be blocked$/.test(lo))return {t:'nbloq',nb:1};
@@ -125,6 +127,7 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
    case 'voltaTer':{const d=X.eu.mao.filter(c=>xInfo(c).land).length;if(d!==e.n)err.push(`voltar ${e.n} terreno(s) pra mão: voltou ${d}`);break;}
    case 'kw':{if(!qc){break;}const k=new Set([...xPT(qc).kw].map(x=>String(x).toLowerCase()));const f=e.kw.filter(x=>!k.has(x)&&x!=='prowess'/* prowess o motor lê pelo texto (casos_r101) */);if(f.length)err.push('sem palavra-chave: '+f.join(', ')+' (tem: '+[...k].join(', ')+')');break;}
    case 'mana':{if(!qc)break;const U=a=>{const b=[...[...a].join('')];return e.lista?b.sort().join(''):[...new Set(b)].sort().join('');};const v=U(xManaC(qc)||[]);const w=U(e.cs);const nAdd=(xInfo(qc).tx.match(/^[^\n]*:[^\n]*\bAdd\b/gim)||[]).length;if(v!==w&&nAdd>ex.filter(x=>x.t==='mana').length&&[...new Set([...w])].every(k=>v.includes(k)))nsabe.push(`mana: tem outra linha de Add (motor dá ${v})`);else if(v!==w)err.push(`mana: texto dá ${w}, motor dá ${v||'nada'}`);break;}
+   /*O107*/case 'semmax':{if(qc&&xMaoMax()<100)err.push('sem limite de mão: motor diz '+xMaoMax());break;}
    case 'dor':{if(qc&&!xDorMana(qc))err.push('mana colorida devia dar 1 de dano: motor não lê');break;}
    /*O106*/case 'toxic':{if(qc&&(xInfo(qc).toxic||0)!==e.n)err.push(`toxic ${e.n}: motor leu ${xInfo(qc).toxic||0}`);break;}
    case 'nbloq':{if(!qc)break;if(!(xPT(qc).kw.has('unblockable')||xBlqErr(qc,h)))err.push('não pode ser bloqueada: Hill Giant bloqueia');if(e.nb&&!(xPT(qc).kw.has('nbloq')||xBlqErr(h,qc)))err.push('não pode bloquear: bloqueia o Hill Giant');break;}

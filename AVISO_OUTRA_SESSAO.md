@@ -1,3 +1,8 @@
+## Lote 107 (07/12, PC)
+- Só testes + oráculo (motor já fazia): casos_r107.js (17 OK) cobre Reliquary Tower (xMaoMax), Argothian Enchantress, Foundry Inspector, Zulaport Cutthroat (evento vida para:'*'), Boar Umbra (xUmbra).
+- Oráculo O107: confere "You have no maximum hand size"; "Umbra armor" vira lido.
+- testa_tudo com grava: a última linha é a contagem do oraculo_ok, então o portão do commit é `grep -q "^PASSA"`, não `tail -1`.
+
 ## Lote 106 (07/12, PC)
 - R106a: painland/Talisman (Shivan Reef, Talisman of X, Barbarian Ring...): pagar com a mana colorida tira 1 de vida (xDorMana + xAplica); {C} não dói.
 - Oráculo: confere Toxic N, "can't be blocked", "can't block and can't be blocked", "attacks each combat if able", "doesn't untap" e a dor da painland (antes "não conferido").
