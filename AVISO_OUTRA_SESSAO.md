@@ -1,3 +1,8 @@
+## Lote 108 (07/12, PC)
+- R108a: fgConta lê RememberedLKI$CardPower/Toughness vindo de Destroy com alvo + RememberLKI como Targeted$Card... (Noxious Gearhulk ganhava 0, agora ganha a resistência).
+- R108b: tutor do bot não junta cartas de mesmo nome (Ranger of Eos pegava 1 de 2 Llanowar); só junta com s.dif ("different names").
+- casos_r108.js (24 OK): Gray Merchant, Craterhoof, Filigree Angel, Champion of Dusk, Goblin Ringleader, Ranger of Eos, Elvish Harbinger, Noxious Gearhulk.
+
 ## Lote 107 (07/12, PC)
 - Só testes + oráculo (motor já fazia): casos_r107.js (17 OK) cobre Reliquary Tower (xMaoMax), Argothian Enchantress, Foundry Inspector, Zulaport Cutthroat (evento vida para:'*'), Boar Umbra (xUmbra).
 - Oráculo O107: confere "You have no maximum hand size"; "Umbra armor" vira lido.
