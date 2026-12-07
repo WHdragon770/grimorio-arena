@@ -1,3 +1,9 @@
+## Lote 99 (07/12, PC): Class/Case/Room/Vehicle/Equipment
+- Bug que o oráculo do lote 98 achou: Alchemist's Talent não criava os 2 Tesouros.
+- R99a: fgEfeitos troca "this Class/Case/Room/Vehicle/Equipment/Aura/Spacecraft/Planet/Siege/Battle" pelo nome (antes só creature/permanent/artifact/enchantment/land/Saga).
+- R99b: xEtbTx ("When this X enters") aceita os mesmos tipos.
+- Teste: anexos/casos_r99.js (falha no 98, passa no 99) + Alchemist's Talent no oraculo_ok.txt. testa_tudo.sh: PASSA.
+
 ## Lote 98 (07/12, PC): jeito novo de testar carta (LER ferramentas-deck/COMO_TESTAR_CARTA.md)
 - Site (index.html) NÃO mudou. Só ferramentas de teste em ferramentas-deck/anexos.
 - **roda.mjs**: roda qualquer casos_*.js em node (PC com Chrome, Deck com Brave via CDP_PORT). `--h` página humana, `--partida` partida real contra o bot (casos_r95), `--ns lista --lote 100` lista de cartas.
