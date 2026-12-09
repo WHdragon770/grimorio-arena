@@ -94,6 +94,7 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
    if(i0.land&&!/Add \{|Add (?:one|two|three) mana|Add \w+ mana/i.test(tl)){const B={Plains:'W',Island:'U',Swamp:'B',Mountain:'R',Forest:'G'};const cs=Object.keys(B).filter(k=>new RegExp('\\b'+k+'\\b').test(i0.tipo)).map(k=>B[k]);if(cs.length)ex.push({t:'mana',cs});}
    if(i0.cri&&!/\bget|gets|power|toughness|counter|fabricate|modular|graft|bloodthirst|riot|evolve|amplify|sunburst|devour|unleash|outlast|adapt|\+\d|-\d|\*|enters with|equal to|as long as|base|copy of/i.test(tl)&&!/\*/.test(String(i0.p)+String(i0.t)))ex.push({t:'pt',n:+i0.p,n2:+i0.t});
   }
+  /*ON1 online_oraculo: só exporta o que o oponente tem que sofrer*/if(window.__SOEX){const hx=ex.filter(e=>e.hostil||['encolhe','sacOp','millOp','veneno','vira','desc'].includes(e.t));if(hx.length&&!vago)T.R.push('EX '+n+'\t'+JSON.stringify(hx));continue;}
   const h=T.op('Hill Giant'),g=T.eu('Grizzly Bears');const opA=T.op('Sol Ring'),opE=T.op('Glorious Anthem'),opL=T.op('Forest');T.eu('Forest');const opKs=[h,opA,opE,opL].map(c=>c.k);for(let i=0;i<3;i++)T.op('Wastes','mao');
   const fake=ex.some(e=>e.t==='anula')?{id:xId(),de:'a',tipo:'mag',c:xCarta('Divination'),an:null,al:[],x:0,nm:'Divination',img:''}:null;if(fake)X.sala.pilha.push(fake);const bo0=X.ops.a.bib.length;
   const q=T.eu(n,'mao');for(const k of 'WUBRGC')T.mana(8,k);const hostil=ex.some(e=>e.hostil);
