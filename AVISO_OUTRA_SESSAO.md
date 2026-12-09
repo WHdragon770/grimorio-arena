@@ -1,3 +1,7 @@
+## Lote 113 (09/12, PC)
+- R113a: gatilho "Whenever a <Subtipo> you control deals combat damage to a player" sem a palavra creature (Ingenious Infiltrator: "a Ninja you control") não disparava; o regex do xGatCampo exigia "creature". Agora aceita subtipo e passa pro xFiltro.
+- Oráculo O113: confere custo de Cycling/typecycling/Ninjutsu (xCiclo/xTCiclo/xNinja) e põe a criatura atacando sem bloqueio (xDano) pra testar gatilho de dano de combate. casos_r113.js (4 OK); sem o patch falha 1.
+
 ## Lote 110 (09/12, PC) — reports R0018/R0019
 - R110a (R0018): botão Equipar mostra as variantes do eqV (Brotherhood Regalia: "Equipar {3} · lendária {1}"). O custo cobrado já era o certo ({1} em lendária), só o rótulo mostrava {3}.
 - R110b (R0019): o listener do pub (estado do oponente) agora chama xFimJogo. Antes a vitória só era checada quando a sala mudava; oponente morto pelo pub não mudava a sala e a tela de vitória só aparecia ao recarregar.

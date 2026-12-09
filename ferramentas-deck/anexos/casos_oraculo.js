@@ -21,10 +21,10 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
   [new RegExp(`^ELA deals ${W} damage to target creature(?: or planeswalker)?$`,'i'),m=>({t:'danoC',n:nm(m[1]),hostil:1})],
   [new RegExp(`^each opponent loses ${W} life$`,'i'),m=>({t:'danoJ',n:nm(m[1]),hostil:1})],
   [new RegExp(`^target (?:player|opponent) discards ${W} cards?$`,'i'),m=>({t:'desc',n:nm(m[1]),hostil:1})],
-  [/^destroy target (?:(?:nonland |nonblack |nonartifact |artifact |noncreature )?(?:creature|permanent|artifact|enchantment|land|planeswalker)(?:,? (?:or|and\/or) |, )?)+(?: an opponent controls)?$/i,()=>({t:'destroi',hostil:1})],
+  [/^destroy target (?:(?:nonland |nonblack |nonartifact |artifact |noncreature )?(?:creature|permanent|artifact|enchantment|land|planeswalker)(?:,? (?:or|and\/or) |, )?)+(?: an opponent controls| that player controls)?$/i,()=>({t:'destroi',hostil:1})],
   [new RegExp(`^you lose ${W} life$`,'i'),m=>({t:'perde',n:nm(m[1])})],
   [/^exile target (?:nonland permanent|permanent|creature|artifact|enchantment|creature an opponent controls)$/i,()=>({t:'exila',hostil:1})],
-  [/^return target (?:creature|nonland permanent|creature an opponent controls) to its owner'?s hand$/i,()=>({t:'volta',hostil:1})],
+  [/^return target (?:creature|nonland permanent|creature an opponent controls|creature that player controls) to its owner'?s hand$/i,()=>({t:'volta',hostil:1})],
   [new RegExp(`^target creature gets \\+${W}\\/\\+${W} until end of turn$`,'i'),m=>({t:'pump',n:nm(m[1]),n2:nm(m[2])})],
   [new RegExp(`^put ${W} \\+1\\/\\+1 counters? on target creature(?: you control)?$`,'i'),m=>({t:'mk',n:nm(m[1])})],
   [/^exile target (?:artifact|creature|enchantment|planeswalker|nonland permanent)(?:,? (?:or|and\/or) (?:artifact|creature|enchantment|planeswalker))+$/i,()=>({t:'exila',hostil:1})],
@@ -78,7 +78,7 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
    const tem=m[1]!=null?1:(m[3]?1:2);const pre=nm(m[1]||m[2]);return {t:tem>=pre?'desvirado':'virado'};}
   return null;};
  const frases=(c)=>{const i=xInfo(c);const nome=c.n.split(',')[0];
-  const L=String(i.tx||'').replace(/\([^)]*\)/g,'').split(/\n+/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean).filter(x=>!/^(?:Devoid|Convoke|Delve|Flash|Split second|Storm|Rebound|Improvise|Affinity for \w+|(?:\w+)?cycling(?: \{[^}]+\})+|Flashback(?: \{[^}]+\})+)$/i.test(x)).map(x=>x.split(nome).join('this card'));
+  const L=String(i.tx||'').replace(/\([^)]*\)/g,'').split(/\n+/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean).filter(x=>!/^(?:Devoid|Convoke|Delve|Flash|Split second|Storm|Rebound|Improvise|Affinity for \w+|(?:\w+ )?(?:\w+)?cycling ?(?:\{[^}]+\})+|Flashback ?(?:\{[^}]+\})+|(?:Commander )?Ninjutsu ?(?:\{[^}]+\})+)$/i.test(x)).map(x=>x.split(nome).join('this card'));
   const inst=/Instant|Sorcery/.test(i.tipo||'');let corpo=null;
   if(inst)corpo=L.join(' ');else{const m=L.map(x=>x.match(/^When (?:this [a-z]+|this card) enters(?: the battlefield)?, (.+)$/i)).find(Boolean);corpo=m?m[1]:null;}
   if(!corpo)return {inst,fr:null,L};
@@ -86,7 +86,7 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
  const linha=(n,st,det)=>{T.R.push((st==='FALHA'?'FALHA ':st==='OK'?'OK    ':st.padEnd(6)+' ')+n+(det?' | '+det:''));window.__ORA[n]=st;};
  for(const n of NS){T.reset();try{
   const c0=xCarta(n);const {inst,fr,L}=frases(c0);
-  const ex=[];let vago=false,nsabe=[];
+  const ex=[],cmb=[];let vago=false,nsabe=[];
   if(fr)for(const f of fr){if(/^(this spell can't be countered|it can't be regenerated|they can't be regenerated)$/i.test(f))continue;const r=REG.find(([re])=>re.test(f));if(r){ex.push(r[1](f.match(r[0])));continue;}if(VAGO.test(f)){vago=true;break;}nsabe.push(f);}
   if(inst){
    if(!fr){linha(n,'MANUAL','mágica sem texto pra conferir');continue;}
@@ -95,12 +95,17 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
   }else{
    const i0=xInfo(c0);if(!i0.tipo||i0.tipo==='Card'){linha(n,'FALHA','carta sem dados no banco (tipo "'+i0.tipo+'", sem texto): o jogo trata como carta em branco');continue;}
    if(vago){ex.length=0;nsabe=['ETB com X/escolha/condição'];}
-   for(const x of (L||[])){if(/^When (?:this [a-z]+|this card) enters(?: the battlefield)?, /i.test(x))continue;const r=linhaPerm(x);if(r){if(r.t!=='nada')ex.push(r);if(r.dor)ex.push({t:'dor'});}else nsabe.push(x);}
+   for(const x of (L||[])){if(/^When (?:this [a-z]+|this card) enters(?: the battlefield)?, /i.test(x))continue;/*O113b dano de combate*/{const mc=x.match(/^Whenever (this creature|this card|a creature you control|an? [A-Z]\w+ you control) deals combat damage to a player, (.+)$/i);const qm=mc&&(/^this|^a creature/i.test(mc[1])?(/^a creature/i.test(mc[1])?'g':'q'):(new RegExp('\\b'+mc[1].split(' ')[1]+'\\b').test(xInfo(c0).tipo||'')&&xInfo(c0).cri?'q':null));if(mc&&qm){const fs=fatia(mc[2].replace(/\bthat player\b(?! controls)/gi,'target opponent').replace(/^target opponent loses/i,'each opponent loses'));const rs=fs.map(f=>{const r=REG.find(([re])=>re.test(f));return r&&!VAGO.test(f)?r[1](f.match(r[0])):null;});if(rs.length&&rs.every(Boolean)){cmb.push(...rs.map(r=>Object.assign(r,{cmb:qm})));continue;}}}const r=linhaPerm(x);if(r){if(r.t!=='nada')ex.push(r);if(r.dor)ex.push({t:'dor'});}else nsabe.push(x);}
    const tl=(L||[]).join(' ');
    if(i0.land&&!/Add \{|Add (?:one|two|three) mana|Add \w+ mana/i.test(tl)){const B={Plains:'W',Island:'U',Swamp:'B',Mountain:'R',Forest:'G'};const cs=Object.keys(B).filter(k=>new RegExp('\\b'+k+'\\b').test(i0.tipo)).map(k=>B[k]);if(cs.length)ex.push({t:'mana',cs});}
    if(i0.cri&&!/\bget|gets|power|toughness|counter|fabricate|modular|graft|bloodthirst|riot|evolve|amplify|sunburst|devour|unleash|outlast|adapt|\+\d|-\d|\*|enters with|equal to|as long as|base|copy of/i.test(tl)&&!/\*/.test(String(i0.p)+String(i0.t)))ex.push({t:'pt',n:+i0.p,n2:+i0.t});
   }
-  /*ON1 online_oraculo: só exporta o que o oponente tem que sofrer*/if(window.__SOEX){const hx=ex.filter(e=>e.hostil||['encolhe','sacOp','millOp','veneno','vira','desc','tudo','compraCada','descCada','perdeCada','sacCada'].includes(e.t));if(hx.length&&!vago)T.R.push('EX '+n+'\t'+JSON.stringify(hx));continue;}
+  /*O113b*/if(cmb.length){const EST=['kw','mana','virado','desvirado','anthem','equip','semmax','toxic','nbloq','mustatk','ndesv','ward','pt','cicla','dor','shock'];if(vago||ex.some(e=>!EST.includes(e.t)))nsabe.push('dano de combate junto com outro efeito');else ex.push(...cmb);}
+  /*O113 cycling/ninjutsu: o motor tem que ler o mesmo custo do texto*/{const tx=String(xInfo(c0).tx||'');let m;
+   if((m=tx.match(/^Cycling ((?:\{[^}]+\})+)/m)))ex.push({t:'cicla',v:m[1],f:()=>xCiclo(c0)});
+   if((m=tx.match(/^((?:Basic )?[A-Z][a-z]+)cycling ((?:\{[^}]+\})+)/m))&&m[1]!=='C')ex.push({t:'cicla',v:m[2]+' '+m[1].toLowerCase(),f:()=>{const r=xTCiclo(c0);return r?r.join(' '):'';}});
+   if((m=tx.match(/^(Commander )?Ninjutsu ((?:\{[^}]+\})+)/m)))ex.push({t:'cicla',v:m[2],f:()=>{const r=xNinja(c0);return r?r[0]:'';},nm:'ninjutsu'});}
+  /*ON1 online_oraculo: só exporta o que o oponente tem que sofrer*/if(window.__SOEX){const hx=ex.filter(e=>!e.cmb).filter(e=>e.hostil||['encolhe','sacOp','millOp','veneno','vira','desc','tudo','compraCada','descCada','perdeCada','sacCada'].includes(e.t));if(hx.length&&!vago)T.R.push('EX '+n+'\t'+JSON.stringify(hx));continue;}
   const h=T.op('Hill Giant'),g=T.eu('Grizzly Bears');const opA=T.op('Sol Ring'),opE=T.op('Glorious Anthem'),opL=T.op('Forest');T.eu('Forest');const opKs=[h,opA,opE,opL].map(c=>c.k);for(let i=0;i<3;i++)T.op('Wastes','mao');
   const fake=ex.some(e=>e.t==='anula')?{id:xId(),de:'a',tipo:'mag',c:xCarta('Divination'),an:null,al:[],x:0,nm:'Divination',img:''}:null;if(fake)X.sala.pilha.push(fake);const bo0=X.ops.a.bib.length;
   const q=T.eu(n,'mao');for(const k of 'WUBRGC')T.mana(8,k);const hostil=ex.some(e=>e.hostil);
@@ -109,6 +114,7 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
   if(!inst)await T.pilha(1200);
   const qc=X.eu.campo.find(c=>c.k===q.k);let eqA=null,eqD=null;
   if(qc&&ex.some(e=>e.t==='equip')){eqA=xPT(g);for(const k of 'WUBRGC')T.mana(8,k);await T.equipa(qc,g);eqD=xPT(g);}
+  /*O113b ataca sozinho, sem bloqueio*/{const ce=ex.find(e=>e.cmb);const at=ce&&(ce.cmb==='g'?g:qc);if(at){at.sk=0;at.sick=false;X.sala.vez=xUid();X.sala.fase=3;at.atk=1;at.alv='P:a';try{xDano();}catch(er){LG.push('ERRO combate '+er.message);}await T.pilha(1500);at.atk=0;}}
   const ruins=T.ruins(),err=[];const evs=EV.filter(e=>e&&e.para==='a');
   const somaVida=evs.filter(e=>e.op==='vida').reduce((s,e)=>s+(+e.d||0),0);
   const fichasN=X.eu.campo.filter(c=>c!==g&&c!==q&&c.tok).length;
@@ -132,6 +138,7 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
     if(e.t==='compraCada'){const d=X.eu.mao.length-(m0-1);if(d!==e.n)err.push(`cada jogador compra ${e.n}: eu comprei ${d}`);}
     if(e.t==='perdeCada'){const d=v0-X.eu.vida;if(d!==e.n)err.push(`cada jogador perde ${e.n}: perdi ${d}`);}
     break;}
+   /*O113*/case 'cicla':{const v=e.f();if(v!==e.v)err.push(`${e.nm||'cycling'} ${e.v}: motor leu "${v}"`);break;}
    case 'sacCada':{nsabe.push('cada jogador sacrifica: a parte do oponente vai por mensagem pro cliente dele');break;}
    case 'sacOp':{const es=evs.filter(v=>v.op==='sacr');if(es.length){const n=es.reduce((a,v)=>a+(+v.n||0),0);if(n!==e.n)err.push(`oponente sacrificar ${e.n}: evento pede ${n}`);break;}const d=1-X.ops.a.campo.filter(c=>xInfo(c).cri).length;if(d!==Math.min(e.n,1))err.push(`oponente sacrificar ${e.n}: sacrificou ${d}`);break;}
    case 'millOp':{const es=evs.filter(v=>v.op==='mill');if(es.length){const n=es.reduce((a,v)=>a+(+v.n||0),0);if(n!==e.n)err.push(`oponente moer ${e.n}: evento pede ${n}`);break;}const d=X.ops.a.cem.filter(c=>c.n==='Wastes').length;if(d!==e.n)err.push(`oponente moer ${e.n}: moeu ${d}`);break;}
