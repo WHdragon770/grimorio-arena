@@ -45,6 +45,14 @@ function julga(ex,s,mag){const err=[],conf=[];const naoCampo=n=>!s.campo.some(x=
   case 'anula':if(s.mao.length!==3||!s.cem.includes(mag))err.push(`anular: ${mag} ${s.cem.includes(mag)?'no cemitério':'não foi pro cemitério'}, mão do B ${s.mao.length} (comprou se >3)`);break;
   case 'veneno':if(s.ven!==e.n)err.push(`${e.n} veneno: ficou ${s.ven}`);break;
   case 'vira':if(!(s.hg&&s.hg.tap))err.push('virar: Hill Giant desvirado');break;
+  /*ON3 efeitos em massa: chegam no B por mensagem, não por alvo*/
+  case 'sacCada':if(!naoCampo('Hill Giant')||!s.cem.includes('Hill Giant'))err.push('cada jogador sacrifica: Hill Giant do B não foi pro cemitério');break;
+  case 'tudo':{const zona={destroi:'cem',exila:'exi',volta:'mao'}[e.acao];const fica=opPerm.filter(n=>!e.alvos.includes(n));
+   for(const n of e.alvos)if(!naoCampo(n)||!s[zona].includes(n))err.push(`${e.acao} todos: ${n} do B não foi pra ${zona}`);
+   for(const n of fica)if(naoCampo(n))err.push(`${e.acao} todos: ${n} do B saiu e não devia`);break;}
+  case 'descCada':{const d=3-s.mao.filter(n=>n==='Wastes').length;if(d!==Math.min(e.n,3))err.push(`cada jogador descarta ${e.n}: B descartou ${d}`);break;}
+  case 'compraCada':{const d=5-s.bib;if(d!==e.n)err.push(`cada jogador compra ${e.n}: B comprou ${d}`);break;}
+  case 'perdeCada':if(40-s.vida!==e.n)err.push(`cada jogador perde ${e.n}: B ficou com ${s.vida}`);break;
   default:if(e.hostil)conf.push(`efeito "${e.t}" sem conferência online`);}}
  return {err,conf};}
 try{

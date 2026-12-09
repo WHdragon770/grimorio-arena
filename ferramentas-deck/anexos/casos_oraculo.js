@@ -13,6 +13,7 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
  const nm=s=>s==null?null:/^\d+$/.test(s)?+s:NUM[s.toLowerCase()]??null;
  const W='(a|an|one|two|three|four|five|six|seven|eight|nine|ten|\\d+)';
  // frase -> {tipo, n, alvo} ; null = não sei conferir
+ const TUDO=(n,ti)=>{const T0={'Hill Giant':'creature','Grizzly Bears':'creature','Sol Ring':'artifact','Glorious Anthem':'enchantment','Forest':'land'}[n];if(/nonland/.test(ti)&&T0==='land')return false;if(/nonartifact/.test(ti)&&T0==='artifact')return false;return /permanents/.test(ti)||ti.includes(T0+'s');};
  const REG=[
   [new RegExp(`^(?:you )?draws? ${W} cards?$`,'i'),m=>({t:'compra',n:nm(m[1])})],
   [new RegExp(`^(?:you )?gain ${W} life$`,'i'),m=>({t:'vida',n:nm(m[1])})],
@@ -37,6 +38,11 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
   [new RegExp(`^each player sacrifices ${W} (?:nontoken )?creatures?(?: or planeswalkers?)?(?: of their choice)?$`,'i'),()=>({t:'sacCada'})],
   [/^counter target (?:noncreature |instant or sorcery |instant |sorcery )?spell$/i,()=>({t:'anula',hostil:1})],
   [/^search your library for (?:a|an) card,? put (?:that card|it) into your hand,? then shuffle$/i,()=>({t:'compra',n:1})],
+  /*O112 efeitos em massa*/[/^(destroy|exile) all ((?:nonland |nonartifact )?(?:artifacts|creatures|enchantments|lands|permanents|planeswalkers)(?:(?:,| and|, and) (?:artifacts|creatures|enchantments|lands|planeswalkers))*)( your opponents control)?$/i,m=>({t:'tudo',acao:m[1].toLowerCase()==='destroy'?'destroi':'exila',tipos:m[2].toLowerCase(),soOp:!!m[3],alvos:['Hill Giant','Sol Ring','Glorious Anthem','Forest'].filter(n=>TUDO(n,m[2].toLowerCase()))})],
+  [/^return all ((?:nonland )?(?:artifacts|creatures|enchantments|permanents)) to their owners'? hands$/i,m=>({t:'tudo',acao:'volta',tipos:m[1].toLowerCase(),soOp:false,alvos:['Hill Giant','Sol Ring','Glorious Anthem','Forest'].filter(n=>TUDO(n,m[1].toLowerCase()))})],
+  [new RegExp(`^each player draws ${W} cards?$`,'i'),m=>({t:'compraCada',n:nm(m[1])})],
+  [new RegExp(`^each player discards ${W} cards?$`,'i'),m=>({t:'descCada',n:nm(m[1])})],
+  [new RegExp(`^each player loses ${W} life$`,'i'),m=>({t:'perdeCada',n:nm(m[1])})],
   [new RegExp(`^create ${W} (?:tapped )?(?:\\d+\\/\\d+ )?[\\w ,'-]*?(?:creature )?tokens?(?: with [\\w ,'-]+)?$`,'i'),m=>({t:'ficha',n:nm(m[1])})],
  ];
  const VAGO=/target (?:\w+ )*spell|\bX\b|for each|instead|\bif\b|unless|choose|\bmay\b|kicker|buyback|entwine|overload|rather than|spree|•|then|where|equal to|until your next|copy|cast|search|scry|surveil|look at|reveal|this way/i;
@@ -81,7 +87,7 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
  for(const n of NS){T.reset();try{
   const c0=xCarta(n);const {inst,fr,L}=frases(c0);
   const ex=[];let vago=false,nsabe=[];
-  if(fr)for(const f of fr){if(/^(this spell can't be countered|it can't be regenerated)$/i.test(f))continue;const r=REG.find(([re])=>re.test(f));if(r){ex.push(r[1](f.match(r[0])));continue;}if(VAGO.test(f)){vago=true;break;}nsabe.push(f);}
+  if(fr)for(const f of fr){if(/^(this spell can't be countered|it can't be regenerated|they can't be regenerated)$/i.test(f))continue;const r=REG.find(([re])=>re.test(f));if(r){ex.push(r[1](f.match(r[0])));continue;}if(VAGO.test(f)){vago=true;break;}nsabe.push(f);}
   if(inst){
    if(!fr){linha(n,'MANUAL','mágica sem texto pra conferir');continue;}
    if(vago){linha(n,'MANUAL','texto com X/escolha/condição: '+fr.join('. ').slice(0,120));continue;}
@@ -94,7 +100,7 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
    if(i0.land&&!/Add \{|Add (?:one|two|three) mana|Add \w+ mana/i.test(tl)){const B={Plains:'W',Island:'U',Swamp:'B',Mountain:'R',Forest:'G'};const cs=Object.keys(B).filter(k=>new RegExp('\\b'+k+'\\b').test(i0.tipo)).map(k=>B[k]);if(cs.length)ex.push({t:'mana',cs});}
    if(i0.cri&&!/\bget|gets|power|toughness|counter|fabricate|modular|graft|bloodthirst|riot|evolve|amplify|sunburst|devour|unleash|outlast|adapt|\+\d|-\d|\*|enters with|equal to|as long as|base|copy of/i.test(tl)&&!/\*/.test(String(i0.p)+String(i0.t)))ex.push({t:'pt',n:+i0.p,n2:+i0.t});
   }
-  /*ON1 online_oraculo: só exporta o que o oponente tem que sofrer*/if(window.__SOEX){const hx=ex.filter(e=>e.hostil||['encolhe','sacOp','millOp','veneno','vira','desc'].includes(e.t));if(hx.length&&!vago)T.R.push('EX '+n+'\t'+JSON.stringify(hx));continue;}
+  /*ON1 online_oraculo: só exporta o que o oponente tem que sofrer*/if(window.__SOEX){const hx=ex.filter(e=>e.hostil||['encolhe','sacOp','millOp','veneno','vira','desc','tudo','compraCada','descCada','perdeCada','sacCada'].includes(e.t));if(hx.length&&!vago)T.R.push('EX '+n+'\t'+JSON.stringify(hx));continue;}
   const h=T.op('Hill Giant'),g=T.eu('Grizzly Bears');const opA=T.op('Sol Ring'),opE=T.op('Glorious Anthem'),opL=T.op('Forest');T.eu('Forest');const opKs=[h,opA,opE,opL].map(c=>c.k);for(let i=0;i<3;i++)T.op('Wastes','mao');
   const fake=ex.some(e=>e.t==='anula')?{id:xId(),de:'a',tipo:'mag',c:xCarta('Divination'),an:null,al:[],x:0,nm:'Divination',img:''}:null;if(fake)X.sala.pilha.push(fake);const bo0=X.ops.a.bib.length;
   const q=T.eu(n,'mao');for(const k of 'WUBRGC')T.mana(8,k);const hostil=ex.some(e=>e.hostil);
@@ -119,6 +125,13 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
    case 'pump':{const p=xPT(g);if(p.p-gp0!==e.n||p.t-gt0!==e.n2)err.push(`+${e.n}/+${e.n2}: ficou ${p.p}/${p.t} (era ${gp0}/${gt0})`);break;}
    case 'mk':{const d=((g.mk||{}).P1P1||(g.mk||{})['+1/+1']||0)-mk0;if(d!==e.n)err.push(`${e.n} marcador(es) +1/+1: pôs ${d}`);break;}
    case 'encolhe':{if(evs.some(v=>v.k===h.k&&v.o==='pump'&&v.x&&v.x.p===-e.n&&v.x.t===-e.n2))break;/* pro oponente vai por evento */const vivo=X.ops.a.campo.includes(h);const p=xPT(h);if(vivo&&(3-p.p!==e.n||3-p.t!==e.n2))err.push(`-${e.n}/-${e.n2} no Hill Giant: ficou ${p.p}/${p.t}`);if(!vivo&&e.n2<3)err.push(`-${e.n}/-${e.n2} não mata 3/3, mas Hill Giant saiu do campo`);break;}
+   /*O112 massa: meu lado na mesa + mensagem pro oponente (para a/*); o online confere o outro cliente*/case 'tudo':case 'compraCada':case 'descCada':case 'perdeCada':{
+    const msg=EV.filter(v=>v&&(v.para==='a'||v.para==='*'));if(!msg.length&&!(e.t==='tudo'&&e.alvos.length===0))err.push(e.t+': nenhuma mensagem pro oponente');
+    if(e.t==='tudo'&&!e.soOp){const z={destroi:'cem',exila:'exi',volta:'mao'}[e.acao];for(const [c,n] of [[g,'Grizzly Bears'],[X.eu.campo.find(c=>c.n==='Forest')||X.eu[z].find(c=>c.n==='Forest'),'Forest']]){const deve=TUDO(n,e.tipos),fora=!X.eu.campo.some(c=>c.n===n);if(deve&&!fora)err.push(`${e.acao} todos: meu ${n} ficou no campo`);if(!deve&&fora)err.push(`${e.acao} todos: meu ${n} saiu e não devia`);}}
+    if(e.t==='tudo'&&e.soOp&&!X.eu.campo.includes(g))err.push('só do oponente: meu Grizzly saiu');
+    if(e.t==='compraCada'){const d=X.eu.mao.length-(m0-1);if(d!==e.n)err.push(`cada jogador compra ${e.n}: eu comprei ${d}`);}
+    if(e.t==='perdeCada'){const d=v0-X.eu.vida;if(d!==e.n)err.push(`cada jogador perde ${e.n}: perdi ${d}`);}
+    break;}
    case 'sacCada':{nsabe.push('cada jogador sacrifica: a parte do oponente vai por mensagem pro cliente dele');break;}
    case 'sacOp':{const es=evs.filter(v=>v.op==='sacr');if(es.length){const n=es.reduce((a,v)=>a+(+v.n||0),0);if(n!==e.n)err.push(`oponente sacrificar ${e.n}: evento pede ${n}`);break;}const d=1-X.ops.a.campo.filter(c=>xInfo(c).cri).length;if(d!==Math.min(e.n,1))err.push(`oponente sacrificar ${e.n}: sacrificou ${d}`);break;}
    case 'millOp':{const es=evs.filter(v=>v.op==='mill');if(es.length){const n=es.reduce((a,v)=>a+(+v.n||0),0);if(n!==e.n)err.push(`oponente moer ${e.n}: evento pede ${n}`);break;}const d=X.ops.a.cem.filter(c=>c.n==='Wastes').length;if(d!==e.n)err.push(`oponente moer ${e.n}: moeu ${d}`);break;}
