@@ -38,6 +38,10 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
   [new RegExp(`^each player sacrifices ${W} (?:nontoken )?creatures?(?: or planeswalkers?)?(?: of their choice)?$`,'i'),()=>({t:'sacCada'})],
   [/^counter target (?:noncreature |instant or sorcery |instant |sorcery )?spell$/i,()=>({t:'anula',hostil:1})],
   [/^search your library for (?:a|an) card,? put (?:that card|it) into your hand,? then shuffle$/i,()=>({t:'compra',n:1})],
+  /*O114 tutor por tipo e vidência*/[/^(?:you may )?search your library for (a|an|up to (?:one|two|three)) ((?:basic |non)?[A-Za-z]+) cards?(?: with mana value (\d+)(?: or (\d+))?( or less| or greater)?)?,? reveal (?:it|them|that card|those cards),?(?: and)? put (?:it|them|that card|those cards) into your hand,? then shuffle$/i,m=>({t:'tutor',n:/up to/i.test(m[1])?nm(m[1].split(' ')[2]):1,tipo:m[2],mv:m[3]!=null?[+m[3],m[4]!=null?+m[4]:null,(m[5]||'').trim()]:null})],
+  [new RegExp(`^scry ${W}$`,'i'),m=>({t:'scry',n:nm(m[1])})],
+  /*O114b tutor pro campo / pro topo*/[/^(?:you may )?search your library for (a|an|up to (?:one|two|three)) ((?:basic )?[A-Za-z]+) cards?,? put (?:it|them|that card|those cards) onto the battlefield( tapped)?,? then shuffle$/i,m=>({t:'tutor',n:/up to/i.test(m[1])?nm(m[1].split(' ')[2]):1,tipo:m[2],mv:null,z:'campo',tap:!!m[3]})],
+  [/^(?:you may )?search your library for (?:a|an) ((?:basic )?[A-Za-z]+) card,? reveal it,? then shuffle and put that card on top$/i,m=>({t:'tutor',n:1,tipo:m[1],mv:null,z:'topo'})],
   /*O112 efeitos em massa*/[/^(destroy|exile) all ((?:nonland |nonartifact )?(?:artifacts|creatures|enchantments|lands|permanents|planeswalkers)(?:(?:,| and|, and) (?:artifacts|creatures|enchantments|lands|planeswalkers))*)( your opponents control)?$/i,m=>({t:'tudo',acao:m[1].toLowerCase()==='destroy'?'destroi':'exila',tipos:m[2].toLowerCase(),soOp:!!m[3],alvos:['Hill Giant','Sol Ring','Glorious Anthem','Forest'].filter(n=>TUDO(n,m[2].toLowerCase()))})],
   [/^return all ((?:nonland )?(?:artifacts|creatures|enchantments|permanents)) to their owners'? hands$/i,m=>({t:'tudo',acao:'volta',tipos:m[1].toLowerCase(),soOp:false,alvos:['Hill Giant','Sol Ring','Glorious Anthem','Forest'].filter(n=>TUDO(n,m[1].toLowerCase()))})],
   [new RegExp(`^each player draws ${W} cards?$`,'i'),m=>({t:'compraCada',n:nm(m[1])})],
@@ -108,7 +112,7 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
   /*ON1 online_oraculo: só exporta o que o oponente tem que sofrer*/if(window.__SOEX){const hx=ex.filter(e=>!e.cmb).filter(e=>e.hostil||['encolhe','sacOp','millOp','veneno','vira','desc','tudo','compraCada','descCada','perdeCada','sacCada'].includes(e.t));if(hx.length&&!vago)T.R.push('EX '+n+'\t'+JSON.stringify(hx));continue;}
   const h=T.op('Hill Giant'),g=T.eu('Grizzly Bears');const opA=T.op('Sol Ring'),opE=T.op('Glorious Anthem'),opL=T.op('Forest');T.eu('Forest');const opKs=[h,opA,opE,opL].map(c=>c.k);for(let i=0;i<3;i++)T.op('Wastes','mao');
   const fake=ex.some(e=>e.t==='anula')?{id:xId(),de:'a',tipo:'mag',c:xCarta('Divination'),an:null,al:[],x:0,nm:'Divination',img:''}:null;if(fake)X.sala.pilha.push(fake);const bo0=X.ops.a.bib.length;
-  const q=T.eu(n,'mao');for(const k of 'WUBRGC')T.mana(8,k);const hostil=ex.some(e=>e.hostil);
+  /*O114*/if(ex.some(e=>e.t==='tutor'))for(const nb of ['Wastes','Hill Giant','Glorious Anthem','Sol Ring','Mind Stone',"Commander's Sphere",'Hedron Archive','Wurmcoil Engine','Llanowar Elves','Goblin Ringleader','Forest','Grizzly Bears','Wastes'])T.eu(nb,'bib');const mh0=new Set(X.eu.mao),cpS0=new Set(X.eu.campo);const q=T.eu(n,'mao');for(const k of 'WUBRGC')T.mana(8,k);const hostil=ex.some(e=>e.hostil);
   const m0=X.eu.mao.length,v0=X.eu.vida,cp0=X.eu.campo.length,gp0=xPT(g).p,gt0=xPT(g).t,mk0=((g.mk||{}).P1P1||0);
   await T.conj(q,(t,l)=>hostil?(l.find(x=>x.st&&fake&&x.st.id===fake.id)||l.find(x=>x.jog==='a')||l.find(x=>x.c===h)||l.find(x=>x.c&&opKs.includes(x.c.k))||l[0]):(l.find(x=>x.c===g)||l[0]));
   if(!inst)await T.pilha(1200);
@@ -121,6 +125,8 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
   {const ms=ex.filter(e=>e.t==='mana');if(ms.length>1){const j=ex.indexOf(ms[0]);ex.splice(0,ex.length,...ex.filter(e=>e.t!=='mana'));ex.splice(j,0,{t:'mana',cs:ms.flatMap(e=>[...e.cs])});}}
   for(const kw of ex.filter(e=>e.t==='kw'))if(kw.kw.includes('ward')){kw.kw=kw.kw.filter(x=>x!=='ward');ex.push({t:'ward'});}
   for(const e of ex){switch(e.t){
+   /*O114*/case 'tutor':{const nv=e.z==='campo'?X.eu.campo.filter(c=>!cpS0.has(c)&&c!==q&&c.n!==n):e.z==='topo'?X.eu.bib.slice(0,1).filter(c=>c.n!=='Wastes'):X.eu.mao.filter(c=>!mh0.has(c)&&c!==q);if(e.z==='campo'&&nv.some(c=>!!c.tap!==e.tap))err.push(`entrou ${e.tap?'desvirado':'virado'}: `+nv.map(c=>c.n));const ok1=c=>{const i=xInfo(c),tp=String(i.tipo||''),v=xMVc(c);const tw=e.tipo.toLowerCase().split(' ');if(!tw.every(w=>w.startsWith('non')?!new RegExp('\\b'+w.slice(3),'i').test(tp):new RegExp('\\b'+w+'\\b','i').test(tp)))return false;if(!e.mv)return true;const [a,b2,o]=e.mv;return o==='or less'?v<=a:o==='or greater'?v>=a:(v===a||v===b2);};if(nv.length<1||nv.length>e.n||!nv.every(ok1))err.push(`buscar ${e.n} ${e.tipo}${e.mv?' vm '+e.mv.filter(x=>x!=null).join(' '):''}: veio ${nv.map(c=>c.n+'('+xMVc(c)+')').join(',')||'nada'}`);break;}
+   case 'scry':{if(!LG.some(l=>new RegExp('vidência '+e.n+'\\b').test(l)))err.push(`vidência ${e.n} não apareceu no log`);break;}
    case 'compra':{const d=X.eu.mao.length-(m0-1);if(d!==e.n)err.push(`comprar ${e.n}: comprou ${d}`);break;}
    case 'vida':{const d=X.eu.vida-v0;if(d<e.n)err.push(`ganhar ${e.n} de vida: ganhou ${d}`);break;}
    case 'danoJ':{if(somaVida!==-e.n)err.push(`${e.n} no oponente: evento de vida ${somaVida}`);break;}
