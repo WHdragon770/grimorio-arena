@@ -5762,7 +5762,7 @@ async function ctClique(e){const b=e.target.closest('button');if(!b)return;
   const l=$('#b-meus');if(l){const a=document.createElement('p');a.id='ct-aviso';a.className='nota ct-aviso';l.before(a);}
   document.addEventListener('click',e=>{if(e.target.closest('[data-ctabre]'))ctAbre();});ctBotao();
   if(!GA_FB)return;
-  ctSDK().then(()=>{firebase.initializeApp(GA_FB);CT.auth=firebase.auth();CT.db=firebase.firestore();CT.auth.getRedirectResult().catch(()=>{});
+  ctSDK().then(()=>{firebase.initializeApp(GA_FB);CT.auth=firebase.auth();CT.db=firebase.firestore();/*ON2 campo undefined (ex.: mana da ficha do Pongify) derrubava o update da sala e travava os eventos*/try{CT.db.settings({ignoreUndefinedProperties:true});}catch(e){}CT.auth.getRedirectResult().catch(()=>{});
     CT.auth.onAuthStateChanged(ctMuda);if($('#ct-dlg')&&$('#ct-dlg').open)ctPinta('');}).catch(()=>{CT.estado='não carregou o login (sem internet?)';ctBotao();});})();
 
 /* fg.js: lê o script real da carta (Forge, GPL-3, github.com/Card-Forge/forge) e diz ao X1

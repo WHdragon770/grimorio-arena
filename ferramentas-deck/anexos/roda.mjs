@@ -4,13 +4,14 @@
 //   --partida  começa uma partida de verdade contra o bot, espera a minha vez e roda o caso direto (sem base.js), ex.: casos_r95.js
 //   --lote N   com --ns, recarrega a página a cada N cartas (padrão 100, não estoura a memória)
 //   --saida F  grava todas as linhas em F (com --ns o terminal só mostra FALHA)
+//   --soex     liga window.__SOEX (casos_oraculo.js só exporta 'EX nome\tjson' das cartas que mexem no oponente, entrada do online_oraculo.mjs)
 //   --ns F     lista de cartas (1 por linha, # = comentário) vira window.__NS antes do caso (usado pelo casos_oraculo.js)
 //   CDP_PORT   porta do navegador (padrão 9335). Se não tiver navegador nela, abre um headless (Chrome/Brave/Chromium).
 // Saída: as linhas OK/FALHA de cada caso + "RESUMO casos=N ok=N falha=N". Código de saída 1 se tiver FALHA, ERRO JS ou caso sem FIM.
 import fs from 'node:fs';import path from 'node:path';import {spawn} from 'node:child_process';import os from 'node:os';import {fileURLToPath} from 'node:url';
 const D=path.dirname(fileURLToPath(import.meta.url));
-const A=process.argv.slice(2);let H=false,PT=false,NS=null,W=150,LT=100,SAI=null;const CS=[];let U=null;
-for(let i=0;i<A.length;i++){if(A[i]==='--h')H=true;else if(A[i]==='--partida'){PT=true;H=true;}else if(A[i]==='--ns')NS=A[++i];else if(A[i]==='--espera')W=+A[++i];else if(A[i]==='--lote')LT=+A[++i];else if(A[i]==='--saida')SAI=A[++i];else if(!U)U=A[i].replace(/\/$/,'');else CS.push(A[i]);}
+const A=process.argv.slice(2);let SOEX=false,H=false,PT=false,NS=null,W=150,LT=100,SAI=null;const CS=[];let U=null;
+for(let i=0;i<A.length;i++){if(A[i]==='--h')H=true;else if(A[i]==='--partida'){PT=true;H=true;}else if(A[i]==='--ns')NS=A[++i];else if(A[i]==='--espera')W=+A[++i];else if(A[i]==='--lote')LT=+A[++i];else if(A[i]==='--saida')SAI=A[++i];else if(A[i]==='--soex')SOEX=true;else if(!U)U=A[i].replace(/\/$/,'');else CS.push(A[i]);}
 if(!U||!CS.length){console.log('uso: node roda.mjs URL casos.js [...] [--h] [--ns lista.txt]');process.exit(2);}
 const P=+(process.env.CDP_PORT||9335);const sl=ms=>new Promise(r=>setTimeout(r,ms));
 const ler=f=>fs.readFileSync(fs.existsSync(f)?f:path.join(D,f),'utf8');
@@ -39,7 +40,7 @@ for(const [c,ns] of JOBS){errs.length=0;
   for(let i=0;i<60;i++){if(await ev("!!(X.sala&&X.sala.vez===xUid()&&!(X.sala.pilha||[]).length)"))break;await sl(1000);}
   r=String(await ev(ler(c))||'');}
  else{const b=await ev(ler('base.js'));if(b!=='base ok'){console.log(`FALHA ${c}: base.js não carregou | ${b}`);fa++;continue;}
- if(ns)await ev('window.__NS='+JSON.stringify(ns));
+ if(ns)await ev('window.__NS='+JSON.stringify(ns));if(SOEX)await ev('window.__SOEX=1');
  await ev(ler(c));
  for(let i=0;i<(ns?Math.max(W,ns.length*6):W)/3;i++){await sl(3000);r=await ev("window.__R.join('\\n')")||'';if(/^FIM/m.test(r))break;}}
  const L=r.split('\n').filter(Boolean);const o=L.filter(x=>x.startsWith('OK')).length,f=L.filter(x=>x.startsWith('FALHA')).length;ok+=o;fa+=f;

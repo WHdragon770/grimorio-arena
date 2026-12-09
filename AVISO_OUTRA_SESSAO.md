@@ -795,3 +795,7 @@ Botão 🐞 Reportar ao lado do Histórico (lateral + topo). Salva .txt com nota
 ## Lote 95 (05/12)
 - **R95a-c** brilho azul (classe `x1-podeJ`) nas cartas da mão que dá pra jogar agora, igual o Arena. `xJogavel(c)` usa o mesmo caminho do xConjura: xPode/lampejo/Abeyance/fgEstNao, terreno do turno (xTerMax), fgReduz (redutores do campo, emblemas e da própria carta), afinidade, delve, convocar, "You may pay ... rather than", omni/gratisMao/cuAlt, More Than Meets the Eye, verso de MDFC/aventura, alt:/dash/warp do xOpcoes; vida pro phyrexiano. `xJogaBrilho` roda no fim do xCbUI (mesmo lugar do brilho do comandante), com X.__mudo=1 pra não soltar ⚠ do fgReduz. Bot não calcula.
 - Teste: ferramentas-deck/anexos/casos_r95.js (partida real contra o bot, minha vez): 27 OK. Custos alternativos que não são mana (Fireblast, Force of Will) não brilham porque o motor ainda não conjura por eles.
+
+## Lote 111 (09/12): oráculo online
+- **ON1** `casos_oraculo.js` com `--soex` (roda.mjs) exporta `EX nome\tjson` das cartas que mexem no oponente; `anexos/online_oraculo.mjs` joga cada uma numa partida online real (2 Chrome headless, contas descartáveis) e confere o estado REAL do outro cliente. 45/45 OK.
+- **ON2** bug real: evento com campo `undefined` (mana da ficha Ape do Pongify/Rapid Hybridization) fazia o Firestore recusar o update da sala inteiro; o destruir não chegava e os eventos seguintes travavam. `CT.db.settings({ignoreUndefinedProperties:true})` no ctSDK. Provado: falhava no site publicado, passa no local.

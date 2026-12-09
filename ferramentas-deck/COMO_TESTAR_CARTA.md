@@ -52,6 +52,16 @@ node roda.mjs http://127.0.0.1:8768 casos_oraculo.js --ns minhas.txt   # orácul
 
 Servidor: `python3 -m http.server 8768 -d <raiz do repo> & sv=$!` e no fim `kill $sv` (nunca pkill, tem outras sessões).
 
+## Oráculo online (partida real, 2 jogadores)
+
+O oráculo normal roda contra o bot no mesmo navegador: o oponente é cópia local. O online confere o que o OUTRO cliente recebe pelo Firestore.
+
+1. Lista: `node roda.mjs URL casos_oraculo.js --soex --ns oraculo_ok.txt --lote 100 --saida ex.txt` (linhas `EX nome\tjson`, só cartas que mexem no oponente).
+2. Teste: `node.exe anexos/online_oraculo.mjs ex.txt saida.txt [progresso.txt] [URL]` (URL padrão = site publicado; pra testar antes do push use `http://localhost:PORTA/index.html`). 2 Chrome headless (9353/9354), contas descartáveis apagadas no fim. B fica com Hill Giant (4/4 pelo Anthem), Sol Ring, Glorious Anthem, Forest, 3 Wastes na mão, 5 no grimório; A conjura mirando o B; anular = B conjura Divination no turno dele e o A responde.
+3. Confere o estado REAL do B (vida, veneno, mão, campo, cemitério, exílio, virado, P/T). FALHA traz logA/logB.
+
+Pegadinha achada assim (ON2): evento com campo `undefined` (mana da ficha do Pongify) fazia o Firestore recusar o update inteiro e a sala parava de mandar eventos. Corrigido com `ignoreUndefinedProperties`.
+
 ## O que nenhum teste garante
 
 O oráculo cobre os efeitos simples e fixos. Carta com escolha, X ou condição só fica garantida pelo caso escrito à mão. Por isso o report do jogador (🐞) sempre vira caso na `casos.lista`: o mesmo bug não volta nunca mais sem barrar o push.
