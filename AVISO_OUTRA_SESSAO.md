@@ -1,3 +1,9 @@
+## Lote 110 (09/12, PC) — reports R0018/R0019
+- R110a (R0018): botão Equipar mostra as variantes do eqV (Brotherhood Regalia: "Equipar {3} · lendária {1}"). O custo cobrado já era o certo ({1} em lendária), só o rótulo mostrava {3}.
+- R110b (R0019): o listener do pub (estado do oponente) agora chama xFimJogo. Antes a vitória só era checada quando a sala mudava; oponente morto pelo pub não mudava a sala e a tela de vitória só aparecia ao recarregar.
+- R110c (R0019): Revanche no online. xRevanche cria sala nova, grava rev/revDe na sala velha e entra; o outro recebe aviso (xRevAviso no snapshot da sala) e o mesmo botão vira "Entrar na revanche". Bot continua "Jogar de novo".
+- casos_r110.js (modo partida, 10 OK); a versão 9df9e68 falha 4.
+
 ## Lote 109 (07/12, PC)
 - Só testes (motor já fazia): casos_r109.js (28 OK) cobre Goblin Recruiter, Farhaven Elf, Animate Dead, Bojuka Bog (evento zonas cem→exi), Herald of the Pantheon, Sea Gate Restoration, Kami of Transience, Butcher of Malakir, Grand Abolisher, Plundering Barbarian.
 
