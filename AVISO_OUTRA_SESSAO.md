@@ -810,3 +810,10 @@ Botão 🐞 Reportar ao lado do Histórico (lateral + topo). Salva .txt com nota
 - O116 oráculo: gatilho de manutenção/fim do turno + surveil + "this X deals N damage to you".
 - patch_x1_116: disparo virou xGatManut()/xGatFimT() com tp = eu (Forge TriggeredPlayer). Antes Deadpool/Sandwurm Convergence não faziam nada. casos_r116.js na casos.lista.
 - Lacunas vistas (não barram): Generated Horizons (ficha de terreno CopyPermanent DefinedName), Herald of Torment (bestow sem +3/+3), Doctor Doom/Jiang Yanggu (ficha com nome), Doomsday Excruciator (RepeatEach), Fatal Attraction (dano da aura).
+
+## Lote 117: reports R0020 a R0023 (10/12, sessão do PC)
+- R0020: o bot, sem criatura própria, mirava aura/magia "boa" na criatura do jogador (Boar Umbra no Stangg). Agora o xEscolhe do bot devolve '' e não conjura. O do bot fica em window.xEscolheBot (o base.js troca o xEscolhe).
+- R0021: descarte pago no "you may discard" (pagaK desc/descR, ex. Cool but Rude) não chamava xDescartou (Ivora, Classe nível 2). Library of Leng: xLeng() pergunta e põe o descartado no topo do grimório (descarte por efeito, não custo de conjurar).
+- R0022: Classe de verdade. c.cl (padrão 1), xClTx corta o texto acima do nível, botão "⬆ Subir pra nível N" (xClasse paga, sobe e dispara "When this Class becomes level N"). fgPartes lê os K "Class:N:custo:AddTrigger$ X" do Forge.
+- R0023: ⏩ no Final do oponente agora para na MINHA Principal 1 (antes ia até o meu Final e pulava o turno). Report (xRepEstado) mostra a masmorra.
+- Teste: roda.mjs no node.exe precisa de WSLENV=CDP_PORT, senão cai no Chrome padrão (9335) de outra rodada e mistura saída.
