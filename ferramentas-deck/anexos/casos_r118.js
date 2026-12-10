@@ -1,0 +1,27 @@
+// casos_r118.js: lote 118. Dano no "enchanted creature" (Fatal Attraction), ficha cópia por nome (Generated Horizons, CopyPermanent DefinedName), ficha Doombot (Doctor Doom).
+(async()=>{const {ok,LG,EV}=T;
+ await T.ini(['Fatal Attraction','Generated Horizons','Doctor Doom','Hill Giant','Grizzly Bears','Forest','Wastes']);
+ const caso=async(n,f)=>{T.reset();for(const k of 'WUBRGC')X.eu.pool[k]=9;try{await f();}catch(e){ok(n+' (erro)',false,e.message+' '+String(e.stack).split('\n')[1]);}T.fecha(n);};
+ const upk=async()=>{X.sala.vez=xUid();xGatManut();await T.pilha(1200);};
+ await caso('Fatal Attraction no Hill Giant do oponente',async()=>{const h=T.op('Hill Giant'),v0=X.ops.a.vida,q=T.eu('Fatal Attraction','mao');
+   await T.conj(q,(t,l)=>l.find(x=>x.c&&x.c.k===h.k)||l[0]);await T.pilha(1200);
+   const fa=X.eu.campo.find(c=>c.n==='Fatal Attraction');ok('aura ficou no Hill Giant',fa&&fa.an===h.k,fa&&fa.an);
+   const d=EV.filter(v=>v.k===h.k&&v.o==='dano').map(v=>v.n);
+   ok('ETB: 2 de dano no Hill Giant (evento)',d.length===1&&d[0]===2,JSON.stringify(EV).slice(0,300)+' LG: '+LG.slice(-3).join(' / '));
+   ok('oponente não perdeu vida',X.ops.a.vida===v0&&!EV.some(v=>v.op==='vida'),X.ops.a.vida+' '+JSON.stringify(EV.filter(v=>v.op==='vida')));
+   EV.length=0;await upk();const d2=EV.filter(v=>v.k===h.k&&v.o==='dano').map(v=>v.n);
+   ok('manutenção: 4 de dano no Hill Giant',d2.length===1&&d2[0]===4,JSON.stringify(EV).slice(0,300)+' LG: '+LG.slice(-3).join(' / '));});
+ await caso('Fatal Attraction na minha criatura (caso de não ir pro jogador)',async()=>{const g=T.eu('Hill Giant'),q=T.eu('Fatal Attraction','mao');
+   await T.conj(q,(t,l)=>l.find(x=>x.c&&x.c.k===g.k)||l[0]);await T.pilha(1200);
+   ok('meu Hill Giant tomou 2',(g.dn||0)===2,'dn='+g.dn+' LG: '+LG.slice(-3).join(' / '));ok('nenhum jogador perdeu vida',X.eu.vida===40&&X.ops.a.vida===40,X.eu.vida+'/'+X.ops.a.vida);});
+ await caso('Generated Horizons cria ficha Forest na manutenção',async()=>{T.eu('Generated Horizons');const n0=X.eu.campo.length;await upk();
+   const f=X.eu.campo.filter(c=>c.tok&&c.n==='Forest');ok('1 ficha Forest',f.length===1&&X.eu.campo.length-n0===1,X.eu.campo.map(c=>c.n).join(',')+' LG: '+LG.slice(-3).join(' / '));
+   ok('ficha Forest é terreno',f[0]&&/Land/.test(xInfo(f[0]).tipo||''),f[0]&&JSON.stringify(xInfo(f[0]).tipo));});
+ await caso('Generated Horizons não dispara no fim do turno',async()=>{T.eu('Generated Horizons');const n0=X.eu.campo.length;X.sala.vez=xUid();xGatFimT();await T.pilha(1200);
+   ok('sem ficha no fim do turno',X.eu.campo.length===n0,X.eu.campo.map(c=>c.n).join(','));});
+ await caso('Doctor Doom cria 2 Doombot 3/3 artefato',async()=>{const q=T.eu('Doctor Doom','mao');await T.conj(q);await T.pilha(1200);
+   const d=X.eu.campo.filter(c=>c.tok&&/Doombot/.test(c.n));ok('2 fichas Doombot',d.length===2,X.eu.campo.map(c=>c.n).join(',')+' LG: '+LG.slice(-3).join(' / '));
+   ok('Doombot 3/3',d.length&&xPT(d[0]).p===3&&xPT(d[0]).t===3,d.length&&JSON.stringify(xPT(d[0])));
+   ok('Doombot é artefato (Doom fica indestrutível)',d.length&&xInfo(d[0]).art,d.length&&JSON.stringify(xInfo(d[0])).slice(0,200));});
+ T.R.push('FIM');
+})();

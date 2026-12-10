@@ -817,3 +817,10 @@ Botão 🐞 Reportar ao lado do Histórico (lateral + topo). Salva .txt com nota
 - R0022: Classe de verdade. c.cl (padrão 1), xClTx corta o texto acima do nível, botão "⬆ Subir pra nível N" (xClasse paga, sobe e dispara "When this Class becomes level N"). fgPartes lê os K "Class:N:custo:AddTrigger$ X" do Forge.
 - R0023: ⏩ no Final do oponente agora para na MINHA Principal 1 (antes ia até o meu Final e pulava o turno). Report (xRepEstado) mostra a masmorra.
 - Teste: roda.mjs no node.exe precisa de WSLENV=CDP_PORT, senão cai no Chrome padrão (9335) de outra rodada e mistura saída.
+
+## Lote 118: lacunas Forge (10/12, sessão do PC, noite)
+- DealDamage Defined$ Enchanted/Equipped vira {op:'dano',anx:1}: dano na criatura anexada (Fatal Attraction). Sem criatura anexada não cai mais no jogador.
+- CopyPermanent DefinedName$ cria ficha cópia pelo nome (copiaP com nome, Generated Horizons faz Forest).
+- FGTK2 doombot (Doctor Doom): 3/3 artefato. Campo 6 do FGTK2 = artefato (art:1).
+- Oráculo: carta com Bestow concede no Grizzly pra conferir o "Enchanted creature gets" (O118); aura que dá dano na encantada mira o Hill Giant.
+- casos_r118.js: antes 5 OK / 12 FALHA no 2c479b9, agora 17 OK.
