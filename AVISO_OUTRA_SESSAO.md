@@ -803,3 +803,10 @@ Botão 🐞 Reportar ao lado do Histórico (lateral + topo). Salva .txt com nota
 ## Lote 111 (09/12): oráculo online
 - **ON1** `casos_oraculo.js` com `--soex` (roda.mjs) exporta `EX nome\tjson` das cartas que mexem no oponente; `anexos/online_oraculo.mjs` joga cada uma numa partida online real (2 Chrome headless, contas descartáveis) e confere o estado REAL do outro cliente. 45/45 OK.
 - **ON2** bug real: evento com campo `undefined` (mana da ficha Ape do Pongify/Rapid Hybridization) fazia o Firestore recusar o update da sala inteiro; o destruir não chegava e os eventos seguintes travavam. `CT.db.settings({ignoreUndefinedProperties:true})` no ctSDK. Provado: falhava no site publicado, passa no local.
+
+## Lote 115/116 (10/12, sessão do PC)
+- Online: as 67 cartas do oraculo_ok que mexem no oponente rodadas na partida real (2 Chrome): 67/67 OK.
+- O115 oráculo: checkland/fastland/"N or more other Islands" (13 cartas, os 2 lados conferidos).
+- O116 oráculo: gatilho de manutenção/fim do turno + surveil + "this X deals N damage to you".
+- patch_x1_116: disparo virou xGatManut()/xGatFimT() com tp = eu (Forge TriggeredPlayer). Antes Deadpool/Sandwurm Convergence não faziam nada. casos_r116.js na casos.lista.
+- Lacunas vistas (não barram): Generated Horizons (ficha de terreno CopyPermanent DefinedName), Herald of Torment (bestow sem +3/+3), Doctor Doom/Jiang Yanggu (ficha com nome), Doomsday Excruciator (RepeatEach), Fatal Attraction (dano da aura).

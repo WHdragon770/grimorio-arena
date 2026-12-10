@@ -15,6 +15,7 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
  // frase -> {tipo, n, alvo} ; null = não sei conferir
  const TUDO=(n,ti)=>{const T0={'Hill Giant':'creature','Grizzly Bears':'creature','Sol Ring':'artifact','Glorious Anthem':'enchantment','Forest':'land'}[n];if(/nonland/.test(ti)&&T0==='land')return false;if(/nonartifact/.test(ti)&&T0==='artifact')return false;return /permanents/.test(ti)||ti.includes(T0+'s');};
  const REG=[
+  /*O116*/[new RegExp(`^(?:ELA|this (?:creature|enchantment|artifact|card|land)) deals ${W} damage to you$`,'i'),m=>({t:'perde',n:nm(m[1])})],
   [new RegExp(`^(?:you )?draws? ${W} cards?$`,'i'),m=>({t:'compra',n:nm(m[1])})],
   [new RegExp(`^(?:you )?gain ${W} life$`,'i'),m=>({t:'vida',n:nm(m[1])})],
   [new RegExp(`^ELA deals ${W} damage to (any target|target player or planeswalker|target opponent|target player|each opponent)$`,'i'),m=>({t:'danoJ',n:nm(m[1]),hostil:1})],
@@ -40,6 +41,7 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
   [/^search your library for (?:a|an) card,? put (?:that card|it) into your hand,? then shuffle$/i,()=>({t:'compra',n:1})],
   /*O114 tutor por tipo e vidência*/[/^(?:you may )?search your library for (a|an|up to (?:one|two|three)) ((?:basic |non)?[A-Za-z]+) cards?(?: with mana value (\d+)(?: or (\d+))?( or less| or greater)?)?,? reveal (?:it|them|that card|those cards),?(?: and)? put (?:it|them|that card|those cards) into your hand,? then shuffle$/i,m=>({t:'tutor',n:/up to/i.test(m[1])?nm(m[1].split(' ')[2]):1,tipo:m[2],mv:m[3]!=null?[+m[3],m[4]!=null?+m[4]:null,(m[5]||'').trim()]:null})],
   [new RegExp(`^scry ${W}$`,'i'),m=>({t:'scry',n:nm(m[1])})],
+  /*O116*/[new RegExp(`^surveil ${W}$`,'i'),m=>({t:'scry',n:nm(m[1]),lg:'vigiar'})],
   /*O114b tutor pro campo / pro topo*/[/^(?:you may )?search your library for (a|an|up to (?:one|two|three)) ((?:basic )?[A-Za-z]+) cards?,? put (?:it|them|that card|those cards) onto the battlefield( tapped)?,? then shuffle$/i,m=>({t:'tutor',n:/up to/i.test(m[1])?nm(m[1].split(' ')[2]):1,tipo:m[2],mv:null,z:'campo',tap:!!m[3]})],
   [/^(?:you may )?search your library for (?:a|an) ((?:basic )?[A-Za-z]+) card,? reveal it,? then shuffle and put that card on top$/i,m=>({t:'tutor',n:1,tipo:m[1],mv:null,z:'topo'})],
   /*O112 efeitos em massa*/[/^(destroy|exile) all ((?:nonland |nonartifact )?(?:artifacts|creatures|enchantments|lands|permanents|planeswalkers)(?:(?:,| and|, and) (?:artifacts|creatures|enchantments|lands|planeswalkers))*)( your opponents control)?$/i,m=>({t:'tudo',acao:m[1].toLowerCase()==='destroy'?'destroi':'exila',tipos:m[2].toLowerCase(),soOp:!!m[3],alvos:['Hill Giant','Sol Ring','Glorious Anthem','Forest'].filter(n=>TUDO(n,m[2].toLowerCase()))})],
@@ -80,6 +82,10 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
   if((m=lo.match(new RegExp(`^this (?:land|card) enters tapped unless you (?:have ${W} or more opponents|control ${W} or more (other |basic )?lands)$`,'i')))){
    // mesa: 1 oponente; eu controlo 1 Forest (básica) além da carta
    const tem=m[1]!=null?1:(m[3]?1:2);const pre=nm(m[1]||m[2]);return {t:tem>=pre?'desvirado':'virado'};}
+  /*O115 checkland / fastland / "N or more other Islands": mesa tem só 1 Forest*/
+  if((m=lo.match(/^this (?:land|card) enters tapped unless you control (?:an? (plains|island|swamp|mountain|forest)(?: or an? (plains|island|swamp|mountain|forest))?|(two|three) or (?:fewer|more) other (lands|plains|islands|swamps|mountains|forests))$/))){
+   if(m[1])return {t:(m[1]==='forest'||m[2]==='forest')?'desvirado':'virado'};
+   const fewer=/fewer/.test(lo);const n=nm(m[3]);const tem=/^(lands|forests)$/.test(m[4])?1:0;return {t:(fewer?tem<=n:tem>=n)?'desvirado':'virado'};}
   return null;};
  const frases=(c)=>{const i=xInfo(c);const nome=c.n.split(',')[0];
   const L=String(i.tx||'').replace(/\([^)]*\)/g,'').split(/\n+/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean).filter(x=>!/^(?:Devoid|Convoke|Delve|Flash|Split second|Storm|Rebound|Improvise|Affinity for \w+|(?:\w+ )?(?:\w+)?cycling ?(?:\{[^}]+\})+|Flashback ?(?:\{[^}]+\})+|(?:Commander )?Ninjutsu ?(?:\{[^}]+\})+)$/i.test(x)).map(x=>x.split(nome).join('this card'));
@@ -99,12 +105,12 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
   }else{
    const i0=xInfo(c0);if(!i0.tipo||i0.tipo==='Card'){linha(n,'FALHA','carta sem dados no banco (tipo "'+i0.tipo+'", sem texto): o jogo trata como carta em branco');continue;}
    if(vago){ex.length=0;nsabe=['ETB com X/escolha/condição'];}
-   for(const x of (L||[])){if(/^When (?:this [a-z]+|this card) enters(?: the battlefield)?, /i.test(x))continue;/*O113b dano de combate*/{const mc=x.match(/^Whenever (this creature|this card|a creature you control|an? [A-Z]\w+ you control) deals combat damage to a player, (.+)$/i);const qm=mc&&(/^this|^a creature/i.test(mc[1])?(/^a creature/i.test(mc[1])?'g':'q'):(new RegExp('\\b'+mc[1].split(' ')[1]+'\\b').test(xInfo(c0).tipo||'')&&xInfo(c0).cri?'q':null));if(mc&&qm){const fs=fatia(mc[2].replace(/\bthat player\b(?! controls)/gi,'target opponent').replace(/^target opponent loses/i,'each opponent loses'));const rs=fs.map(f=>{const r=REG.find(([re])=>re.test(f));return r&&!VAGO.test(f)?r[1](f.match(r[0])):null;});if(rs.length&&rs.every(Boolean)){cmb.push(...rs.map(r=>Object.assign(r,{cmb:qm})));continue;}}}const r=linhaPerm(x);if(r){if(r.t!=='nada')ex.push(r);if(r.dor)ex.push({t:'dor'});}else nsabe.push(x);}
+   for(const x of (L||[])){if(/^When (?:this [a-z]+|this card) enters(?: the battlefield)?, /i.test(x))continue;/*O113b dano de combate*/{const mc=x.match(/^Whenever (this creature|this card|a creature you control|an? [A-Z]\w+ you control) deals combat damage to a player, (.+)$/i);const qm=mc&&(/^this|^a creature/i.test(mc[1])?(/^a creature/i.test(mc[1])?'g':'q'):(new RegExp('\\b'+mc[1].split(' ')[1]+'\\b').test(xInfo(c0).tipo||'')&&xInfo(c0).cri?'q':null));if(mc&&qm){const fs=fatia(mc[2].replace(/\bthat player\b(?! controls)/gi,'target opponent').replace(/^target opponent loses/i,'each opponent loses'));const rs=fs.map(f=>{const r=REG.find(([re])=>re.test(f));return r&&!VAGO.test(f)?r[1](f.match(r[0])):null;});if(rs.length&&rs.every(Boolean)){cmb.push(...rs.map(r=>Object.assign(r,{cmb:qm})));continue;}}}/*O116 gatilho de manutenção / fim do turno*/{const mf=x.match(/^At the beginning of (your upkeep|your end step|each end step), (.+)$/i);if(mf){const fs=fatia(mf[2]);const rs=fs.map(f=>{const r=REG.find(([re])=>re.test(f));return r&&(!VAGO.test(f)||/^(?:scry|surveil) \w+$/i.test(f))?r[1](f.match(r[0])):null;});if(rs.length&&rs.every(Boolean)&&!rs.some(r=>r.hostil)){cmb.push(...rs.map(r=>Object.assign(r,{fase:/upkeep/i.test(mf[1])?'manut':'fim'})));continue;}}}const r=linhaPerm(x);if(r){if(r.t!=='nada')ex.push(r);if(r.dor)ex.push({t:'dor'});}else nsabe.push(x);}
    const tl=(L||[]).join(' ');
    if(i0.land&&!/Add \{|Add (?:one|two|three) mana|Add \w+ mana/i.test(tl)){const B={Plains:'W',Island:'U',Swamp:'B',Mountain:'R',Forest:'G'};const cs=Object.keys(B).filter(k=>new RegExp('\\b'+k+'\\b').test(i0.tipo)).map(k=>B[k]);if(cs.length)ex.push({t:'mana',cs});}
    if(i0.cri&&!/\bget|gets|power|toughness|counter|fabricate|modular|graft|bloodthirst|riot|evolve|amplify|sunburst|devour|unleash|outlast|adapt|\+\d|-\d|\*|enters with|equal to|as long as|base|copy of/i.test(tl)&&!/\*/.test(String(i0.p)+String(i0.t)))ex.push({t:'pt',n:+i0.p,n2:+i0.t});
   }
-  /*O113b*/if(cmb.length){const EST=['kw','mana','virado','desvirado','anthem','equip','semmax','toxic','nbloq','mustatk','ndesv','ward','pt','cicla','dor','shock'];if(vago||ex.some(e=>!EST.includes(e.t)))nsabe.push('dano de combate junto com outro efeito');else ex.push(...cmb);}
+  /*O113b*/if(cmb.length){const EST=['kw','mana','virado','desvirado','anthem','equip','semmax','toxic','nbloq','mustatk','ndesv','ward','pt','cicla','dor','shock'];if(vago||ex.some(e=>!EST.includes(e.t)))nsabe.push(cmb[0].fase?'gatilho de fase junto com outro efeito':'dano de combate junto com outro efeito');else ex.push(...cmb);}
   /*O113 cycling/ninjutsu: o motor tem que ler o mesmo custo do texto*/{const tx=String(xInfo(c0).tx||'');let m;
    if((m=tx.match(/^Cycling ((?:\{[^}]+\})+)/m)))ex.push({t:'cicla',v:m[1],f:()=>xCiclo(c0)});
    if((m=tx.match(/^((?:Basic )?[A-Z][a-z]+)cycling ((?:\{[^}]+\})+)/m))&&m[1]!=='C')ex.push({t:'cicla',v:m[2]+' '+m[1].toLowerCase(),f:()=>{const r=xTCiclo(c0);return r?r.join(' '):'';}});
@@ -119,6 +125,7 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
   const qc=X.eu.campo.find(c=>c.k===q.k);let eqA=null,eqD=null;
   if(qc&&ex.some(e=>e.t==='equip')){eqA=xPT(g);for(const k of 'WUBRGC')T.mana(8,k);await T.equipa(qc,g);eqD=xPT(g);}
   /*O113b ataca sozinho, sem bloqueio*/{const ce=ex.find(e=>e.cmb);const at=ce&&(ce.cmb==='g'?g:qc);if(at){at.sk=0;at.sick=false;X.sala.vez=xUid();X.sala.fase=3;at.atk=1;at.alv='P:a';try{xDano();}catch(er){LG.push('ERRO combate '+er.message);}await T.pilha(1500);at.atk=0;}}
+  /*O116 dispara a manutenção / o fim do turno como o jogo faz*/{const fe=ex.find(e=>e.fase);if(fe&&qc){X.sala.vez=xUid();try{fe.fase==='manut'?xGatManut():xGatFimT();}catch(er){LG.push('ERRO fase '+er.message);}await T.pilha(1500);}}
   const ruins=T.ruins(),err=[];const evs=EV.filter(e=>e&&e.para==='a');
   const somaVida=evs.filter(e=>e.op==='vida').reduce((s,e)=>s+(+e.d||0),0);
   const fichasN=X.eu.campo.filter(c=>c!==g&&c!==q&&c.tok).length;
@@ -126,7 +133,7 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
   for(const kw of ex.filter(e=>e.t==='kw'))if(kw.kw.includes('ward')){kw.kw=kw.kw.filter(x=>x!=='ward');ex.push({t:'ward'});}
   for(const e of ex){switch(e.t){
    /*O114*/case 'tutor':{const nv=e.z==='campo'?X.eu.campo.filter(c=>!cpS0.has(c)&&c!==q&&c.n!==n):e.z==='topo'?X.eu.bib.slice(0,1).filter(c=>c.n!=='Wastes'):X.eu.mao.filter(c=>!mh0.has(c)&&c!==q);if(e.z==='campo'&&nv.some(c=>!!c.tap!==e.tap))err.push(`entrou ${e.tap?'desvirado':'virado'}: `+nv.map(c=>c.n));const ok1=c=>{const i=xInfo(c),tp=String(i.tipo||''),v=xMVc(c);const tw=e.tipo.toLowerCase().split(' ');if(!tw.every(w=>w.startsWith('non')?!new RegExp('\\b'+w.slice(3),'i').test(tp):new RegExp('\\b'+w+'\\b','i').test(tp)))return false;if(!e.mv)return true;const [a,b2,o]=e.mv;return o==='or less'?v<=a:o==='or greater'?v>=a:(v===a||v===b2);};if(nv.length<1||nv.length>e.n||!nv.every(ok1))err.push(`buscar ${e.n} ${e.tipo}${e.mv?' vm '+e.mv.filter(x=>x!=null).join(' '):''}: veio ${nv.map(c=>c.n+'('+xMVc(c)+')').join(',')||'nada'}`);break;}
-   case 'scry':{if(!LG.some(l=>new RegExp('vidência '+e.n+'\\b').test(l)))err.push(`vidência ${e.n} não apareceu no log`);break;}
+   case 'scry':{const lg=e.lg||'vidência';if(!LG.some(l=>new RegExp(lg+' '+e.n+'\\b').test(l)))err.push(`${lg} ${e.n} não apareceu no log`);break;}
    case 'compra':{const d=X.eu.mao.length-(m0-1);if(d!==e.n)err.push(`comprar ${e.n}: comprou ${d}`);break;}
    case 'vida':{const d=X.eu.vida-v0;if(d<e.n)err.push(`ganhar ${e.n} de vida: ganhou ${d}`);break;}
    case 'danoJ':{if(somaVida!==-e.n)err.push(`${e.n} no oponente: evento de vida ${somaVida}`);break;}
