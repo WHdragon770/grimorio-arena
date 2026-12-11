@@ -846,3 +846,7 @@ Botão 🐞 Reportar ao lado do Histórico (lateral + topo). Salva .txt com nota
 - perg(s,msg,jS,o) aceita rótulos {sim,nao}; xDlgC(msg,o) repassa pro xDlgAbre. topoTipo, topoExiMV, peek opcional, viraOu (Virar/Desvirar) convertidos.
 - Faltam (confirm nativo): explora (não idempotente: +1/+1 antes da pergunta), exiSV, Dredge, comandante muda de zona, pz (descartar/pagar pra não ser anulada), desc1/pagaK, trocaMao, d20, conjurar exilada, pôr do topo em loop, X/Y dos dados, dano como não bloqueada.
 - casos_r122.js (h): antes 6 OK / 5 FALHA, agora 11 OK.
+
+## Lote 123: Dredge no diálogo do jogo (11/12, sessão do PC)
+- Compra do turno virou xCompraDe(e,s) (xTurno chama). Com Dredge no cemitério e humano: pergunta async (Dragar / Não dragar) e depois xDraga1 ou xCompraT. xDraga() saiu. Bot não draga (igual antes).
+- casos_r123.js (h): antes 3 OK / 4 FALHA, agora 7 OK.
