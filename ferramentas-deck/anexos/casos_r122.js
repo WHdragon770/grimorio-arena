@@ -1,0 +1,24 @@
+// casos_r122.js: mais perguntas da resolução no diálogo do jogo (topo pra mão, exilar por valor, peek opcional, virar/desvirar com botões próprios).
+(async()=>{const {ok,LG}=T;
+ await T.ini(['Forest','Grizzly Bears','Hill Giant']);
+ let nc=0,nd=[],resp=true;const c0=window.confirm,d0=window.xDlgC;
+ const caso=async(n,f)=>{T.reset();for(const k of 'WUBRGC')X.eu.pool[k]=0;nc=0;nd=[];resp=true;window.confirm=()=>{nc++;return resp;};window.xDlgC=async(m,o)=>{nd.push([m,o]);return resp;};
+   try{await f();}catch(e){ok(n+' (erro)',false,e.message+' '+String(e.stack).split('\n')[1]);}window.confirm=c0;window.xDlgC=d0;T.fecha(n);};
+ const esp=ms=>new Promise(r=>setTimeout(r,ms));const it=al=>({id:xId(),nm:'Teste',k:'',al:al||[]});
+ await caso('topo é terreno: revelar e pôr na mão',async()=>{X.eu.bib.length=0;T.eu('Forest','bib');const m0=X.eu.mao.length;
+   xFazDepois([{op:'topoTipo',v:'Land'}],it());await esp(700);
+   ok('sem confirm() e perguntou no jogo',nc===0&&nd.some(([m])=>/o topo é Forest/.test(m)),'confirm='+nc+' '+JSON.stringify(nd));
+   ok('Forest foi pra mão',X.eu.mao.length===m0+1,LG.slice(-2).join(' / '));});
+ await caso('revelou valor menor: exilar',async()=>{X.eu.bib.length=0;T.eu('Grizzly Bears','bib');
+   xFazDepois([{op:'topoExiMV',x:3}],it());await esp(700);
+   ok('sem confirm() e exilou',nc===0&&X.eu.exi.some(c=>c.n==='Grizzly Bears'),'confirm='+nc+' '+LG.slice(-2).join(' / '));});
+ await caso('peek opcional: não revela',async()=>{T.eu('Forest','bib');resp=false;
+   xFazDepois([{op:'peek',n:1,opc:1}],it());await esp(700);
+   ok('sem confirm() e não revelou',nc===0&&nd.length===1&&LG.some(l=>/não revelou nada/.test(l)),'confirm='+nc+' '+LG.slice(-2).join(' / '));});
+ await caso('virar ou desvirar com botões',async()=>{const g=T.eu('Grizzly Bears');g.tap=1;resp=false;
+   xFazDepois([{op:'viraOu'}],Object.assign(it(),{k:g.k}));await esp(700);
+   ok('sem confirm()',nc===0,'confirm='+nc);
+   ok('botões Virar/Desvirar',nd.some(([m,o])=>/virar ou desvirar Grizzly Bears/.test(m)&&o&&o.sim==='Virar'&&o.nao==='Desvirar'),JSON.stringify(nd));
+   ok('desvirou',!g.tap,'tap='+g.tap+' '+LG.slice(-2).join(' / '));});
+ T.R.push('FIM');
+})();
