@@ -850,3 +850,7 @@ Botão 🐞 Reportar ao lado do Histórico (lateral + topo). Salva .txt com nota
 ## Lote 123: Dredge no diálogo do jogo (11/12, sessão do PC)
 - Compra do turno virou xCompraDe(e,s) (xTurno chama). Com Dredge no cemitério e humano: pergunta async (Dragar / Não dragar) e depois xDraga1 ou xCompraT. xDraga() saiu. Bot não draga (igual antes).
 - casos_r123.js (h): antes 3 OK / 4 FALHA, agora 7 OK.
+
+## Lote 124: comandante pra mão/grimório no diálogo do jogo (11/12, sessão do PC)
+- xSai: comandante humano indo pra mão ou grimório não usa mais confirm(). A carta vai pra zona pedida e um diálogo (Zona de comando / Deixar na mão|no grimório) oferece mandar pra zona de comando (903.9b). O callback espera a carta aparecer no X.eu (até 3 s, acha pelo k), porque o X.eu pode chegar depois pelo snapshot. Bot continua: grimório vai direto pra zona de comando.
+- casos_r124.js (h): antes 3 OK / 3 FALHA, agora 6 OK. Pegadinha do relógio virtual: depois do esp() que dispara o timer, outro esp() curto pra deixar a continuação do await rodar.
