@@ -835,3 +835,9 @@ Botão 🐞 Reportar ao lado do Histórico (lateral + topo). Salva .txt com nota
 - R0026: morte por -1/-1 com resistência 0 loga "(marcadores -1/-1 zeraram a resistência: indestrutível não salva disso)". Era Blightsteel/infect, regra certa.
 - R0024: Ivora com Mithril Coat (indestrutível), regra certa.
 - casos_r120.js: antes 8 OK / 4 FALHA, agora 12 OK. patch_x1_120.py.
+
+## Lote 121: perguntas da resolução no diálogo do jogo (11/12, sessão do PC)
+- xFaz0 é síncrono; pra usar xDlgC (async) sem reescrever: perg(s,msg,jS) pausa, pergunta, guarda a resposta (xRsp, WeakMap por passo + it.id) e retoma do mesmo passo com xFazDepois(st.slice(si), it com al.slice(jS)). Retorno null = pausou, o case faz `return rest`.
+- Convertidos: "você quer X?" (opq), pagaOu "pagar X?" (agora com Tesouro via xPagaT/xSacT), cópia opcional, anexar à ficha, copiar mágica, jogar carta escondida.
+- Ainda com confirm() nativo (18): Dredge, comandante muda de zona, pagaOu desc1/pagaK, explorar, trocaMao, revelar topo, d20, virar/desvirar etc. Próximos lotes: mesmo perg().
+- casos_r121.js (modo h: no bot=1 o XBOT pula as perguntas): antes 6 OK / 5 FALHA, agora 11 OK.
