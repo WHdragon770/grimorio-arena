@@ -824,3 +824,14 @@ Botão 🐞 Reportar ao lado do Histórico (lateral + topo). Salva .txt com nota
 - FGTK2 doombot (Doctor Doom): 3/3 artefato. Campo 6 do FGTK2 = artefato (art:1).
 - Oráculo: carta com Bestow concede no Grizzly pra conferir o "Enchanted creature gets" (O118); aura que dá dano na encantada mira o Hill Giant.
 - casos_r118.js: antes 5 OK / 12 FALHA no 2c479b9, agora 17 OK.
+
+## Lote 119: Roles (11/12, sessão do PC)
+- Token role_* com AttachedTo$ Self põe a Role na própria fonte; ValidTgts +Other exclui a fonte. Bot prefere criatura sem Role.
+- Role nova numa criatura que já tem Role manda a antiga pro cemitério (regra 303.7). patch_x1_119.py, casos_r119.js 11 OK.
+
+## Lote 120: reports R0024 a R0027 (11/12, sessão do PC)
+- R0025: xPagaT(e,cs) = xPaga que, se faltar, usa Tesouro desvirado (sacMana) 1 mana cada; xSacT sacrifica (tesM++). Ultron usa isso e pergunta com xDlgC (setTimeout async), sem confirm() nativo.
+- R0027: xDano loga "bloqueios: Atacante ← Bloqueador" (o bot segurava tudo com Ancient Stone Idol etc., Darksteel Forge deixava tudo vivo, 0 de dano).
+- R0026: morte por -1/-1 com resistência 0 loga "(marcadores -1/-1 zeraram a resistência: indestrutível não salva disso)". Era Blightsteel/infect, regra certa.
+- R0024: Ivora com Mithril Coat (indestrutível), regra certa.
+- casos_r120.js: antes 8 OK / 4 FALHA, agora 12 OK. patch_x1_120.py.

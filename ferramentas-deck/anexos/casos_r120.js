@@ -1,0 +1,23 @@
+// casos_r120.js: lote 120, reports R0024-R0027. Ultron paga o {2} com Tesouro (R0025), log do combate mostra os bloqueios (R0027), morte por -1/-1 explica que indestrutível não salva (R0026).
+(async()=>{const {ok,LG,EV}=T;
+ await T.ini(['Ultron, Artificial Malevolence','Ornithopter','Grizzly Bears','Hill Giant','Forest','Wastes']);
+ const caso=async(n,f)=>{T.reset();for(const k of 'WUBRGC')X.eu.pool[k]=9;try{await f();}catch(e){ok(n+' (erro)',false,e.message+' '+String(e.stack).split('\n')[1]);}T.fecha(n);};
+ const zera=()=>{for(const k of 'WUBRGC')X.eu.pool[k]=0;};const tes=()=>X.eu.campo.filter(c=>c.tok&&c.n==='Tesouro');
+ await caso('Ultron paga {2} sacrificando 2 Tesouros',async()=>{T.eu('Ultron, Artificial Malevolence');xFicha('Tesouro',null,null,[],1,1,2,1);zera();
+   ok('2 Tesouros no campo',tes().length===2,X.eu.campo.map(c=>c.n).join(','));
+   await T.conj(T.eu('Ornithopter','mao'));await T.pilha(2500);
+   const o=X.eu.campo.filter(c=>c.n==='Ornithopter');
+   ok('criou a ficha cópia do Ornithopter',o.length===2&&o.some(c=>c.tok),X.eu.campo.map(c=>c.n+(c.tok?'(f)':'')).join(',')+' LG: '+LG.slice(-3).join(' / '));
+   ok('os 2 Tesouros foram sacrificados',tes().length===0,tes().length+' LG: '+LG.slice(-2).join(' / '));});
+ await caso('Ultron sem mana nem Tesouro não copia',async()=>{T.eu('Ultron, Artificial Malevolence');zera();
+   await T.conj(T.eu('Ornithopter','mao'));await T.pilha(2500);
+   ok('não criou cópia',X.eu.campo.filter(c=>c.n==='Ornithopter').length===1,X.eu.campo.map(c=>c.n).join(','));
+   ok('log diz sem mana',LG.some(l=>/sem mana pra copiar/.test(l)),LG.slice(-3).join(' / '));});
+ await caso('log do combate mostra quem bloqueou',async()=>{const g=T.eu('Grizzly Bears'),h=T.op('Hill Giant');g.sk=0;
+   X.sala.vez=xUid();X.sala.fase=3;g.atk=1;g.alv='P:a';h.bl=g.k;xDano();await T.pilha(1200);
+   ok('linha "bloqueios: Grizzly Bears ← Hill Giant"',LG.some(l=>/bloqueios: Grizzly Bears ← Hill Giant/.test(l)),LG.slice(-4).join(' / '));});
+ await caso('indestrutível com -1/-1 até 0 morre e o log explica',async()=>{const g=T.eu('Grizzly Bears');g.kt=['indestructible'];g.cnt=-2;xVarre();await T.pilha(800);
+   ok('morreu',!X.eu.campo.includes(g),X.eu.campo.map(c=>c.n).join(','));
+   ok('log explica os marcadores',LG.some(l=>/Grizzly Bears morreu \(marcadores -1\/-1 zeraram a resistência: indestrutível não salva disso\)/.test(l)),LG.slice(-3).join(' / '));});
+ T.R.push('FIM');
+})();
