@@ -5927,8 +5927,10 @@ async function pbClique(e){const b=e.target.closest('button');if(!b)return;const
   if(b.dataset.pbedit!=null){const did=id.slice(x.dono.length+1);location.hash=BK.lst.some(d=>d.id===did)?'#decks/'+did:'#decks';}}
 /* ---- busca na lista de decks ---- */
 function pbBusca0(){if($('#pb-busca')||!$('#b-meus'))return;const w=document.createElement('div');w.id='pb-busca';w.className='pb-busca';
-  w.innerHTML=`<h3 class="b-sec">Procurar decks e jogadores <span class="nota">decks públicos de todo mundo</span></h3><input id="pb-q" type="search" placeholder="Nome do jogador, do deck ou do comandante" autocomplete="off"><div id="pb-res"></div>`;
-  ($('#b-pubs-box')||$('#b-meus')).after(w);$('#pb-q').addEventListener('input',()=>{clearTimeout(PB.tm);PB.tm=setTimeout(pbBusca,300);});$('#pb-q').addEventListener('focus',()=>{if(!PB.idx)pbBusca();},{once:true});
+  w.innerHTML=`<h3 class="b-sec">Procurar decks e jogadores <span class="nota">decks públicos de todo mundo</span></h3><input id="pb-q" type="search" placeholder="Nome do jogador, do deck ou do comandante" autocomplete="off">
+    <div class="pb-filt"><span>Cores</span>${'WUBRG'.split('').map(k=>`<button class="pb-cor" data-pbcor="${k}" aria-pressed="false" title="${BCORN[k]}">${bPips([k])}</button>`).join('')}<input id="pb-carta" type="search" placeholder="Tem a carta… (ex.: Sol Ring)" autocomplete="off"><span>Ordenar</span><select id="pb-ord"><option value="ts">Mais recentes</option><option value="nl">Mais curtidos</option><option value="nv">Mais vistos</option></select></div><div id="pb-res"></div>`;
+  ($('#b-pubs-box')||$('#b-meus')).after(w);$('#pb-q').addEventListener('input',()=>{clearTimeout(PB.tm);PB.tm=setTimeout(pbBusca,300);});$('#pb-carta').addEventListener('input',()=>{clearTimeout(PB.tm);PB.tm=setTimeout(pbBusca,300);});$('#pb-ord').onchange=pbBusca;
+  w.querySelector('.pb-filt').addEventListener('click',e=>{const b=e.target.closest('[data-pbcor]');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.classList.toggle('on',on);pbBusca();});$('#pb-q').addEventListener('focus',()=>{if(!PB.idx)pbBusca();},{once:true});
   if(document.body.dataset.aba==='decks')setTimeout(pbBusca,50);}
 async function pbBusca(){const el=$('#pb-res');if(!el)return;const q=norm(($('#pb-q')||{}).value||'').trim();
   if(!PB.idx||Date.now()-PB.idxT>60000){if(!PB.idx)el.innerHTML='<p class="nota">Carregando…</p>';const db=await pbDB();if(!db){el.innerHTML='<p class="nota">Sem conexão com o servidor.</p>';return;}
@@ -5936,11 +5938,15 @@ async function pbBusca(){const el=$('#pb-res');if(!el)return;const q=norm(($('#p
       PB.idx={u:u.docs.map(z=>Object.assign({uid:z.id},z.data())),d:d.docs.map(z=>Object.assign({id:z.id},z.data())).sort((a,b)=>(b.ts||0)-(a.ts||0))};PB.idxT=Date.now();}
     catch(e){el.innerHTML='<p class="nota">'+(e&&e.code==='permission-denied'?'A busca ainda não foi liberada no Firebase.':'Não consegui buscar agora.')+'</p>';return;}}
   const tem=(...a)=>a.some(s=>norm(s||'').includes(q));
-  const us=q?PB.idx.u.filter(u=>tem(u.nome)).slice(0,12):[],ds=(q?PB.idx.d.filter(d=>tem(d.nome,d.cmd,d.donoN)):PB.idx.d).slice(0,q?36:12);
-  const sg=q?new Set():await pbSg(),fd=PB.idx.d.filter(d=>sg.has(d.dono)).slice(0,8);PB.vis=ds.concat(fd);
+  const cs=$$('.pb-filt [data-pbcor].on').map(b=>b.dataset.pbcor),ca=norm(($('#pb-carta')||{}).value||'').trim(),ord=($('#pb-ord')||{}).value||'ts',fil=!!(q||cs.length||ca||ord!=='ts');
+  const cartas=d=>{if(!d._cs){let c=[];try{const j=JSON.parse(d.dados||'{}');c=(j.c||[]).map(y=>y[0]).concat([j.cmd,j.cmd2]);}catch(e){}d._cs=c.filter(Boolean).map(n=>norm(n));}return d._cs;};
+  let dl=PB.idx.d.filter(d=>(!q||tem(d.nome,d.cmd,d.donoN))&&cs.every(k=>(d.ci||'').includes(k))&&(!ca||cartas(d).some(n=>n.includes(ca))));
+  if(ord!=='ts')dl=dl.slice().sort((a,b)=>(b[ord]||0)-(a[ord]||0)||(b.ts||0)-(a.ts||0));
+  const us=q?PB.idx.u.filter(u=>tem(u.nome)).slice(0,12):[],ds=dl.slice(0,fil?36:12);
+  const sg=fil?new Set():await pbSg(),fd=PB.idx.d.filter(d=>sg.has(d.dono)).slice(0,8);PB.vis=ds.concat(fd);
   el.innerHTML=(us.length?`<div class="pb-us">${us.map(u=>`<a class="pb-u" href="#decks/u/${h(u.uid)}"><span class="ct-ini g">${h((u.nome||'?')[0]).toUpperCase()}</span>${h(u.nome)}<small>${u.n||0} deck${u.n===1?'':'s'}</small></a>`).join('')}</div>`:'')
     +(fd.length?`<p class="nota">De quem você segue</p><div class="b-tiles">${fd.map(pbTile).join('')}</div>`:(!q&&sg.size?'<p class="nota">Quem você segue ainda não publicou deck.</p>':''))
-    +(ds.length?`${q?'':'<p class="nota">Públicos mais recentes</p>'}<div class="b-tiles">${ds.map(pbTile).join('')}</div>`:`<p class="nota">${q?'Nada com “'+h(q)+'”.':'Ninguém publicou deck ainda. Seja o primeiro: abra um deck seu e clique em Compartilhar.'}</p>`);pbArtes(ds);}
+    +(ds.length?`${fil?`<p class="nota">${dl.length} deck${dl.length===1?'':'s'}${dl.length>36?' (mostrando 36)':''}</p>`:'<p class="nota">Públicos mais recentes</p>'}<div class="b-tiles">${ds.map(pbTile).join('')}</div>`:`<p class="nota">${fil?'Nenhum deck com esses filtros.':'Ninguém publicou deck ainda. Seja o primeiro: abra um deck seu e clique em Compartilhar.'}</p>`);pbArtes(ds);}
 (function(){if(new URLSearchParams(location.search).get('bot'))return;const mb=$('#b-maisbt');if(mb){const b=document.createElement('button');b.id='pb-btn';b.textContent='🔒 Compartilhar';b.onclick=pbAbre;mb.before(b);}
   const c=document.createElement('style');c.textContent=`
 .pb-busca{margin-top:28px}.pb-busca input[type=search]{width:100%;max-width:560px;padding:10px 14px;border-radius:10px;border:1px solid var(--linha);background:var(--sup);color:var(--tinta);font:inherit;margin:6px 0 14px}
@@ -5966,6 +5972,9 @@ async function pbBusca(){const el=$('#pb-res');if(!el)return;const q=norm(($('#p
 .pb-ci b{position:absolute;top:8px;right:8px;background:#000c;color:#fff;border-radius:6px;padding:1px 6px;font-size:.85em}
 .pb-dlg.pb-maodlg{max-width:min(1120px,96vw);width:min(1120px,96vw)}.pb-mao{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));margin:12px 0 16px}
 .pb-stats .b-curva{padding-top:20px;height:100px;max-width:380px}.pb-stats .b-curva em{top:-15px}.pb-mao img{width:100%;border-radius:7px;aspect-ratio:488/680;background:var(--hover)}
+.pb-filt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 14px}.pb-filt>span{color:var(--fraco);font-size:.9em;margin:0 4px}.pb-filt>span:not(:first-child){margin-left:12px}
+.pb-cor{padding:4px 6px;border-radius:999px;opacity:.45}.pb-cor.on{opacity:1;border-color:var(--ouro);box-shadow:0 0 0 1px var(--ouro) inset}
+.pb-filt input,.pb-filt select{padding:7px 10px;border-radius:8px;border:1px solid var(--linha);background:var(--sup);color:var(--tinta);font:inherit}.pb-filt input{width:auto;flex:0 1 300px;min-width:200px;margin:0 0 0 12px}.pb-filt select{width:auto;margin:0}
 .pb-like.on{color:#d6455d;border-color:#d6455d}.pb-like{min-width:64px}
 .pb-fixs{display:grid;gap:6px;margin-bottom:18px}.pb-fixs label{display:flex;gap:8px;align-items:center}.pb-fixs small{color:var(--fraco)}
 .pb-perfil{display:flex;align-items:center;gap:16px;margin:10px 0 22px}.pb-perfil .ct-ini{width:56px;height:56px;font-size:26px}.pb-perfil h2{margin:0}
