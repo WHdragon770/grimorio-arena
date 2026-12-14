@@ -1,0 +1,21 @@
+// casos_r127.js: "pague/descarte ou não" (pagaOu desc1, pagaK) e trocar a mão perguntam no diálogo do jogo, sem confirm() nativo.
+(async()=>{const {ok}=T;
+ await T.ini(['Grizzly Bears','Forest']);
+ let nc=0,nd=[],resp=true;const c0=window.confirm,d0=window.xDlgC,mk0=window.xMarca;
+ const caso=async(n,f)=>{T.reset();nc=0;nd=[];resp=true;window.confirm=()=>{nc++;return resp;};window.xDlgC=async(m,o)=>{nd.push([m,o]);return resp;};window.xMarca=async(t,it,mn,mx)=>it.slice(0,Math.max(mn,1)).map(o=>o.k);
+   try{await f();}catch(e){ok(n+' (erro)',false,e.message+' '+String(e.stack).split('\n')[1]);}window.confirm=c0;window.xDlgC=d0;window.xMarca=mk0;T.fecha(n);};
+ const esp=ms=>new Promise(r=>setTimeout(r,ms));const roda=async(st)=>{xFazDepois(st,{nm:'Teste',k:''});for(let i=0;i<6;i++)await esp(400);};
+ await caso('desc1: sim descarta',async()=>{T.eu('Grizzly Bears','mao');T.eu('Forest','mao');const m0=X.eu.mao.length;await roda([{op:'pagaOu',c:'desc1',sw:1,st:[]}]);
+   ok('sem confirm()',nc===0,'confirm='+nc);
+   ok('botões Descartar / Não descartar',nd.length===1&&nd[0][1]&&nd[0][1].sim==='Descartar'&&nd[0][1].nao==='Não descartar',JSON.stringify(nd));
+   ok('descartou 1',X.eu.mao.length===m0-1,'mão '+m0+'→'+X.eu.mao.length);});
+ await caso('desc1: não',async()=>{resp=false;T.eu('Grizzly Bears','mao');const m0=X.eu.mao.length;await roda([{op:'pagaOu',c:'desc1',sw:1,st:[]}]);
+   ok('não descartou, sem confirm()',nc===0&&nd.length===1&&X.eu.mao.length===m0,'confirm='+nc+' mão '+m0+'→'+X.eu.mao.length);});
+ await caso('pagaK sacrificar: sim',async()=>{T.eu('Grizzly Bears');await roda([{op:'pagaK',k:{t:'sac',n:1,v:'Creature'},sw:1,st:[]}]);
+   ok('sem confirm(), botão Sacrificar 1',nc===0&&nd.length===1&&/^Sacrificar 1/.test(nd[0][1].sim),'confirm='+nc+' '+JSON.stringify(nd));
+   ok('sacrificou',!X.eu.campo.some(c=>c.n==='Grizzly Bears')&&X.eu.cem.some(c=>c.n==='Grizzly Bears'),'campo '+X.eu.campo.map(c=>c.n));});
+ await caso('trocar a mão: sim',async()=>{T.eu('Grizzly Bears','mao');T.eu('Forest','mao');for(let i=0;i<5;i++)T.eu('Forest','bib');const m0=X.eu.mao.length;await roda([{op:'trocaMao',n:3}]);
+   ok('sem confirm(), botões Descartar e comprar / Manter a mão',nc===0&&nd.length===1&&nd[0][1].sim==='Descartar e comprar'&&nd[0][1].nao==='Manter a mão',JSON.stringify(nd));
+   ok('mão virou 3',X.eu.mao.length===3,'mão '+m0+'→'+X.eu.mao.length);});
+ T.R.push('FIM');
+})();

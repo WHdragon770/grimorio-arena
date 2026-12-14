@@ -1,0 +1,22 @@
+// casos_r125.js: explorar pergunta no diálogo do jogo (Cemitério / Deixar no topo), sem confirm() nativo; n=2 pergunta uma vez por carta não-terreno.
+(async()=>{const {ok}=T;
+ await T.ini(['Grizzly Bears','Forest','Llanowar Elves']);
+ let nc=0,nd=[],resp=true;const c0=window.confirm,d0=window.xDlgC;
+ const caso=async(n,f)=>{T.reset();nc=0;nd=[];resp=true;window.confirm=()=>{nc++;return resp;};window.xDlgC=async(m,o)=>{nd.push([m,o]);return resp;};
+   try{await f();}catch(e){ok(n+' (erro)',false,e.message+' '+String(e.stack).split('\n')[1]);}window.confirm=c0;window.xDlgC=d0;T.fecha(n);};
+ const esp=ms=>new Promise(r=>setTimeout(r,ms));
+ const vai=async(n,g)=>{xFazDepois([{op:'explora',n,fixT:g.k}],{nm:'Mapa',k:''});for(let i=0;i<6;i++)await esp(400);};
+ await caso('explorar não-terreno: Cemitério',async()=>{const g=T.eu('Grizzly Bears');X.eu.bib.length=0;T.eu('Llanowar Elves','bib');await vai(1,g);
+   ok('sem confirm()',nc===0,'confirm='+nc);
+   ok('botões Cemitério / Deixar no topo',nd.length===1&&/explorou e revelou Llanowar Elves/.test(nd[0][0])&&nd[0][1]&&nd[0][1].sim==='Cemitério'&&nd[0][1].nao==='Deixar no topo',JSON.stringify(nd));
+   ok('foi pro cemitério e +1/+1',X.eu.cem.some(c=>c.n==='Llanowar Elves')&&(g.cnt||0)===1,'cem '+X.eu.cem.map(c=>c.n)+' cnt '+g.cnt);});
+ await caso('explorar não-terreno: Deixar no topo',async()=>{resp=false;const g=T.eu('Grizzly Bears');X.eu.bib.length=0;T.eu('Llanowar Elves','bib');await vai(1,g);
+   ok('ficou no topo, +1/+1 uma vez, sem confirm()',nc===0&&X.eu.bib[0]&&X.eu.bib[0].n==='Llanowar Elves'&&(g.cnt||0)===1,'confirm='+nc+' topo '+(X.eu.bib[0]||{}).n+' cnt '+g.cnt);});
+ await caso('explorar 2: não-terreno e depois terreno',async()=>{const g=T.eu('Grizzly Bears');X.eu.bib.length=0;T.eu('Forest','bib');T.eu('Llanowar Elves','bib');X.eu.bib.reverse();
+   const tp=X.eu.bib.map(c=>c.n).join('|');await vai(2,g);
+   ok('uma pergunta só, sem confirm()',nc===0&&nd.length===1,'topo era '+tp+' confirm='+nc+' '+JSON.stringify(nd));
+   ok('elfo no cemitério, Forest na mão, +1/+1 uma vez',X.eu.cem.some(c=>c.n==='Llanowar Elves')&&X.eu.mao.some(c=>c.n==='Forest')&&(g.cnt||0)===1,'cem '+X.eu.cem.map(c=>c.n)+' mão '+X.eu.mao.map(c=>c.n)+' cnt '+g.cnt);});
+ await caso('explorar 2: dois não-terreno',async()=>{const g=T.eu('Grizzly Bears');X.eu.bib.length=0;T.eu('Llanowar Elves','bib');T.eu('Grizzly Bears','bib');await vai(2,g);
+   ok('duas perguntas, +2 marcadores',nc===0&&nd.length===2&&(g.cnt||0)===2&&X.eu.cem.length>=2,'confirm='+nc+' nd='+nd.length+' cnt '+g.cnt+' cem '+X.eu.cem.map(c=>c.n));});
+ T.R.push('FIM');
+})();

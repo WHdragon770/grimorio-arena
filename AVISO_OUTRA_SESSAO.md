@@ -854,3 +854,29 @@ Botão 🐞 Reportar ao lado do Histórico (lateral + topo). Salva .txt com nota
 ## Lote 124: comandante pra mão/grimório no diálogo do jogo (11/12, sessão do PC)
 - xSai: comandante humano indo pra mão ou grimório não usa mais confirm(). A carta vai pra zona pedida e um diálogo (Zona de comando / Deixar na mão|no grimório) oferece mandar pra zona de comando (903.9b). O callback espera a carta aparecer no X.eu (até 3 s, acha pelo k), porque o X.eu pode chegar depois pelo snapshot. Bot continua: grimório vai direto pra zona de comando.
 - casos_r124.js (h): antes 3 OK / 3 FALHA, agora 6 OK. Pegadinha do relógio virtual: depois do esp() que dispara o timer, outro esp() curto pra deixar a continuação do await rodar.
+
+## Lotes 125 a 128: mais confirm() pro diálogo do jogo (11/12, sessão do PC)
+- R125 explora: pergunta Cemitério / Deixar no topo via perg, antes do +1/+1. Explorar N vira N passos (cada um re-roda sozinho). casos_r125.js: antes 6/5, agora 11 OK.
+- R126 "anule a menos que pague/descarte" (pz): xResolve é síncrono, então o xTurno só resolve o topo quando xPzPronto(top) já tem a resposta (X.__pzA); senão abre o diálogo (Pagar {N} / Descartar a mão / Deixar anular) e chama o xTurno de novo. Sem mana ou sem mão não pergunta. casos_r126.js: antes 4/4, agora 11 OK.
+- R127 pagaOu desc1 e pagaK (perg, botões Descartar/Não descartar e o verbo do custo/Não) e trocaMao (await xDlgC, Descartar e comprar / Manter a mão). casos_r127.js: antes 6/6, agora 12 OK.
+- R128 exiJogaJa (pergunta antes de exilar, uma pergunta pro grupo: Conjurar / Não conjurar) e lembZ opcional (Pôr na mão… / Deixar no grimório). casos_r128.js: antes 5/5, agora 10 OK.
+- Faltam: exiSV (exilar mágicas da pilha: na volta pelo xFazDepois o rest vem vazio, a mágica não sairia da pilha da sala), d20 repetir e X/Y dos dados (rolam antes da pergunta: guardar a rolagem no passo), dano como não bloqueada (6636). Os 62 "xDlgN()?confirm" são código morto (xDlgN = XBOT).
+
+## Lotes 129 a 132 (fim dos confirm() nativos, R0025)
+- R129 dados X/Y: rolagem guardada no passo (window.XRD, WeakMap) pra re-execução do perg não rolar de novo; a linha do feito sai antes da pergunta e volta depois. Botões "X é A, Y é B" / "X é B, Y é A".
+- R130 dano como não bloqueada: `xSemBPerg()` (async) pergunta no xBotao('dano') antes do xDano (Dano no jogador / Dano nos bloqueadores); fgEstSemB só lê `c.__acu`. Teste chama xSemBPerg() porque T.dano chama xDano direto.
+- R131 Delina d20: 1ª rolagem na hora; com 15+ as repetições vão num laço async com xDlgC (Repetir/Parar), achando a carta pelo k no X.eu atual. Bot repete sempre.
+- R132 exiSV: um xMarca só com as mágicas da pilha (as do oponente já marcadas), resposta via xRsp; na re-execução (rest vazio) tira as exiladas de X.sala.pilha (local + xSala). Antes, a mágica exilada ficava na pilha.
+- Agora: 0 confirm() nativo vivo; os 62 restantes são `xDlgN()?confirm` (código morto).
+
+## ONDE PAROU (11/12, parado pelo Edigar)
+- index.html tem os lotes 125-128 aplicados e NÃO commitados. Bateria interrompida no oráculo; todos os casos até o r128 deram 0 FALHA.
+- Os lotes 129-132 NÃO estão no index.html: patches prontos em ferramentas-deck/patch_x1_129..132.py e casos em anexos/casos_r129..132.js (testados numa cópia: 6/8/6/5 OK). Falta pôr "casos_r129.js h".."casos_r132.js h" na casos.lista.
+- Retomar: aplicar 129-132 (python3 patch_x1_1NN.py na pasta do site), por na casos.lista, rodar o testa_tudo e, se PASSA, commit + push de tudo (125-132).
+- Depois: `./testa_tudo.sh decks` pra atualizar oraculo_decks_saida.txt (a de 09/12 é anterior ao verificador novo; 640 PARCIAL são mais falta de cobertura do verificador).
+
+## Decks públicos / compartilhar (14/12, jeito Moxfield)
+- Fonte: ~/grimorio_mtg/arena/pb.js (build_site.py junta depois do conta.js). No site entrou direto no index.html antes do "/* fg.js".
+- Deck ganha vis = priv | link | pub (botão "Compartilhar" no editor). link/pub espelham em decks_pub/{uid}_{id} (pbSync roda depois do ctSobe); priv apaga. perfis/{uid} = nome pra busca.
+- Rotas: #decks/ver/<id> (só leitura: Copiar pros meus decks, Copiar link, Copiar lista) e #decks/u/<uid> (perfil com os públicos). Busca na lista de decks (perfis + decks_pub lista==true, filtro no navegador, limite 500).
+- PRECISA das regras novas no Firebase (firebase/regras.txt, blocos perfis e decks_pub). Sem elas: busca diz "ainda não foi liberada" e Compartilhar dá aviso.

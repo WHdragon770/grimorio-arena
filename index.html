@@ -4545,7 +4545,7 @@ function bDoTexto(txt,nome){const its=parseLista(txt);let cmd='',cmd2='';const c
   return bNovo({nome:nome||'Deck importado',cmd,cmd2,c});}
 
 /* ---- lista de decks ---- */
-function pintaDecks(){const id=(location.hash.split('/')[1]||'');if(id&&BK.lst.some(d=>d.id===id)){BK.cur=id;bAtiva(bDeck(),1);$('#b-lista').hidden=true;$('#b-editor').hidden=false;pintaEditor();if(BK.bqDeck!==id){const d=bDeck();if(!d.cmd)$('#b-modo').value='cmd';else if($('#b-modo').value==='cmd')$('#b-modo').value='ci';if(!$('#b-q').value.trim())bBuscar();}return;}
+function pintaDecks(){if(typeof pbRota==='function'&&pbRota())return;const id=(location.hash.split('/')[1]||'');if(id&&BK.lst.some(d=>d.id===id)){BK.cur=id;bAtiva(bDeck(),1);$('#b-lista').hidden=true;$('#b-editor').hidden=false;pintaEditor();if(BK.bqDeck!==id){const d=bDeck();if(!d.cmd)$('#b-modo').value='cmd';else if($('#b-modo').value==='cmd')$('#b-modo').value='ci';if(!$('#b-q').value.trim())bBuscar();}return;}
   BK.cur=null;$('#b-lista').hidden=false;$('#b-editor').hidden=true;
   const tile=(d,pub)=>{const ci=d.cmd?bInfo(d.cmd).ci:'',art=d.cmd&&BK.info[d.cmd]&&BK.info[d.cmd].art;
     return `<button class="b-tile" data-bopen="${h(d.id)}"${pub?' data-bpub="1"':''}><span class="b-art"${art?` style="background-image:url(${h(art)})"`:''}></span>
@@ -5707,7 +5707,7 @@ function ctBotao(){const b=$('#conta');if(!b)return;const u=CT.u;
 function ctRepinta(){if(BK.cur&&!BK.lst.some(d=>d.id===BK.cur)){BK.cur=null;if(location.hash.startsWith('#decks/'))location.hash='#decks';}
   if(document.body.dataset.aba==='decks'&&typeof pintaDecks==='function')pintaDecks();ctBotao();}
 function ctSobe(){if(!CT.u||!CT.db)return;const uid=CT.u.uid;st.set('bts_'+uid,Date.now());CT.estado='salvando…';ctBotao();clearTimeout(CT.tm);
-  CT.tm=setTimeout(async()=>{try{await ctDoc().set({nome:ctNome(CT.u),dados:JSON.stringify(BK.lst),ygo:JSON.stringify(typeof YG!=='undefined'?YG.lst:[]),bulk:JSON.stringify(typeof BU!=='undefined'?BU.d:{}),ts:Date.now()});CT.estado='salvo agora';}catch(e){CT.estado='não salvou na nuvem ('+(e.code||'erro')+'), ficou guardado aqui';}ctBotao();},900);}
+  CT.tm=setTimeout(async()=>{try{await ctDoc().set({nome:ctNome(CT.u),dados:JSON.stringify(BK.lst),ygo:JSON.stringify(typeof YG!=='undefined'?YG.lst:[]),bulk:JSON.stringify(typeof BU!=='undefined'?BU.d:{}),ts:Date.now()});CT.estado='salvo agora';if(typeof pbSync==='function')pbSync();}catch(e){CT.estado='não salvou na nuvem ('+(e.code||'erro')+'), ficou guardado aqui';}ctBotao();},900);}
 async function ctMuda(u){const antes=CT.u;CT.u=u;
   if(!u){if(antes){try{localStorage.removeItem('ga_bdecks_'+antes.uid);localStorage.removeItem('ga_bts_'+antes.uid);}catch(e){}}
     BK.chave='bdecks';BK.lst=st.get('bdecks',[]);if(typeof ygConta==='function')ygConta('');if(typeof buConta==='function')buConta('');CT.estado='';ctRepinta();ctPinta();return;}
@@ -5718,7 +5718,7 @@ async function ctMuda(u){const antes=CT.u;CT.u=u;
     const vis=st.get('bdecks',[]).filter(d=>!BK.lst.some(x=>x.id===d.id));
     if(vis.length&&(xDlgN()?confirm(`Tem ${vis.length} deck${vis.length>1?'s':''} salvo${vis.length>1?'s':''} neste aparelho sem conta. Levar pra conta de ${ctNome(u)}?\n(Eles saem do modo visitante, ninguém mais vê aqui.)`):await xDlgC(`Tem ${vis.length} deck${vis.length>1?'s':''} salvo${vis.length>1?'s':''} neste aparelho sem conta. Levar pra conta de ${ctNome(u)}?\n(Eles saem do modo visitante, ninguém mais vê aqui.)`))){BK.lst=vis.concat(BK.lst);st.set('bdecks',[]);st.set(BK.chave,BK.lst);ctSobe();}
     else if(!nv||(nv.ts||0)<loc)ctSobe();
-    CT.estado=CT.estado==='carregando…'?'':CT.estado;}catch(e){CT.estado='sem conexão com a conta ('+(e.code||'erro')+')';}
+    CT.estado=CT.estado==='carregando…'?'':CT.estado;if(typeof pbSync==='function')pbSync();}catch(e){CT.estado='sem conexão com a conta ('+(e.code||'erro')+')';}
   ctRepinta();ctPinta();}
 function ctDlg(){let d=$('#ct-dlg');if(!d){d=document.createElement('dialog');d.id='ct-dlg';d.className='b-dlg ct-dlg';document.body.appendChild(d);
   d.addEventListener('click',ctClique);d.addEventListener('submit',e=>{e.preventDefault();ctEmail();});d.addEventListener('click',e=>{if(e.target===d)d.close();});}return d;}
@@ -5764,6 +5764,112 @@ async function ctClique(e){const b=e.target.closest('button');if(!b)return;
   if(!GA_FB)return;
   ctSDK().then(()=>{firebase.initializeApp(GA_FB);CT.auth=firebase.auth();CT.db=firebase.firestore();/*ON2 campo undefined (ex.: mana da ficha do Pongify) derrubava o update da sala e travava os eventos*/try{CT.db.settings({ignoreUndefinedProperties:true});}catch(e){}CT.auth.getRedirectResult().catch(()=>{});
     CT.auth.onAuthStateChanged(ctMuda);if($('#ct-dlg')&&$('#ct-dlg').open)ctPinta('');}).catch(()=>{CT.estado='não carregou o login (sem internet?)';ctBotao();});})();
+
+/* Decks públicos (jeito Moxfield): cada deck tem vis = priv (só eu) | link (quem tem o link) | pub (busca + perfil).
+   Espelho em decks_pub/{uid}_{id}: qualquer um lê pelo link, só o dono escreve. Quem abre vê e copia pra conta dele, não mexe no original.
+   Perfil público em perfis/{uid} (nome) pra busca de jogadores. Regras em firebase/regras.txt. */
+const PB={ult:{},q:'',idx:null,idxT:0,tm:null,cache:{},prf:{},sob:0};
+const PBV={priv:['🔒','Privado','Só você vê.'],link:['🔗','Só com link','Quem tiver o link vê e copia. Não aparece na busca.'],pub:['🌐','Público','Aparece na busca e no seu perfil. Qualquer um vê e copia.']};
+const pbV=d=>PBV[d&&d.vis]?d.vis:'priv';
+const pbLink=id=>location.origin+location.pathname+'#decks/ver/'+id;
+const pbCI=d=>[...new Set([d.cmd,d.cmd2].filter(Boolean).flatMap(n=>(bInfo(n).ci||'').split('')))].join('');
+function pbDB(){return new Promise(ok=>{if(CT.db)return ok(CT.db);let n=0;const t=setInterval(()=>{if(CT.db||++n>75){clearInterval(t);ok(CT.db);}},200);});}
+function pbDocDe(d){const x=JSON.parse(JSON.stringify(d));delete x.vis;
+  return {dono:CT.u.uid,donoN:ctNome(CT.u),nome:d.nome||'Deck',nomeL:norm(d.nome||''),cmd:[d.cmd,d.cmd2].filter(Boolean).join(' + '),ci:pbCI(d),
+    lista:pbV(d)==='pub',vis:pbV(d),n:bTotal(d),dados:JSON.stringify(x),ts:d.t||Date.now()};}
+const pbSig=d=>(d.t||0)+'|'+pbV(d)+'|'+ctNome(CT.u);
+async function pbPub(d){const r=CT.db.collection('decks_pub').doc(CT.u.uid+'_'+d.id);
+  if(pbV(d)==='priv'){await r.delete();delete PB.ult[d.id];}else{await r.set(pbDocDe(d));PB.ult[d.id]=pbSig(d);}st.set('pbult_'+CT.u.uid,PB.ult);}
+async function pbSync(){if(!CT.u||!CT.db||PB.sob)return;PB.sob=1;const uid=CT.u.uid;PB.ult=st.get('pbult_'+uid,{});let err=null;
+  try{for(const d of BK.lst)if(pbV(d)!=='priv'&&PB.ult[d.id]!==pbSig(d))await pbPub(d).catch(e=>{err=e;});
+    for(const id of Object.keys(PB.ult))if(!BK.lst.some(d=>d.id===id&&pbV(d)!=='priv'))await CT.db.collection('decks_pub').doc(uid+'_'+id).delete().then(()=>{delete PB.ult[id];st.set('pbult_'+uid,PB.ult);}).catch(e=>{err=e;});
+    const nome=ctNome(CT.u),np=BK.lst.filter(d=>pbV(d)==='pub').length,sp=nome+'|'+np;
+    if(st.get('pbprf_'+uid,'')!==sp)await CT.db.collection('perfis').doc(uid).set({nome,nomeL:norm(nome),n:np,ts:Date.now()}).then(()=>st.set('pbprf_'+uid,sp)).catch(e=>{err=e;});
+  }finally{PB.sob=0;}if(err)console.warn('pbSync',err);return err;}
+/* ---- botão e janela Compartilhar no editor ---- */
+function pbBtn(){const b=$('#pb-btn'),d=bDeck();if(!b||!d)return;const v=PBV[pbV(d)];b.textContent=v[0]+' '+(pbV(d)==='priv'?'Compartilhar':v[1]);b.title=v[2];}
+function pbAbre(){const d=bDeck();if(!d)return;const dl=bDlg('pb-dlg');dl.classList.add('pb-dlg');const v=pbV(d),id=CT.u?CT.u.uid+'_'+d.id:'';
+  dl.innerHTML=`<button class="ct-x" data-pbx aria-label="Fechar">×</button><h2>Compartilhar “${h(d.nome)}”</h2>
+    ${CT.u?`<div class="pb-ops" role="radiogroup">${Object.entries(PBV).map(([k,[ic,t,ds]])=>`<button role="radio" aria-checked="${k===v}" class="pb-op${k===v?' on':''}" data-pbvis="${k}"><span class="pb-ic">${ic}</span><span><b>${t}</b><small>${ds}</small></span></button>`).join('')}</div>
+    ${v!=='priv'?`<div class="pb-lk"><input readonly value="${h(pbLink(id))}" aria-label="Link do deck"><button class="prim" data-pbcp>Copiar link</button></div>
+      <p class="nota">Quem abrir o link vê o deck e pode fazer uma cópia pra conta dele. O seu continua só seu: ninguém mexe nele.</p>`:'<p class="nota">Escolha <b>Só com link</b> ou <b>Público</b> pra ganhar um link de compartilhar.</p>'}
+    <p class="ct-msg" role="status" id="pb-msg"></p>`
+    :`<p class="nota">Pra compartilhar, o deck precisa estar na sua conta (senão ele só existe neste aparelho).</p><div class="linha"><button class="prim" data-ctabre>Entrar ou criar conta</button></div>`}`;
+  if(!dl.open)dl.showModal();
+  dl.onclick=async e=>{if(e.target===dl)return dl.close();const b=e.target.closest('button');if(!b)return;if(b.dataset.pbx!=null||b.dataset.ctabre!=null)return dl.close();
+    if(b.dataset.pbcp!=null){const t=pbLink(CT.u.uid+'_'+d.id);try{await navigator.clipboard.writeText(t);bToast('Link copiado');}catch(er){dl.querySelector('.pb-lk input').select();}return;}
+    if(b.dataset.pbvis){const nv=b.dataset.pbvis;if(nv===pbV(d))return;bMexe(x=>{x.vis=nv;});pbAbre();const m=$('#pb-msg');if(m)m.textContent='Salvando…';
+      try{await pbDB();await pbPub(bDeck());if($('#pb-msg'))$('#pb-msg').textContent=nv==='priv'?'Agora só você vê.':'Pronto, o link já funciona.';pbSync();}
+      catch(er){if($('#pb-msg'))$('#pb-msg').textContent=er&&er.code==='permission-denied'?'O Firebase ainda não liberou decks públicos (falta publicar as regras novas).':'Não salvou: '+((er&&er.code)||er);}
+      pbBtn();}};}
+/* ---- rotas: #decks/ver/<id> (deck de alguém) e #decks/u/<uid> (perfil) ---- */
+function pbSec(){let s=$('#pb-ver');if(!s){s=document.createElement('div');s.id='pb-ver';s.className='tira';s.hidden=true;$('#b-editor').after(s);s.addEventListener('click',pbClique);}return s;}
+function pbRota(){const p=location.hash.split('/'),s=pbSec();pbBusca0();
+  if(p[0]!=='#decks'||!['ver','u'].includes(p[1])||!p[2]){s.hidden=true;if(p[1])setTimeout(pbBtn);return false;}
+  BK.cur=null;$('#b-lista').hidden=true;$('#b-editor').hidden=true;s.hidden=false;const id=decodeURIComponent(p[2]);
+  if(p[1]==='ver')pbVer(id);else pbPerfil(id);return true;}
+const pbTile=x=>{const art=x.cmd&&BK.info[x.cmd.split(' + ')[0]]&&BK.info[x.cmd.split(' + ')[0]].art;
+  return `<a class="b-tile" href="#decks/ver/${h(x.id)}"><span class="b-art"${art?` style="background-image:url(${h(art)})"`:''}></span><span class="b-tinfo"><b>${h(x.nome)}</b><small>${h(x.cmd||'sem comandante')}</small><span class="b-meta">${bPips((x.ci||'').split(''))}<span>${h(x.donoN||'')}${x.n?' · '+x.n+' cartas':''}</span></span></span></a>`;};
+const pbArtes=l=>bBusca(l.flatMap(x=>String(x.cmd||'').split(' + ')).filter(Boolean)).then(()=>$$('#pb-ver a.b-tile,#pb-res a.b-tile').forEach(el=>{const x=(PB.vis||[]).find(y=>'#decks/ver/'+y.id===el.getAttribute('href'));const n=x&&String(x.cmd||'').split(' + ')[0],a=n&&BK.info[n]&&BK.info[n].art,sp=el.querySelector('.b-art');if(a&&!sp.style.backgroundImage)sp.style.backgroundImage=`url(${a})`;}));
+async function pbVer(id){const s=$('#pb-ver');let x=PB.cache[id];
+  if(!x){s.innerHTML='<p class="nota">Abrindo o deck…</p>';const db=await pbDB();if(!db){s.innerHTML='<p class="nota">Não consegui ligar no servidor (sem internet?).</p>';return;}
+    try{const g=await db.collection('decks_pub').doc(id).get();x=g.exists?Object.assign({id},g.data()):null;}catch(e){x=null;}
+    if(!x){s.innerHTML=`<p class="nota"><a href="#decks">‹ Meus decks</a></p><h2>Deck não encontrado</h2><p class="nota">Esse deck é privado, foi apagado ou o link está errado.</p>`;return;}
+    try{x.d=JSON.parse(x.dados||'{}');}catch(e){x.d={c:[]};}PB.cache[id]=x;}
+  if(location.hash.split('/')[2]!==encodeURIComponent(id)&&location.hash.split('/')[2]!==id)return;
+  const d=x.d,meu=CT.u&&CT.u.uid===x.dono,cm=[d.cmd,d.cmd2].filter(Boolean),its=cm.map(n=>[n,1,1]).concat(d.c||[]),art=cm[0]&&BK.info[cm[0]]&&BK.info[cm[0]].art;
+  const gr=new Map();if(cm.length)gr.set(cm.length>1?'Comandantes':'Comandante',{k:-1,l:its.filter(y=>y[2])});
+  for(const y of its){if(y[2])continue;const [g,k]=bChave(y,'tipo');if(!gr.has(g))gr.set(g,{k,l:[]});gr.get(g).l.push(y);}
+  const gs=[...gr.entries()].sort((a,b)=>(a[1].k-b[1].k)||a[0].localeCompare(b[0]));for(const [,o] of gs)if(o.k!==-1)bOrdena(o.l,'mv');
+  const q=l=>l.reduce((t,y)=>t+y[1],0),v=PBV[x.vis]||PBV.link;
+  s.innerHTML=`<p class="nota"><a href="#decks">‹ Meus decks</a></p>
+    <div class="pb-cab"${art?` style="--pbart:url(${h(art)})"`:''}><div><h2>${h(x.nome)}</h2>
+      <p class="pb-sub">${bPips((x.ci||'').split(''))} ${h(x.cmd||'sem comandante')} · de <a href="#decks/u/${h(x.dono)}">${h(x.donoN||'alguém')}</a> · ${x.n||q(its)} cartas · <span class="pb-tag" title="${h(v[2])}">${v[0]} ${v[1]}</span></p></div>
+      <div class="linha"><button class="prim" data-pbcopia>📥 Copiar pros meus decks</button><button data-pblink>🔗 Copiar link</button><button data-pbtxt>📋 Copiar lista</button>${meu?`<button data-pbedit>✏ Editar (é seu)</button>`:''}</div></div>
+    <p class="nota">${meu?'Esse deck é seu: aqui é como os outros veem.':'Só leitura: pra mexer, faça uma cópia sua.'}</p>
+    <div class="b-cartas compacto pb-cartas">${gs.map(([g,o])=>`<section class="b-grupo"><h4>${h(g)} <span>${q(o.l)}</span></h4>${o.l.map(y=>{const i=bInfo(y[0]);return `<div class="b-linha"><span class="b-q">${y[1]}</span><button class="b-n" data-pbc="${h(y[0])}">${h(y[0])}</button><span class="b-mana">${simb((i.m||'').split(' // ')[0])}</span></div>`;}).join('')}</section>`).join('')}</div>`;
+  if(!x.ok){x.ok=1;bBusca(its.map(y=>y[0])).then(()=>{if(!$('#pb-ver').hidden)pbVer(id);});}}
+async function pbPerfil(uid){const s=$('#pb-ver');s.innerHTML='<p class="nota">Abrindo o perfil…</p>';const db=await pbDB();if(!db){s.innerHTML='<p class="nota">Sem conexão com o servidor.</p>';return;}
+  let p=null,l=[];try{const g=await db.collection('perfis').doc(uid).get();p=g.exists?g.data():null;
+    const r=await db.collection('decks_pub').where('dono','==',uid).where('lista','==',true).get();l=r.docs.map(z=>Object.assign({id:z.id},z.data())).sort((a,b)=>(b.ts||0)-(a.ts||0));}catch(e){}
+  PB.vis=l;const meu=CT.u&&CT.u.uid===uid,nome=(p&&p.nome)||(l[0]&&l[0].donoN)||'Jogador';
+  s.innerHTML=`<p class="nota"><a href="#decks">‹ Meus decks</a></p><div class="pb-perfil"><span class="ct-ini g">${h(nome[0]||'?').toUpperCase()}</span><div><h2>${h(nome)}</h2><p class="nota">${l.length} deck${l.length===1?'':'s'} público${l.length===1?'':'s'}${meu?' · decks “só com link” e privados não aparecem aqui':''}</p></div></div>
+    <div class="b-tiles">${l.length?l.map(pbTile).join(''):'<p class="nota">Nenhum deck público ainda.</p>'}</div>`;pbArtes(l);}
+async function pbClique(e){const b=e.target.closest('button');if(!b)return;const id=decodeURIComponent(location.hash.split('/')[2]||''),x=PB.cache[id];
+  if(b.dataset.pbc){if(typeof abreFicha==='function')abreFicha(b.dataset.pbc);return;}if(!x)return;
+  if(b.dataset.pbcopia!=null){const c=JSON.parse(JSON.stringify(x.d));delete c.id;delete c.vis;const meu=CT.u&&CT.u.uid===x.dono;
+    const d=bNovo(Object.assign(c,{nome:(c.nome||x.nome)+(meu?' (cópia)':''),fonte:meu?'':'de '+(x.donoN||'alguém'),t:Date.now()}));location.hash='#decks/'+d.id;bToast('Cópia sua criada: pode mexer à vontade');return;}
+  if(b.dataset.pblink!=null){try{await navigator.clipboard.writeText(pbLink(id));bToast('Link copiado');}catch(er){bToast(pbLink(id));}return;}
+  if(b.dataset.pbtxt!=null){try{await navigator.clipboard.writeText(bTexto(Object.assign({c:[]},x.d)));bToast('Lista copiada');}catch(er){bToast('Não consegui copiar');}return;}
+  if(b.dataset.pbedit!=null){const did=id.slice(x.dono.length+1);location.hash=BK.lst.some(d=>d.id===did)?'#decks/'+did:'#decks';}}
+/* ---- busca na lista de decks ---- */
+function pbBusca0(){if($('#pb-busca')||!$('#b-meus'))return;const w=document.createElement('div');w.id='pb-busca';w.className='pb-busca';
+  w.innerHTML=`<h3 class="b-sec">Procurar decks e jogadores <span class="nota">decks públicos de todo mundo</span></h3><input id="pb-q" type="search" placeholder="Nome do jogador, do deck ou do comandante" autocomplete="off"><div id="pb-res"></div>`;
+  ($('#b-pubs-box')||$('#b-meus')).after(w);$('#pb-q').addEventListener('input',()=>{clearTimeout(PB.tm);PB.tm=setTimeout(pbBusca,300);});$('#pb-q').addEventListener('focus',()=>{if(!PB.idx)pbBusca();},{once:true});
+  if(document.body.dataset.aba==='decks')setTimeout(pbBusca,50);}
+async function pbBusca(){const el=$('#pb-res');if(!el)return;const q=norm(($('#pb-q')||{}).value||'').trim();
+  if(!PB.idx||Date.now()-PB.idxT>60000){if(!PB.idx)el.innerHTML='<p class="nota">Carregando…</p>';const db=await pbDB();if(!db){el.innerHTML='<p class="nota">Sem conexão com o servidor.</p>';return;}
+    try{const [u,d]=await Promise.all([db.collection('perfis').limit(500).get(),db.collection('decks_pub').where('lista','==',true).limit(500).get()]);
+      PB.idx={u:u.docs.map(z=>Object.assign({uid:z.id},z.data())),d:d.docs.map(z=>Object.assign({id:z.id},z.data())).sort((a,b)=>(b.ts||0)-(a.ts||0))};PB.idxT=Date.now();}
+    catch(e){el.innerHTML='<p class="nota">'+(e&&e.code==='permission-denied'?'A busca ainda não foi liberada no Firebase.':'Não consegui buscar agora.')+'</p>';return;}}
+  const tem=(...a)=>a.some(s=>norm(s||'').includes(q));
+  const us=q?PB.idx.u.filter(u=>tem(u.nome)).slice(0,12):[],ds=(q?PB.idx.d.filter(d=>tem(d.nome,d.cmd,d.donoN)):PB.idx.d).slice(0,q?36:12);PB.vis=ds;
+  el.innerHTML=(us.length?`<div class="pb-us">${us.map(u=>`<a class="pb-u" href="#decks/u/${h(u.uid)}"><span class="ct-ini g">${h((u.nome||'?')[0]).toUpperCase()}</span>${h(u.nome)}<small>${u.n||0} deck${u.n===1?'':'s'}</small></a>`).join('')}</div>`:'')
+    +(ds.length?`${q?'':'<p class="nota">Públicos mais recentes</p>'}<div class="b-tiles">${ds.map(pbTile).join('')}</div>`:`<p class="nota">${q?'Nada com “'+h(q)+'”.':'Ninguém publicou deck ainda. Seja o primeiro: abra um deck seu e clique em Compartilhar.'}</p>`);pbArtes(ds);}
+(function(){if(new URLSearchParams(location.search).get('bot'))return;const mb=$('#b-maisbt');if(mb){const b=document.createElement('button');b.id='pb-btn';b.textContent='🔒 Compartilhar';b.onclick=pbAbre;mb.before(b);}
+  const c=document.createElement('style');c.textContent=`
+.pb-busca{margin-top:28px}.pb-busca input[type=search]{width:100%;max-width:560px;padding:10px 14px;border-radius:10px;border:1px solid var(--linha);background:var(--sup);color:var(--tinta);font:inherit;margin:6px 0 14px}
+#pb-res .b-tiles{margin-top:8px}a.b-tile{color:inherit;text-decoration:none}
+.pb-us{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}.pb-u{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;background:var(--sup);border:1px solid var(--linha);color:inherit;text-decoration:none}
+.pb-u:hover{background:var(--hover)}.pb-u small{color:var(--fraco)}.pb-u .ct-ini,.pb-perfil .ct-ini{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ouro);color:#111;font-weight:700}
+.pb-perfil{display:flex;align-items:center;gap:16px;margin:10px 0 22px}.pb-perfil .ct-ini{width:56px;height:56px;font-size:26px}.pb-perfil h2{margin:0}
+.pb-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;padding:28px 24px 20px;margin:8px 0 12px;border-radius:14px;border:1px solid var(--linha);
+  background:linear-gradient(90deg,var(--sup) 35%,transparent),var(--pbart,none) right 20%/60% auto no-repeat,var(--sup)}
+.pb-cab h2{margin:0 0 6px}.pb-sub{margin:0;color:var(--fraco)}.pb-sub a{color:var(--ouro)}.pb-tag{white-space:nowrap}
+.pb-cartas{columns:260px;column-gap:28px}.pb-cartas .b-grupo{break-inside:avoid;margin-bottom:16px}.pb-cartas .b-linha{display:flex;gap:8px;align-items:center}.pb-cartas .b-n{flex:1;text-align:left}
+.pb-dlg{max-width:520px}.pb-ops{display:grid;gap:10px;margin:14px 0}.pb-op{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border-radius:10px;border:1px solid var(--linha);background:var(--sup)}
+.pb-op.on{border-color:var(--ouro);box-shadow:0 0 0 1px var(--ouro) inset}.pb-op small{display:block;color:var(--fraco)}.pb-ic{font-size:22px}
+.pb-lk{display:flex;gap:8px;margin:6px 0}.pb-lk input{flex:1;min-width:0;padding:8px 10px;border-radius:8px;border:1px solid var(--linha);background:var(--bg);color:var(--tinta);font:inherit}`;document.head.appendChild(c);})();
 
 /* fg.js: lê o script real da carta (Forge, GPL-3, github.com/Card-Forge/forge) e diz ao X1
    o que ela faz, quando pode e quanto custa. O que o leitor não sabe fazer aparece como ⚠ (nunca é chutado). */
@@ -6970,7 +7076,7 @@ function xTurno(){const s=X.sala,e=X.eu,me=xUid();if(!s||!e)return;let mud=0;/* 
   if(s.ini&&s.ini.u===me&&s.ini.id!==X.iniV){X.iniV=s.ini.id;xLog('roubou a iniciativa');setTimeout(()=>xVenture('Iniciativa',1),350);}
   if(!e.evs)e.evs=[];for(const v of s.ev||[])if((v.para===me||(v.para==='*'&&v.de!==me))&&!e.evs.includes(v.id)){e.evs.push(v.id);xEvAplica(v);mud=1;}if(e.evs.length>80)e.evs=e.evs.slice(-80);
   const P=s.pilha||[],top=P[P.length-1];
-  if(top&&s.rz===top.id&&top.de===me&&X.rzF!==top.id){X.rzF=top.id;const nv=[],rest=xResolve(top,P.slice(0,-1),nv);const o={pilha:rest,rz:'',pri:s.vez,pp:0};
+  if(top&&s.rz===top.id&&top.de===me&&X.rzF!==top.id&&xPzPronto(top)){X.rzF=top.id;const nv=[],rest=xResolve(top,P.slice(0,-1),nv);const o={pilha:rest,rz:'',pri:s.vez,pp:0};
     if(nv.length)o.ev=[...(s.ev||[]),...nv].slice(-30);if(top.tipo==='mag'&&!xInfo(top.c).perm)o.mag={de:me,n:top.nm,img:top.img||'',ts:Date.now()};Object.assign(s,o);xSala(o);mud=1;}
   else if(top&&!s.rz&&s.pri===me){const key=top.id+'.'+(s.pp||0)+'.'+P.length;if(X.apF!==key&&!xTemResposta()){X.apF=key;setTimeout(()=>{if(X.sala&&X.sala.pri===xUid())xPassaPri();},500);}}
   if(top&&s.rz&&s.rz!==top.id&&s.vez===me&&X.rzS!==s.rz+top.id){X.rzS=s.rz+top.id;const o={rz:'',pri:me,pp:0};Object.assign(s,o);xSala(o);}
@@ -7821,11 +7927,13 @@ function xEvAplica(v){const e=X.eu;X.__itA=null;X.__alA=v.alA||[];X.__tcA=v.tcA|
   else if(v.op==='mill'){const ml=[];for(let q=0;q<v.n&&e.bib.length;q++){const c=e.bib.shift();e.cem.push(c);ml.push(c);}xResp(v,ml);}
   xVarre();}
 /* a mágica foi marcada por um "anule a menos que pague": o dono decide agora, na hora de resolver */
+/*R126*/function xPzR(it){const A=X.__pzA;return !!(A&&A.id===it.id&&A.v);}
+function xPzPronto(it){if(!it||!it.pz||XBOT)return true;const A=X.__pzA;if(A&&A.id===it.id)return true;const e=X.eu,z=it.pz;let m;if(z.mao){if(!e.mao.length)return true;m=[`${z.nm}: descartar a mão inteira pra ${it.nm} não ser anulada?`,{sim:'Descartar a mão',nao:'Deixar anular',t:'Anular'}];}else{const g=Math.max(0,+z.g||0);if(!g||!xPaga(e,xCusto('{'+g+'}')).ok)return true;m=[`${z.nm}: pagar {${g}} pra ${it.nm} não ser anulada?`,{sim:`Pagar {${g}}`,nao:'Deixar anular',t:'Anular'}];}if(X.__pzQ!==it.id){X.__pzQ=it.id;setTimeout(async()=>{X.__pzA={id:it.id,v:!!await xDlgC(m[0],m[1])};try{xTurno();}catch(er){}},150);}return false;}
 function xPagaOu(it){const e=X.eu,z=it.pz;delete it.pz;
-  if(z.mao){if(!e.mao.length)return true;if(!XBOT&&confirm(`${z.nm}: descartar a mão inteira pra ${it.nm} não ser anulada?`)){const n=e.mao.length;for(const c of e.mao.splice(0))e.cem.push(xReset(c));xLog(`descartou a mão (${n}) pra manter ${it.nm} (${z.nm})`);xDescartou(n);return true;}return false;}
+  if(z.mao){if(!e.mao.length)return true;if(!XBOT&&xPzR(it)){const n=e.mao.length;for(const c of e.mao.splice(0))e.cem.push(xReset(c));xLog(`descartou a mão (${n}) pra manter ${it.nm} (${z.nm})`);xDescartou(n);return true;}return false;}
   const g=Math.max(0,+z.g||0);if(!g)return true;const r=xPaga(e,xCusto('{'+g+'}'));
   if(!r.ok){xLog(`não tinha {${g}} pra pagar (${z.nm})`);return false;}
-  if(XBOT||confirm(`${z.nm}: pagar {${g}} pra ${it.nm} não ser anulada?`)){const tx=xAplica(e,r);xLog(`pagou {${g}} (${z.nm})${tx?': '+tx:''}, ${it.nm} continua`);return true;}
+  if(XBOT||xPzR(it)){const tx=xAplica(e,r);xLog(`pagou {${g}} (${z.nm})${tx?': '+tx:''}, ${it.nm} continua`);return true;}
   return false;}
 function xResolve(it,rest,nv){const e=X.eu;if(it.pz&&!xPagaOu(it)){if(it.tipo==='mag'&&it.c)e.cem.push(it.c);xLog(`${it.nm} foi anulada`);return rest;}if(it.tipo==='atq'&&xAtqResolve(it,nv)){xVarre();return rest;}
   if(it.tipo==='mag'){const c=it.c,i=xInfo(c);
@@ -7947,7 +8055,7 @@ function xFaz0(st,it,rest,nv){st=(st||[]).slice();X.__tcA=it.tc||null;X.__alA=it
       case 'embaralha':e.bib=xEmb(e.bib);feito.push('embaralhou o grimório');break;
       case 'regen':xNoAlvo(t||it.k,'regen',0,ev);feito.push(`${xAlvoNome(t||it.k)} vai regenerar se for destruída neste turno`);break;
       case 'atrasa':if(s.uAlvo){const a0=(it.al||[]).find(a=>String(a).startsWith('S:'))||ult,p0=[...(rest||[]),...(((X.sala||{}).pilha)||[])].find(p=>'S:'+p.id===a0),u=p0?p0.de:xOutro();s=Object.assign({},s,{st:s.st.map(o=>o.op==='compraU'?Object.assign({},o,{u}):o)});}(e.atr=e.atr||[]).push({ph:s.ph,t0:(X.sala||{}).turno||0,st:s.st,nm:it.nm,k:it.k||'',lemb:it.lemb||null,tc:it.tc||null});feito.push(/^Upkeep/.test(s.ph)?(s.ph==='UpkeepP'?'efeito guardado pra próxima manutenção':'efeito guardado pra sua próxima manutenção'):s.ph==='EndC'?'efeito guardado pro fim do combate':s.ph==='EndP'?'efeito guardado pro próximo final de turno':'efeito guardado pro final do turno');break;
-      case 'pagaOu':{if(s.c==='desc1'){const res=st.slice(si+1),al2=(it.al||[]).slice(j),pode=!!(e.mao.length>0&&(XBOT||confirm(`${it.nm}: descartar uma carta? (se não, ${s.sw?'o efeito não acontece':'acontece o efeito'})`)));
+      case 'pagaOu':{if(s.c==='desc1'){const res=st.slice(si+1),al2=(it.al||[]).slice(j),pq=e.mao.length>0?(XBOT?true:perg(s,`${it.nm}: descartar uma carta? (se não, ${s.sw?'o efeito não acontece':'acontece o efeito'})`,jS,{sim:'Descartar',nao:'Não descartar',t:it.nm})):false;/*R127*/if(pq===null)return rest;const pode=!!pq;
           setTimeout(async()=>{if(pode)await xDescarta(1,it.nm);xLog(`${it.nm}: ${pode?'descartou uma carta':'não descartou'}`);const r2=(pode===!!s.sw)?[...s.st,...res]:res;if(r2.length)xFazDepois(r2,Object.assign({},it,{al:pode===!!s.sw?al2:al2.slice(s.st.filter(xPrecisaAlvo).length)}));else{xSobe();xPintaEu();}},300);
           feito.push(pode?'descarta uma carta':'não descarta');xLog(`${it.nm} resolveu: ${feito.join(' · ')}`);return rest;}
         const cs=xCusto(s.c||'{0}'),r=xPagaT(e,cs),ct=(s.c||'')+(s.vida?(s.c?' e ':'')+s.vida+' de vida':'');let pagou=false,sx='';if(r.ok&&(!s.vida||e.vida>=s.vida)){const nt=(r.sacT||[]).length,qr=XBOT?true:perg(s,`${it.nm}: pagar ${ct}?${nt?` (sacrifica ${nt} Tesouro)`:''}`,jS);if(qr===null)return rest;if(qr){sx=xSacT(e,r);xAplica(e,r);if(s.vida)e.vida-=s.vida;pagou=true;}}feito.push((pagou?'pagou '+ct:'não pagou '+ct)+sx);if(pagou===!!s.sw)st.splice(st.indexOf(s)+1,0,...s.st);else j+=s.st.filter(xPrecisaAlvo).length;break;}
@@ -7955,7 +8063,7 @@ function xFaz0(st,it,rest,nv){st=(st||[]).slice();X.__tcA=it.tc||null;X.__alA=it
         const Z=K.t==='desc'?e.mao:K.t==='exiCem'?e.cem:e.campo,C=(K.t==='descR'||K.t==='mill'||K.t==='energia')?[]:Z.filter(c=>ok(c)&&(K.t!=='tap'||!c.tap));
         const pode=K.t==='energia'?((e.pc||{}).energy||0)>=K.n:K.t==='mill'?e.bib.length>=K.n:K.t==='descR'?e.mao.length>=K.n:C.length>=K.n;
         const rot={volta:'devolver pra mão',sac:'sacrificar',tap:'virar',desc:'descartar',descR:'descartar ao acaso',exiCem:'exilar do cemitério',mill:'moer',energia:'pagar energia:'}[K.t]+' '+K.n+(K.v&&K.v!=='Card'?' ('+K.v+')':'');
-        const quer=!!(pode&&(XBOT||confirm(`${it.nm}: ${rot}? (se não, ${s.sw?'o efeito não acontece':'acontece o efeito'})`)));
+        const qq=pode?(XBOT?true:perg(s,`${it.nm}: ${rot}? (se não, ${s.sw?'o efeito não acontece':'acontece o efeito'})`,jS,{sim:rot.charAt(0).toUpperCase()+rot.slice(1),nao:'Não',t:it.nm})):false;/*R127*/if(qq===null)return rest;const quer=!!qq;
         setTimeout(async()=>{let L=[],sc1=null;if(quer){if(K.t==='mill'){L=e.bib.splice(0,K.n);e.cem.push(...L);}else if(K.t==='energia'){e.pc=Object.assign({},e.pc,{energy:((e.pc||{}).energy||0)-K.n});}else if(K.t==='descR'){for(let q=0;q<K.n&&e.mao.length;q++){const c=e.mao.splice(Math.floor(Math.random()*e.mao.length),1)[0];e.cem.push(c);L.push(c);}}
             else{if(C.length===K.n||XBOT)L=C.slice(0,K.n);else{const v=await xMarca(`${it.nm}: ${rot}`,C.map(c=>({k:c.k,c:c,rot:c.n,on:0})),K.n,K.n);L=(v||[]).map(k=>C.find(c=>c.k===k)).filter(Boolean);if(L.length<K.n)L=C.slice(0,K.n);}
               /*FB2 lembra o pago (poder do sacrificado)*/if(L[0])sc1=xTc(L[0]);for(const c of L){if(K.t==='sac')xSai(c,'cem');else if(K.t==='volta')xSai(c,'mao');else if(K.t==='tap')c.tap=1;else{const Zc=K.t==='desc'?e.mao:e.cem,i=Zc.indexOf(c);if(i>=0){Zc.splice(i,1);(K.t==='desc'?e.cem:e.exi).push(c);}}}}
@@ -7964,10 +8072,10 @@ function xFaz0(st,it,rest,nv){st=(st||[]).slice();X.__tcA=it.tc||null;X.__alA=it
         feito.push(quer?rot:'não paga: '+rot);xLog(`${it.nm} resolveu: ${feito.join(' · ')}`);return rest;}
       case 'cemBib':{const k=s.tk?t:(it.k||''),c=e.cem.find(q=>q.k===k)||(s.tk?null:[...e.cem].reverse().find(q=>q.n===it.nm));if(!c){feito.push('a carta não está no cemitério');break;}e.cem.splice(e.cem.indexOf(c),1);
         if(s.pos==='emb'){e.bib.push(c);xEmb(e.bib);}else if(s.pos<0)e.bib.push(c);else e.bib.splice(Math.min(s.pos,e.bib.length),0,c);feito.push(`${c.n} foi ${s.pos==='emb'?'embaralhada no grimório':s.pos<0?'pro fundo do grimório':s.pos===0?'pro topo do grimório':'pra posição '+(s.pos+1)+' do grimório'}`);break;}
-      case 'explora':{const q=Math.max(0,+n||0),c=e.campo.find(z=>z.k===t),fx=[];for(let r=0;r<q;r++){const top=e.bib[0];if(!top){fx.push('grimório vazio');break;}
-          if(xInfo(top).land){e.bib.shift();e.mao.push(top);fx.push(`revelou ${top.n} (terreno, foi pra mão)`);continue;}
-          if(c)xEfCarta(c,'cnt',1);const cem=XBOT?true:confirm(`${it.nm}: explorou e revelou ${top.n}. Mandar pro cemitério? (Cancelar = fica no topo)`);if(cem){e.bib.shift();e.cem.push(top);}fx.push(`revelou ${top.n}${c?', +1/+1 em '+c.n:''}, ${cem?'foi pro cemitério':'ficou no topo'}`);}
-        feito.push('explorou: '+fx.join(' · '));break;}
+      case 'explora':{/*R125*/const q=Math.max(0,+n||0),c=e.campo.find(z=>z.k===t);if(!q)break;const top=e.bib[0];if(!top){feito.push('explorou: grimório vazio');break;}let fx;
+          if(xInfo(top).land){e.bib.shift();e.mao.push(top);fx=`revelou ${top.n} (terreno, foi pra mão)`;}
+          else{const cem=XBOT?true:perg(s,`${it.nm}: explorou e revelou ${top.n}. Mandar pro cemitério?`,jS,{sim:'Cemitério',nao:'Deixar no topo',t:'Explorar'});if(cem===null)return rest;if(c)xEfCarta(c,'cnt',1);if(cem){e.bib.shift();e.cem.push(top);}fx=`revelou ${top.n}${c?', +1/+1 em '+c.n:''}, ${cem?'foi pro cemitério':'ficou no topo'}`;}
+        if(q>1)st.splice(si+1,0,Object.assign({},s,{n:q-1,al:'',fixT:t||s.fixT}));feito.push('explorou: '+fx);break;}
       case 'moeda':{const g=Math.random()<0.5;st.splice(si+1,0,...(g?s.w:s.l));feito.push(`jogou a moeda e ${g?'ganhou':'perdeu'}`);break;}
       case 'escudo':{const tn=(X.sala||{}).turno||0;e.escD=(e.escD||[]).filter(q=>q.tn===tn&&q.am>0);const v=s.q==='Self'?{k:it.k||''}:s.q==='You'?{p:me}:String(t||'').startsWith('P:')?{p:t.slice(2)}:{k:t||''};if(!(v.k||v.p)||!(n>0)){feito.push('escudo sem alvo');break;}e.escD.push({tn,am:n,v});feito.push(`os próximos ${n} de dano em ${v.p?xNomeU(v.p):s.q==='Self'?it.nm||'ela':xAlvoNome(t)} neste turno serão prevenidos`);break;}
       case 'eCnt':{const k=s.quem==='T'?(it.tc||{}).tk:it.k;if(!k){feito.push('não achou a carta do marcador');break;}e.eCnt=(e.eCnt||[]).slice(-9);e.eCnt.push({k,n:s.n,tipo:s.tipo,cri:s.cri});feito.push(`ela entra com ${s.n} marcador${s.n>1?'es':''} ${s.tipo==='P1P1'?'+1/+1':s.tipo} a mais`);break;}
@@ -8010,7 +8118,7 @@ function xFaz0(st,it,rest,nv){st=(st||[]).slice();X.__tcA=it.tc||null;X.__alA=it
           if(x.u===me){const j=e.cem.indexOf(c);if(j<0)return;e.cem.splice(j,1);}else{c=JSON.parse(JSON.stringify(c));c.dono0=x.u;xEvia({op:'cemTira',k:x.c.k,z:'campo',nm:it.nm,para:x.u});}
           c.tap=0;c.sk=1;c.vCem=(X.sala||{}).turno||0;e.campo.push(c);if(s.perde){c.perdeM=it.nm;xLog(`${it.nm}: se ${c.n} morrer, o dono dela perde o jogo`);}const a=s.perde?null:e.campo.find(q=>q.k===ak);if(a){a.an=c.k;c.rean=a.k;}xLog(`${it.nm}: ${c.n} voltou do ${x.lado.toLowerCase()} pro seu campo${a?' (presa a '+a.n+')':''}`);setTimeout(()=>xEntrou(c),450);xVarre();xSobe();xPintaEu();},300);feito.push('reanima uma criatura');break;}
       case 'perdeQ':{const u=xQuemJ(s.q,it,ult),q=Math.max(0,+n||0);if(!u){feito.push('sem o jogador que perde vida');break;}if(u===me)e.vida-=q;else ev({op:'vida',d:-q},u);it.perdeu=(it.perdeu||0)+q;feito.push(`${u===me?'você':xNomeU(u)} perdeu ${q} de vida`);break;}
-      case 'trocaMao':{/*BD2*/const q=s.n;setTimeout(async()=>{const ok=XBOT?e.mao.length<=3:confirm(`${it.nm}: descartar a mão e comprar ${q}?`);if(!ok){xLog(`${it.nm}: você não trocou a mão`);return;}await xDescarta(e.mao.length,it.nm);for(let r=0;r<q;r++)xCmp1(e);xLog(`${it.nm}: descartou a mão e comprou ${q}`);xSobe();xPintaEu();},300);feito.push(`cada jogador pode descartar a mão e comprar ${q}; os oponentes recusaram`);break;}
+      case 'trocaMao':{/*BD2*/const q=s.n;setTimeout(async()=>{const ok=XBOT?e.mao.length<=3:!!await xDlgC(`${it.nm}: descartar a mão e comprar ${q}?`,{sim:'Descartar e comprar',nao:'Manter a mão',t:it.nm});/*R127*/if(!ok){xLog(`${it.nm}: você não trocou a mão`);return;}await xDescarta(e.mao.length,it.nm);for(let r=0;r<q;r++)xCmp1(e);xLog(`${it.nm}: descartou a mão e comprou ${q}`);xSobe();xPintaEu();},300);feito.push(`cada jogador pode descartar a mão e comprar ${q}; os oponentes recusaram`);break;}
       case 'compraP':{/*BC4*/const tem=cs=>(cs||[]).some(c=>{try{return xCri(c)&&xPT(c).p>=s.pw;}catch(er){return false;}}),L=[];if(tem(e.campo)){for(let r=0;r<n;r++)xCmp1(e);L.push('você');}for(const u of xOpsL()){const o=X.ops[u];if(o&&!xMorto(o)&&tem(o.campo)){ev({op:'compra',n},u);L.push(xNomeU(u));}}feito.push(L.length?L.join(', ')+` comprou ${n}`:`ninguém tem criatura com poder ${s.pw} ou mais`);break;}
       case 'compraQ':{const u=xQuemJ(s.q,it,ult),q=Math.max(0,+n||0);if(!u){feito.push('sem o jogador que compra');break;}if(u===me){for(let r=0;r<q;r++)if(e.bib.length)xCmp1(e);}else ev({op:'compra',n:q},u);if(s.rm)it.rem=q;feito.push(`${u===me?'você':xNomeU(u)} comprou ${q}`);break;}
       case 'perdeTc':{const u=(it.tc||{}).tku||me;if(u===me)e.vida-=n;else ev({op:'vida',d:-n},u);feito.push(`${u===me?'você':xNomeU(u)} perdeu ${n} de vida`);break;}
@@ -8091,8 +8199,9 @@ function xFaz0(st,it,rest,nv){st=(st||[]).slice();X.__tcA=it.tc||null;X.__alA=it
         sc.clO=sc.clO||{n:sc.n,img:sc.img||'',face:sc.face?1:0};sc.n=c0.n;sc.img=c0.img||'';if(c0.face)sc.face=1;else delete sc.face;if(s.nn)sc.clO.nn=s.nn;if(s.lend)sc.clO.lend=1;feito.push(`${sc.clO.n} virou uma cópia de ${c0.n} até o fim do turno${s.nn?` (nome: ${s.nn}${s.lend?', lendária':''})`:''}`);break;}
       case 'topoExiL':{const L=e.bib.splice(0,n);e.exi.push(...L);it.lemb=L;feito.push(L.length?(s.fd?`exilou ${L.length} carta(s) do topo virada(s) pra baixo`:'exilou '+L.map(c=>c.n).join(', ')):'o grimório estava vazio');break;}
       case 'lembMao':{const nm=[];for(const c of it.lemb||[]){const j=e.exi.indexOf(c)>=0?e.exi.indexOf(c):e.exi.findIndex(q=>q.k===c.k);if(j>=0){e.mao.push(e.exi.splice(j,1)[0]);nm.push(c.n);}}feito.push(nm.length?'voltou pra mão: '+nm.join(', '):'a carta exilada já tinha saído do exílio');break;}
-      case 'exiJogaJa':{const L=e.bib.splice(0,n),tn=(X.sala||{}).turno||0;e.exi.push(...L);let joga=0;for(const c of L){const ok=!(s.sp&&xInfo(c).land&&!xInfo(c).cri);
-          if(ok&&(XBOT||confirm(`${it.nm}: exilou ${c.n}. Conjurar agora${s.gr?' sem pagar o custo':''}? (toque nela no exílio)${s.st.length?'\nSe não conjurar, o resto do efeito acontece.':''}`))){c.jogaAte=tn;if(s.gr)c.gratisAte=tn;joga++;}}
+      case 'exiJogaJa':{/*R128*/const tn=(X.sala||{}).turno||0,okc=c=>!(s.sp&&xInfo(c).land&&!xInfo(c).cri),P=e.bib.slice(0,n),Q=P.filter(okc);let qr=true;
+          if(Q.length&&!XBOT){qr=perg(s,`${it.nm}: exila ${P.map(c=>c.n).join(', ')}. Conjurar ${Q.length>1?'alguma ':''}agora${s.gr?' sem pagar o custo':''}? (toque nela no exílio)${s.st.length?'\nSe não conjurar, o resto do efeito acontece.':''}`,jS,{sim:'Conjurar',nao:'Não conjurar',t:it.nm});if(qr===null)return rest;}
+          const L=e.bib.splice(0,n);e.exi.push(...L);let joga=0;for(const c of L){if(okc(c)&&qr){c.jogaAte=tn;if(s.gr)c.gratisAte=tn;joga++;}}
         feito.push(L.length?`exilou ${L.map(c=>c.n).join(', ')}${joga?' (pode conjurar agora)':''}`:'o grimório estava vazio');if(!joga&&s.st.length)st.splice(st.indexOf(s)+1,0,...s.st);break;}
       case 'exiFimTodos':{const L=e.campo.filter(c=>{try{return fgValid(c,s.v,{eu:me,src:it.k||'',sv:{}});}catch(er){return false;}});for(const c of L)xNoAlvo(c.k,s.tap?'exiFimT':'exiFim',0,ev);feito.push(L.length?`exilou ${L.length} (voltam no final do turno)`:'nada pra exilar');break;}
       case 'exiFim':feito.push(`exilou ${xAlvoNome(t||it.k)} (volta no final do turno)`);xNoAlvo(t||it.k,s.tap?'exiFimT':'exiFim',0,ev);break;
@@ -8378,7 +8487,7 @@ function xFaz0(st,it,rest,nv){st=(st||[]).slice();X.__tcA=it.tc||null;X.__alA=it
         feito.push(P.length?`buscou (seek) ${P.join(', ')}${s.cp/*MV2b*/?' e pôs no campo'+(s.tap?' virada':''):''}`:'seek: nenhuma carta assim no grimório');break;}
       case 'peek':{const q=Math.max(0,+n||0),T=e.bib.slice(0,q);let L=T;if(!s.nr){L=s.v?T.filter(c=>{try{return fgValid(c,s.v,{eu:me,src:it.k||'',sv:{}});}catch(er){return false;}}):T;if(L.length&&s.opc&&!XBOT){const qr=perg(s,`${it.nm}: revelar ${L.map(c=>c.n).join(', ')} do topo?`,jS);if(qr===null)return rest;if(!qr)L=[];}}
         it.lemb=L.slice();if(s.nr){if(T.length&&!XBOT)xAv(`${it.nm}: o topo do seu grimório é ${T.map(c=>c.n).join(', ')}`);feito.push(T.length?'olhou o topo do grimório':'grimório vazio');}else feito.push(L.length?`revelou ${L.map(c=>c.n).join(', ')} do topo`:'não revelou nada');break;}
-      case 'lembZ':{const L=s.topo?e.bib.slice(0,1):(it.lemb||[]).filter(c=>e.bib.includes(c)),M=[];for(const c of L){if(s.opc&&!XBOT&&!confirm(`${it.nm}: pôr ${c.n} ${{mao:'na mão',campo:'no campo',cem:'no cemitério',exi:'no exílio'}[s.z]}?`))continue;e.bib.splice(e.bib.indexOf(c),1);if(s.z==='campo'){xReset(c);c.tap=s.tap?1:0;c.sk=xInfo(c).cri?1:0;e.campo.push(c);setTimeout(()=>xEntrou(c),300);}else e[s.z].push(c);M.push(c.n);}
+      case 'lembZ':{const L=s.topo?e.bib.slice(0,1):(it.lemb||[]).filter(c=>e.bib.includes(c)),M=[];/*R128*/if(s.opc&&!XBOT&&L.length){const zn={mao:'na mão',campo:'no campo',cem:'no cemitério',exi:'no exílio'}[s.z],qr=perg(s,`${it.nm}: pôr ${L.map(c=>c.n).join(', ')} ${zn}?`,jS,{sim:'Pôr '+zn,nao:'Deixar no grimório',t:it.nm});if(qr===null)return rest;if(!qr)L.length=0;}for(const c of L){e.bib.splice(e.bib.indexOf(c),1);if(s.z==='campo'){xReset(c);c.tap=s.tap?1:0;c.sk=xInfo(c).cri?1:0;e.campo.push(c);setTimeout(()=>xEntrou(c),300);}else e[s.z].push(c);M.push(c.n);}
         if(s.fg&&M.length)it.lemb=(it.lemb||[]).filter(c=>!L.includes(c)||e.bib.includes(c));feito.push(M.length?`${M.join(', ')} do topo → ${{mao:'mão',campo:'campo',cem:'cemitério',exi:'exílio'}[s.z]}`:'nada mudou de zona');break;}
       case 'sspt':{const k=t||it.k;if(!k){feito.push('sem a criatura');break;}xNoAlvo(k,'sspt',0,ev,{v:s.v});feito.push(`${xAlvoNome(k)} ${s.v?'ficou suspeita (ameaça, não pode bloquear)':'deixou de ser suspeita'}`);break;}
       case 'equipaEsta':{const eq=e.campo.find(q=>q.k===t),cr=e.campo.find(q=>q.k===it.k);if(!eq||!cr){feito.push('não deu pra anexar (precisa ser sua e estar no campo)');break;}eq.an=cr.k;feito.push(`${eq.n} foi anexado a ${cr.n}`);break;}

@@ -1,0 +1,21 @@
+// casos_r126.js: "anule a menos que pague {N}" / "descarte a mão" pergunta no diálogo do jogo, sem confirm() nativo (xPzPronto + xPagaOu).
+(async()=>{const {ok}=T;
+ await T.ini(['Grizzly Bears','Forest']);
+ let nc=0,nd=[],resp=true;const c0=window.confirm,d0=window.xDlgC;
+ const caso=async(n,f)=>{T.reset();X.__pzA=null;X.__pzQ=null;nc=0;nd=[];resp=true;window.confirm=()=>{nc++;return resp;};window.xDlgC=async(m,o)=>{nd.push([m,o]);return resp;};
+   try{await f();}catch(e){ok(n+' (erro)',false,e.message+' '+String(e.stack).split('\n')[1]);}window.confirm=c0;window.xDlgC=d0;T.fecha(n);};
+ const esp=ms=>new Promise(r=>setTimeout(r,ms));
+ const pz=async(it)=>{const p0=xPzPronto(it);await esp(400);await esp(100);const p1=xPzPronto(it);const r=xPagaOu(it);return {p0,p1,r};};
+ await caso('pagar {2}: sim',async()=>{for(let i=0;i<3;i++)T.eu('Forest');const it={id:'t126a',nm:'Divination',pz:{nm:'Mana Leak',g:2}};const o=await pz(it);
+   ok('sem confirm()',nc===0,'confirm='+nc);
+   ok('espera a resposta e depois resolve',o.p0===false&&o.p1===true,JSON.stringify(o));
+   ok('botões Pagar {2} / Deixar anular',nd.length===1&&/Mana Leak: pagar \{2\} pra Divination/.test(nd[0][0])&&nd[0][1].sim==='Pagar {2}'&&nd[0][1].nao==='Deixar anular',JSON.stringify(nd));
+   ok('pagou (2 terrenos virados) e não anulou',o.r===true&&X.eu.campo.filter(c=>c.n==='Forest'&&c.tap).length===2,'r='+o.r+' virados '+X.eu.campo.filter(c=>c.tap).length);});
+ await caso('pagar {2}: não = anula',async()=>{resp=false;for(let i=0;i<3;i++)T.eu('Forest');const o=await pz({id:'t126b',nm:'Divination',pz:{nm:'Mana Leak',g:2}});
+   ok('anulou sem pagar, sem confirm()',nc===0&&o.r===false&&!X.eu.campo.some(c=>c.tap),'confirm='+nc+' '+JSON.stringify(o));});
+ await caso('sem mana: nem pergunta',async()=>{const o=await pz({id:'t126c',nm:'Divination',pz:{nm:'Mana Leak',g:3}});
+   ok('anulou direto',nc===0&&nd.length===0&&o.p0===true&&o.r===false,'nd='+nd.length+' '+JSON.stringify(o));});
+ await caso('descartar a mão: sim',async()=>{T.eu('Grizzly Bears','mao');T.eu('Forest','mao');const n0=X.eu.cem.length,m0=X.eu.mao.length;const o=await pz({id:'t126d',nm:'Divination',pz:{nm:'Chalice',mao:1}});
+   ok('botões Descartar a mão, mão vazia, não anulou',nc===0&&nd.length===1&&nd[0][1].sim==='Descartar a mão'&&X.eu.mao.length===0&&['Grizzly Bears','Forest'].every(q=>X.eu.cem.some(c=>c&&c.n===q))&&o.r===true,'confirm='+nc+' mão '+m0+'→'+X.eu.mao.length+' cem '+n0+'→'+X.eu.cem.map(c=>c?c.n:'?')+' '+JSON.stringify(o));});
+ T.R.push('FIM');
+})();
