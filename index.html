@@ -5823,6 +5823,17 @@ async function pbCurte(x){if(!CT.u){bToast('Entre na sua conta pra curtir');if(t
   if(nv)b.set(lr,{ts:Date.now()});else b.delete(lr);b.update(r,{nl:pbFV().increment(nv?1:-1)});
   x.lk=nv;x.nl=Math.max(0,(x.nl||0)+(nv?1:-1));pbBotoes(x);
   try{await b.commit();}catch(e){x.lk=!nv;x.nl=Math.max(0,(x.nl||0)+(nv?-1:1));pbBotoes(x);bToast(e&&e.code==='permission-denied'?'Curtir ainda não liberado no servidor':'Não deu pra curtir: '+((e&&e.code)||e));}finally{x.lkB=0;}}
+const pbHa=t=>{const m=Math.round((Date.now()-t)/6e4);if(m<2)return 'agora';if(m<60)return 'há '+m+' min';const hh=Math.round(m/60);if(hh<24)return 'há '+hh+' h';const d=Math.round(hh/24);if(d<31)return 'há '+d+' dia'+(d>1?'s':'');const me=Math.round(d/30);return me<12?'há '+me+' mes'+(me>1?'es':''):'há '+Math.round(me/12)+' ano'+(me>=24?'s':'');};
+function pbMao(x){const lib=[];for(const y of (x.d.c||[]))if(!y[2])for(let i=0;i<y[1];i++)lib.push(y[0]);
+  for(let i=lib.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[lib[i],lib[j]]=[lib[j],lib[i]];}
+  const mao=lib.splice(0,7),dl=bDlg('pb-mao');dl.classList.add('pb-dlg','pb-maodlg');let nm=0;
+  const pinta=()=>{const t=mao.filter(n=>/Land/.test(bInfo(n).t)).length;dl.innerHTML=`<button class="ct-x" data-pbx aria-label="Fechar">×</button><h2>Mão de teste <span class="nota">${mao.length} cartas · ${t} terreno${t===1?'':'s'}${nm?' · mulligan '+nm:''} · ${lib.length} no grimório</span></h2>
+    <div class="pb-mao">${mao.map(n=>`<img alt="${h(n)}" title="${h(n)}" src="${h(bImg(n,1))}">`).join('')}</div>
+    <div class="linha"><button class="prim" data-pbnova>🔀 Nova mão</button><button data-pbmull>Mulligan</button><button data-pbcompra${lib.length?'':' disabled'}>＋ Comprar 1</button></div>`;};
+  pinta();if(!dl.open)dl.showModal();
+  dl.onclick=e=>{if(e.target===dl)return dl.close();const b=e.target.closest('button');if(!b)return;if(b.dataset.pbx!=null)return dl.close();
+    if(b.dataset.pbnova!=null){dl.close();return pbMao(x);}if(b.dataset.pbcompra!=null&&lib.length){mao.push(lib.shift());return pinta();}
+    if(b.dataset.pbmull!=null){lib.push(...mao.splice(0));for(let i=lib.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[lib[i],lib[j]]=[lib[j],lib[i]];}mao.push(...lib.splice(0,7));nm++;pinta();}};}
 async function pbVer(id){const s=$('#pb-ver');let x=PB.cache[id];
   if(!x){s.innerHTML='<p class="nota">Abrindo o deck…</p>';const db=await pbDB();if(!db){s.innerHTML='<p class="nota">Não consegui ligar no servidor (sem internet?).</p>';return;}
     try{const g=await db.collection('decks_pub').doc(id).get();x=g.exists?Object.assign({id},g.data()):null;}catch(e){x=null;}
@@ -5831,15 +5842,24 @@ async function pbVer(id){const s=$('#pb-ver');let x=PB.cache[id];
   if(location.hash.split('/')[2]!==encodeURIComponent(id)&&location.hash.split('/')[2]!==id)return;
   const d=x.d,meu=CT.u&&CT.u.uid===x.dono,cm=[d.cmd,d.cmd2].filter(Boolean),its=cm.map(n=>[n,1,1]).concat(d.c||[]),art=cm[0]&&BK.info[cm[0]]&&BK.info[cm[0]].art;
   const gr=new Map();if(cm.length)gr.set(cm.length>1?'Comandantes':'Comandante',{k:-1,l:its.filter(y=>y[2])});
-  for(const y of its){if(y[2])continue;const [g,k]=bChave(y,'tipo');if(!gr.has(g))gr.set(g,{k,l:[]});gr.get(g).l.push(y);}
+  for(const y of its){if(y[2])continue;const [g,k]=bChave(y,x.g||'tipo');if(!gr.has(g))gr.set(g,{k,l:[]});gr.get(g).l.push(y);}
   const gs=[...gr.entries()].sort((a,b)=>(a[1].k-b[1].k)||a[0].localeCompare(b[0]));for(const [,o] of gs)if(o.k!==-1)bOrdena(o.l,'mv');
   const q=l=>l.reduce((t,y)=>t+y[1],0),v=PBV[x.vis]||PBV.link;
+  const nl=its.filter(y=>!/Land/.test(bInfo(y[0]).t)),curva=Array(8).fill(0);for(const y of nl)curva[Math.min(7,Math.floor(bInfo(y[0]).v||0))]+=y[1];const mx=Math.max(1,...curva);
+  const sim={};for(const y of nl)for(const c of ((bInfo(y[0]).m||'').match(/\{[^}]+\}/g)||[]))for(const k of 'WUBRG')if(c.includes(k))sim[k]=(sim[k]||0)+y[1];const simE=Object.entries(sim).sort((a,b)=>'WUBRG'.indexOf(a[0])-'WUBRG'.indexOf(b[0]));const tsim=Object.values(sim).reduce((a,b)=>a+b,0)||1;
+  const mv=nl.reduce((t,y)=>t+(bInfo(y[0]).v||0)*y[1],0)/Math.max(1,q(nl));
+  const ops=(k,l)=>l.map(([v2,t])=>`<button class="pb-op2${(x[k]||l[0][0])===v2?' on':''}" data-pbop="${k}:${v2}">${t}</button>`).join('');
   s.innerHTML=`<p class="nota"><a href="#decks">‹ Meus decks</a></p>
     <div class="pb-cab"${art?` style="--pbart:url(${h(art)})"`:''}><div><h2>${h(x.nome)}</h2>
       <p class="pb-sub">${bPips((x.ci||'').split(''))} ${h(x.cmd||'sem comandante')} · de <a href="#decks/u/${h(x.dono)}">${h(x.donoN||'alguém')}</a> · ${x.n||q(its)} cartas · <span class="pb-tag" title="${h(v[2])}">${v[0]} ${v[1]}</span> · 👁 ${x.nv||0} visualizaç${(x.nv||0)===1?'ão':'ões'}</p></div>
       <div class="linha"><button class="pb-like${x.lk?' on':''}" data-pblike aria-pressed="${!!x.lk}" title="${CT.u?(x.lk?'Descurtir':'Curtir'):'Entre pra curtir'}">${x.lk?'♥':'♡'} ${x.nl||0}</button><button class="prim" data-pbcopia>📥 Copiar pros meus decks</button><button data-pblink>🔗 Copiar link</button><button data-pbtxt>📋 Copiar lista</button>${meu?`<button data-pbedit>✏ Editar (é seu)</button>`:''}</div></div>
-    <p class="nota">${meu?'Esse deck é seu: aqui é como os outros veem.':'Só leitura: pra mexer, faça uma cópia sua.'}</p>
-    <div class="b-cartas compacto pb-cartas">${gs.map(([g,o])=>`<section class="b-grupo"><h4>${h(g)} <span>${q(o.l)}</span></h4>${o.l.map(y=>{const i=bInfo(y[0]);return `<div class="b-linha"><span class="b-q">${y[1]}</span><button class="b-n" data-pbc="${h(y[0])}">${h(y[0])}</button><span class="b-mana">${simb((i.m||'').split(' // ')[0])}</span></div>`;}).join('')}</section>`).join('')}</div>`;
+    <p class="nota">${meu?'Esse deck é seu: aqui é como os outros veem.':'Só leitura: pra mexer, faça uma cópia sua.'}${x.ts?' · atualizado '+pbHa(x.ts):''}</p>
+    <div class="pb-stats"><div class="b-curva" title="Curva de mana (sem terrenos)">${curva.map((v2,k)=>`<span><i style="height:${Math.round(v2/mx*100)}%"></i><em>${v2||''}</em><small>${k===7?'7+':k}</small></span>`).join('')}</div>
+      <div class="pb-cores"><b>Símbolos de mana</b><div class="pb-barra">${simE.map(([k,n])=>`<i style="flex:${n};background:${PBCOR[k]}" title="${BCORN[k]}: ${n}"></i>`).join('')||'<i style="flex:1;background:var(--linha)"></i>'}</div>
+        <small>${simE.map(([k,n])=>`${bPips([k])} ${Math.round(n/tsim*100)}%`).join(' ')||'Incolor'}</small><small>Custo médio ${mv.toFixed(2).replace('.',',')} · ${q(its)-q(nl)} terrenos</small></div></div>
+    <div class="pb-barra2"><span>Agrupar</span>${ops('g',[['tipo','Tipo'],['mv','Custo'],['cor','Cor']])}<span>Ver</span>${ops('m',[['lista','Lista'],['img','Imagens']])}<button data-pbmao>🃏 Mão de teste</button></div>
+    ${x.m==='img'?`<div class="pb-imgs">${gs.map(([g,o])=>`<h4 class="pb-gh">${h(g)} <span>${q(o.l)}</span></h4><div class="pb-grade">${o.l.map(y=>`<button class="pb-ci" data-pbc="${h(y[0])}" title="${h(y[0])}"><img loading="lazy" alt="${h(y[0])}" src="${h(bImg(y[0],1))}">${y[1]>1?`<b>${y[1]}x</b>`:''}</button>`).join('')}</div>`).join('')}</div>`:
+    `<div class="b-cartas compacto pb-cartas">${gs.map(([g,o])=>`<section class="b-grupo"><h4>${h(g)} <span>${q(o.l)}</span></h4>${o.l.map(y=>{const i=bInfo(y[0]);return `<div class="b-linha"><span class="b-q">${y[1]}</span><button class="b-n" data-pbc="${h(y[0])}">${h(y[0])}</button><span class="b-mana">${simb((i.m||'').split(' // ')[0])}</span></div>`;}).join('')}</section>`).join('')}</div>`}`;
   pbConta(x,meu);
   if(!x.ok){x.ok=1;bBusca(its.map(y=>y[0])).then(()=>{if(!$('#pb-ver').hidden)pbVer(id);});}}
 /* ---- perfil (jeito Moxfield): capa nas cores, avatar = arte de uma carta, bio, entrou em, contadores, decks fixados ---- */
@@ -5898,7 +5918,8 @@ function pbPfEdita(){const P=PB.pf;if(!P||!CT.u||CT.u.uid!==P.uid)return;const p
     try{await CT.db.collection('perfis').doc(CT.u.uid).set(d,{merge:true});dl.close();bToast('Perfil salvo');pbPerfil(CT.u.uid);}catch(er){m.textContent='Não salvou: '+((er&&er.code)||er);}};}
 async function pbClique(e){const b=e.target.closest('button');if(!b)return;const id=decodeURIComponent(location.hash.split('/')[2]||''),x=PB.cache[id];
   if(b.dataset.pbc){if(typeof abreFicha==='function')abreFicha(b.dataset.pbc);return;}if(b.dataset.pbpf!=null)return pbPfEdita();if(b.dataset.pbseg!=null)return pbSegue(PB.pf&&PB.pf.uid);if(b.dataset.pbplk!=null){const t=location.origin+location.pathname+'#decks/u/'+encodeURIComponent(PB.pf?PB.pf.uid:id);try{await navigator.clipboard.writeText(t);bToast('Link do perfil copiado');}catch(er){bToast(t);}return;}if(!x)return;
-  if(b.dataset.pblike!=null)return pbCurte(x);
+  if(b.dataset.pblike!=null)return pbCurte(x);if(b.dataset.pbmao!=null)return pbMao(x);
+  if(b.dataset.pbop){const [k,v2]=b.dataset.pbop.split(':');x[k]=v2;return pbVer(id);}
   if(b.dataset.pbcopia!=null){const c=JSON.parse(JSON.stringify(x.d));delete c.id;delete c.vis;const meu=CT.u&&CT.u.uid===x.dono;
     const d=bNovo(Object.assign(c,{nome:(c.nome||x.nome)+(meu?' (cópia)':''),fonte:meu?'':'de '+(x.donoN||'alguém'),t:Date.now()}));location.hash='#decks/'+d.id;bToast('Cópia sua criada: pode mexer à vontade');return;}
   if(b.dataset.pblink!=null){try{await navigator.clipboard.writeText(pbLink(id));bToast('Link copiado');}catch(er){bToast(pbLink(id));}return;}
@@ -5936,6 +5957,15 @@ async function pbBusca(){const el=$('#pb-res');if(!el)return;const q=norm(($('#p
 .pb-lb{margin:16px 0 6px;font-weight:600}.pb-in{width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid var(--linha);background:var(--bg);color:var(--tinta);font:inherit;margin-top:8px}
 .pb-avs{display:flex;flex-wrap:wrap;gap:8px}.pb-avop{width:54px;height:54px;padding:0;border-radius:50%;border:2px solid var(--linha);background:var(--hover) center/cover no-repeat}.pb-avop.on{border-color:var(--ouro);box-shadow:0 0 0 2px var(--ouro)}
 .pb-nums i{font-style:normal}#pb-res .nota+.b-tiles{margin-bottom:18px}
+.pb-stats{display:flex;flex-wrap:wrap;gap:14px;margin:14px 0}.pb-cores{display:grid;gap:6px;align-content:center;min-width:240px;flex:1;max-width:420px;background:var(--sup);border:1px solid var(--linha);border-radius:10px;padding:10px 14px}
+.pb-cores small{color:var(--fraco);display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pb-barra{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px}.pb-barra i{display:block}
+.pb-barra2{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 16px}.pb-barra2>span{color:var(--fraco);font-size:.9em;margin:0 2px 0 10px}.pb-barra2>span:first-child{margin-left:0}
+.pb-op2{padding:5px 12px;border-radius:999px}.pb-op2.on{border-color:var(--ouro);box-shadow:0 0 0 1px var(--ouro) inset;font-weight:600}.pb-barra2 [data-pbmao]{margin-left:auto}
+.pb-gh{margin:18px 0 8px}.pb-gh span{color:var(--fraco);font-weight:400}.pb-grade{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.pb-ci{position:relative;padding:0;border:0;background:none;border-radius:8px;overflow:hidden}.pb-ci img{width:100%;display:block;border-radius:8px;aspect-ratio:488/680;object-fit:cover;background:var(--hover)}
+.pb-ci b{position:absolute;top:8px;right:8px;background:#000c;color:#fff;border-radius:6px;padding:1px 6px;font-size:.85em}
+.pb-dlg.pb-maodlg{max-width:min(1120px,96vw);width:min(1120px,96vw)}.pb-mao{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));margin:12px 0 16px}
+.pb-stats .b-curva{padding-top:20px;height:100px;max-width:380px}.pb-stats .b-curva em{top:-15px}.pb-mao img{width:100%;border-radius:7px;aspect-ratio:488/680;background:var(--hover)}
 .pb-like.on{color:#d6455d;border-color:#d6455d}.pb-like{min-width:64px}
 .pb-fixs{display:grid;gap:6px;margin-bottom:18px}.pb-fixs label{display:flex;gap:8px;align-items:center}.pb-fixs small{color:var(--fraco)}
 .pb-perfil{display:flex;align-items:center;gap:16px;margin:10px 0 22px}.pb-perfil .ct-ini{width:56px;height:56px;font-size:26px}.pb-perfil h2{margin:0}
