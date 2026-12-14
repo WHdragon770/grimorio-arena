@@ -5860,7 +5860,7 @@ async function pbVer(id){const s=$('#pb-ver');let x=PB.cache[id];
     <div class="pb-barra2"><span>Agrupar</span>${ops('g',[['tipo','Tipo'],['mv','Custo'],['cor','Cor']])}<span>Ver</span>${ops('m',[['lista','Lista'],['img','Imagens']])}<button data-pbmao>🃏 Mão de teste</button></div>
     ${x.m==='img'?`<div class="pb-imgs">${gs.map(([g,o])=>`<h4 class="pb-gh">${h(g)} <span>${q(o.l)}</span></h4><div class="pb-grade">${o.l.map(y=>`<button class="pb-ci" data-pbc="${h(y[0])}" title="${h(y[0])}"><img loading="lazy" alt="${h(y[0])}" src="${h(bImg(y[0],1))}">${y[1]>1?`<b>${y[1]}x</b>`:''}</button>`).join('')}</div>`).join('')}</div>`:
     `<div class="b-cartas compacto pb-cartas">${gs.map(([g,o])=>`<section class="b-grupo"><h4>${h(g)} <span>${q(o.l)}</span></h4>${o.l.map(y=>{const i=bInfo(y[0]);return `<div class="b-linha"><span class="b-q">${y[1]}</span><button class="b-n" data-pbc="${h(y[0])}">${h(y[0])}</button><span class="b-mana">${simb((i.m||'').split(' // ')[0])}</span></div>`;}).join('')}</section>`).join('')}</div>`}`;
-  pbConta(x,meu);
+  s.insertAdjacentHTML('beforeend','<div id="pb-com"></div>');pbComs(x);pbConta(x,meu);
   if(!x.ok){x.ok=1;bBusca(its.map(y=>y[0])).then(()=>{if(!$('#pb-ver').hidden)pbVer(id);});}}
 /* ---- perfil (jeito Moxfield): capa nas cores, avatar = arte de uma carta, bio, entrou em, contadores, decks fixados ---- */
 const PBCOR={W:'#e8dcae',U:'#3f78bd',B:'#4b3d5c',R:'#c4503a',G:'#3f8f52'};
@@ -5916,9 +5916,18 @@ function pbPfEdita(){const P=PB.pf;if(!P||!CT.u||CT.u.uid!==P.uid)return;const p
     let nv='';if(av){await bBusca([av]).catch(()=>{});nv=pbNomeOk(av);if(!nv){m.textContent='Não achei a carta “'+av+'”. Confira o nome em inglês.';return;}}
     const nome=ctNome(CT.u),d={av:nv,bio:dl.querySelector('#pb-bio').value.trim().slice(0,200),fix:[...dl.querySelectorAll('.pb-fixs input:checked')].map(i=>i.value).slice(0,3),nome,nomeL:norm(nome),desde:p.desde||pbDesde()};
     try{await CT.db.collection('perfis').doc(CT.u.uid).set(d,{merge:true});dl.close();bToast('Perfil salvo');pbPerfil(CT.u.uid);}catch(er){m.textContent='Não salvou: '+((er&&er.code)||er);}};}
+function pbComR(x){const el=$('#pb-com');if(!el)return;const cs=x.cs||[],eu=CT.u&&CT.u.uid,dono=eu===x.dono,old=($('#pb-ctx')||{}).value||'';
+  el.innerHTML=`<h3 class="b-sec">Comentários <span class="nota">${x.cs?cs.length:'…'}</span></h3>`
+  +(eu?`<div class="pb-cform"><textarea id="pb-ctx" maxlength="500" rows="2" placeholder="Escreva um comentário…"></textarea><button class="pri" data-pbcom>Comentar</button></div>`:'<p class="nota">Entre na sua conta pra comentar.</p>')
+  +(cs.length?cs.map(c=>`<div class="pb-com"><span class="ct-ini g">${h((c.nome||'?')[0]).toUpperCase()}</span><div><a href="#decks/u/${h(c.uid)}"><b>${h(c.nome||'?')}</b></a> <small>${pbHa(c.ts)}</small>${eu&&(eu===c.uid||dono)?`<button class="pb-cdel" data-pbcdel="${h(c.id)}" title="Apagar comentário">✕</button>`:''}<p>${h(c.txt)}</p></div></div>`).join(''):(x.cs?'<p class="nota">Nenhum comentário ainda. Seja o primeiro.</p>':''));
+  const t=$('#pb-ctx');if(t)t.value=old;}
+async function pbComs(x){pbComR(x);if(x.cs||!CT.db)return;try{const q=await CT.db.collection('decks_pub').doc(x.id).collection('coments').orderBy('ts','desc').limit(100).get();x.cs=q.docs.map(d=>({id:d.id,...d.data()}));}catch(e){x.cs=[];}pbComR(x);}
+async function pbComenta(x){const t=$('#pb-ctx'),txt=((t&&t.value)||'').trim().slice(0,500);if(!txt||!CT.u||!CT.db)return;const c={uid:CT.u.uid,nome:ctNome(CT.u).slice(0,60),txt,ts:Date.now()};
+  try{const r=await CT.db.collection('decks_pub').doc(x.id).collection('coments').add(c);t.value='';(x.cs=x.cs||[]).unshift({id:r.id,...c});pbComR(x);}catch(e){bToast(e&&e.code==='permission-denied'?'Comentários ainda não liberados no servidor':'Não deu pra comentar');}}
+async function pbComDel(x,cid){if(!confirm('Apagar este comentário?'))return;try{await CT.db.collection('decks_pub').doc(x.id).collection('coments').doc(cid).delete();x.cs=(x.cs||[]).filter(c=>c.id!==cid);pbComR(x);}catch(e){bToast('Não deu pra apagar');}}
 async function pbClique(e){const b=e.target.closest('button');if(!b)return;const id=decodeURIComponent(location.hash.split('/')[2]||''),x=PB.cache[id];
   if(b.dataset.pbc){if(typeof abreFicha==='function')abreFicha(b.dataset.pbc);return;}if(b.dataset.pbpf!=null)return pbPfEdita();if(b.dataset.pbseg!=null)return pbSegue(PB.pf&&PB.pf.uid);if(b.dataset.pbplk!=null){const t=location.origin+location.pathname+'#decks/u/'+encodeURIComponent(PB.pf?PB.pf.uid:id);try{await navigator.clipboard.writeText(t);bToast('Link do perfil copiado');}catch(er){bToast(t);}return;}if(!x)return;
-  if(b.dataset.pblike!=null)return pbCurte(x);if(b.dataset.pbmao!=null)return pbMao(x);
+  if(b.dataset.pblike!=null)return pbCurte(x);if(b.dataset.pbmao!=null)return pbMao(x);if(b.dataset.pbcom!=null)return pbComenta(x);if(b.dataset.pbcdel)return pbComDel(x,b.dataset.pbcdel);
   if(b.dataset.pbop){const [k,v2]=b.dataset.pbop.split(':');x[k]=v2;return pbVer(id);}
   if(b.dataset.pbcopia!=null){const c=JSON.parse(JSON.stringify(x.d));delete c.id;delete c.vis;const meu=CT.u&&CT.u.uid===x.dono;
     const d=bNovo(Object.assign(c,{nome:(c.nome||x.nome)+(meu?' (cópia)':''),fonte:meu?'':'de '+(x.donoN||'alguém'),t:Date.now()}));location.hash='#decks/'+d.id;bToast('Cópia sua criada: pode mexer à vontade');return;}
@@ -5967,6 +5976,9 @@ async function pbBusca(){const el=$('#pb-res');if(!el)return;const q=norm(($('#p
 .pb-cores small{color:var(--fraco);display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pb-barra{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px}.pb-barra i{display:block}
 .pb-barra2{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 16px}.pb-barra2>span{color:var(--fraco);font-size:.9em;margin:0 2px 0 10px}.pb-barra2>span:first-child{margin-left:0}
 .pb-op2{padding:5px 12px;border-radius:999px}.pb-op2.on{border-color:var(--ouro);box-shadow:0 0 0 1px var(--ouro) inset;font-weight:600}.pb-barra2 [data-pbmao]{margin-left:auto}
+.pb-cform{display:flex;gap:10px;align-items:flex-end;margin:6px 0 14px;max-width:760px}.pb-cform textarea{flex:1;resize:vertical;padding:10px;border-radius:10px;border:1px solid var(--linha);background:var(--sup);color:var(--tinta);font:inherit}
+.pb-com{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--linha);max-width:760px}.pb-com>div{flex:1;min-width:0}.pb-com small{color:var(--fraco);margin-left:6px}.pb-com p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.pb-cdel{float:right;padding:2px 8px;border:0;background:none;color:var(--fraco)}.pb-cdel:hover{color:#c33}
+#pb-com{margin-top:28px}
 .pb-gh{margin:18px 0 8px}.pb-gh span{color:var(--fraco);font-weight:400}.pb-grade{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .pb-ci{position:relative;padding:0;border:0;background:none;border-radius:8px;overflow:hidden}.pb-ci img{width:100%;display:block;border-radius:8px;aspect-ratio:488/680;object-fit:cover;background:var(--hover)}
 .pb-ci b{position:absolute;top:8px;right:8px;background:#000c;color:#fff;border-radius:6px;padding:1px 6px;font-size:.85em}
