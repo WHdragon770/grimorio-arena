@@ -5848,6 +5848,16 @@ const pbCapa=ci=>{const c=(ci||'').split('').filter(k=>PBCOR[k]).map(k=>PBCOR[k]
 const pbDesde=()=>{const t=CT.u&&CT.u.metadata&&Date.parse(CT.u.metadata.creationTime);return t||Date.now();};
 const pbArt=n=>n&&BK.info[n]&&BK.info[n].art;
 const pbNomeOk=n=>{const k=Object.keys(BK.info).find(y=>norm(y.split(' // ')[0])===norm(n.split(' // ')[0])&&BK.info[y].art);return k||'';};
+/* seguir: perfis/{alvo}/seguidores/{eu} + perfis/{eu}/seguindo/{alvo}, gravados juntos num batch */
+async function pbSg(){if(!CT.u||!CT.db)return new Set();if(PB.sg&&PB.sgU===CT.u.uid)return PB.sg;PB.sgU=CT.u.uid;
+  try{const r=await CT.db.collection('perfis').doc(CT.u.uid).collection('seguindo').get();PB.sg=new Set(r.docs.map(z=>z.id));}catch(e){PB.sg=new Set();}return PB.sg;}
+async function pbSegue(uid){if(!CT.u){bToast('Entre na sua conta pra seguir');if(typeof ctAbre==='function')ctAbre();return;}if(PB.sgB||uid===CT.u.uid)return;PB.sgB=1;
+  const sg=await pbSg(),nv=!sg.has(uid),me=CT.u.uid,P=CT.db.collection('perfis'),b=CT.db.batch(),a=P.doc(uid).collection('seguidores').doc(me),c=P.doc(me).collection('seguindo').doc(uid);
+  if(nv){b.set(a,{ts:Date.now(),nome:ctNome(CT.u)});b.set(c,{ts:Date.now(),nome:(PB.pf&&PB.pf.p.nome)||''});}else{b.delete(a);b.delete(c);}
+  try{await b.commit();nv?sg.add(uid):sg.delete(uid);if(PB.pf&&PB.pf.uid===uid){PB.pf.ns=Math.max(0,(PB.pf.ns||0)+(nv?1:-1));pbSegBt();}bToast(nv?'Seguindo! Os decks novos aparecem em Meus decks':'Deixou de seguir');}
+  catch(e){bToast(e&&e.code==='permission-denied'?'Seguir ainda não liberado no servidor':'Não deu: '+((e&&e.code)||e));}finally{PB.sgB=0;}}
+function pbSegBt(){const P=PB.pf;if(!P)return;const b=$('#pb-ver [data-pbseg]'),on=PB.sg&&PB.sg.has(P.uid);if(b){b.textContent=on?'✓ Seguindo':'＋ Seguir';b.classList.toggle('prim',!on);b.setAttribute('aria-pressed',!!on);}
+  const n=$('#pb-ver [data-pbns]');if(n)n.textContent=P.ns||0;const m=$('#pb-ver [data-pbnsl]');if(m)m.textContent='seguidor'+((P.ns||0)===1?'':'es');}
 async function pbPerfil(uid){const s=$('#pb-ver');s.innerHTML='<p class="nota">Abrindo o perfil…</p>';const db=await pbDB();if(!db){s.innerHTML='<p class="nota">Sem conexão com o servidor.</p>';return;}
   let p=null,l=[];try{const g=await db.collection('perfis').doc(uid).get();p=g.exists?g.data():null;
     const r=await db.collection('decks_pub').where('dono','==',uid).where('lista','==',true).get();l=r.docs.map(z=>Object.assign({id:z.id},z.data())).sort((a,b)=>(b.ts||0)-(a.ts||0));}catch(e){}
@@ -5857,16 +5867,17 @@ async function pbPerfil(uid){const s=$('#pb-ver');s.innerHTML='<p class="nota">A
   const cont={};l.forEach(x=>(x.ci||'').split('').forEach(k=>{if(PBCOR[k])cont[k]=(cont[k]||0)+1;}));const fav=Object.entries(cont).sort((a,b)=>b[1]-a[1]).slice(0,2).map(e=>e[0]);
   const cmds=new Set(l.flatMap(x=>String(x.cmd||'').split(' + ')).filter(Boolean)),capaCi=(fix[0]||l[0]||{}).ci||fav.join(''),av=pbArt(p.av);
   const quando=p.desde?new Date(p.desde).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}):'';
-  PB.vis=l;PB.pf={uid,p,l};
+  let ns=0,ng=0;try{const P=db.collection('perfis').doc(uid);const [a,b]=await Promise.all([P.collection('seguidores').get(),P.collection('seguindo').get()]);ns=a.size;ng=b.size;}catch(e){}
+  await pbSg();PB.vis=l;PB.pf={uid,p,l,ns};
   s.innerHTML=`<p class="nota"><a href="#decks">‹ Meus decks</a></p>
   <div class="pb-pf"><div class="pb-capa" style="background:${pbCapa(capaCi)}">${av?`<span style="background-image:url(${h(av)})"></span>`:''}</div>
     <div class="pb-pfl"><span class="pb-av"${av?` style="background-image:url(${h(av)})"`:''}>${av?'':h(nome[0]||'?').toUpperCase()}</span>
       <div class="pb-pfn"><h2>${h(nome)}</h2><p class="nota">${quando?'No Grimório desde '+h(quando):'Jogador do Grimório'}${p.av?' · avatar: '+h(p.av):''}</p>${p.bio?`<p class="pb-bio">${h(p.bio)}</p>`:meu?'<p class="nota">Sem bio ainda. Clique em Editar perfil.</p>':''}</div>
-      <div class="pb-pfb">${meu?'<button data-pbpf>✎ Editar perfil</button>':''}<button data-pbplk>🔗 Link do perfil</button></div></div>
-    <div class="pb-nums"><span><b>${l.length}</b>deck${l.length===1?'':'s'} público${l.length===1?'':'s'}</span><span><b>${l.reduce((t,x)=>t+(x.nl||0),0)}</b>curtidas recebidas</span><span><b>${cmds.size}</b>comandante${cmds.size===1?'':'s'}</span><span><b>${fav.length?bPips(fav):'—'}</b>cor${fav.length>1?'es':''} favorita${fav.length>1?'s':''}</span></div></div>
+      <div class="pb-pfb">${meu?'<button data-pbpf>✎ Editar perfil</button>':'<button data-pbseg>＋ Seguir</button>'}<button data-pbplk>🔗 Link do perfil</button></div></div>
+    <div class="pb-nums"><span><b data-pbns>${ns}</b><i data-pbnsl>seguidor${ns===1?'':'es'}</i></span><span><b>${ng}</b>seguindo</span><span><b>${l.length}</b>deck${l.length===1?'':'s'} público${l.length===1?'':'s'}</span><span><b>${l.reduce((t,x)=>t+(x.nl||0),0)}</b>curtidas recebidas</span><span><b>${cmds.size}</b>comandante${cmds.size===1?'':'s'}</span><span><b>${fav.length?bPips(fav):'—'}</b>cor${fav.length>1?'es':''} favorita${fav.length>1?'s':''}</span></div></div>
   ${fix.length?`<h3 class="b-sec">📌 Decks fixados</h3><div class="b-tiles">${fix.map(pbTile).join('')}</div>`:''}
   <h3 class="b-sec">${fix.length?'Outros decks':'Decks'}${meu?' <span class="nota">“só com link” e privados não aparecem aqui</span>':''}</h3>
-  <div class="b-tiles">${resto.length?resto.map(pbTile).join(''):`<p class="nota">${fix.length?'Só os fixados por enquanto.':'Nenhum deck público ainda.'}</p>`}</div>`;pbArtes(l);}
+  <div class="b-tiles">${resto.length?resto.map(pbTile).join(''):`<p class="nota">${fix.length?'Só os fixados por enquanto.':'Nenhum deck público ainda.'}</p>`}</div>`;pbArtes(l);pbSegBt();}
 function pbPfEdita(){const P=PB.pf;if(!P||!CT.u||CT.u.uid!==P.uid)return;const p=P.p,dl=bDlg('pb-pf-dlg');dl.classList.add('pb-dlg');
   const ops=[...new Set([p.av].concat(BK.lst.flatMap(d=>[d.cmd,d.cmd2])).filter(Boolean))].slice(0,15),fx=new Set(p.fix||[]);let av=p.av||'';
   dl.innerHTML=`<button class="ct-x" data-pbx aria-label="Fechar">×</button><h2>Editar perfil</h2>
@@ -5886,7 +5897,7 @@ function pbPfEdita(){const P=PB.pf;if(!P||!CT.u||CT.u.uid!==P.uid)return;const p
     const nome=ctNome(CT.u),d={av:nv,bio:dl.querySelector('#pb-bio').value.trim().slice(0,200),fix:[...dl.querySelectorAll('.pb-fixs input:checked')].map(i=>i.value).slice(0,3),nome,nomeL:norm(nome),desde:p.desde||pbDesde()};
     try{await CT.db.collection('perfis').doc(CT.u.uid).set(d,{merge:true});dl.close();bToast('Perfil salvo');pbPerfil(CT.u.uid);}catch(er){m.textContent='Não salvou: '+((er&&er.code)||er);}};}
 async function pbClique(e){const b=e.target.closest('button');if(!b)return;const id=decodeURIComponent(location.hash.split('/')[2]||''),x=PB.cache[id];
-  if(b.dataset.pbc){if(typeof abreFicha==='function')abreFicha(b.dataset.pbc);return;}if(b.dataset.pbpf!=null)return pbPfEdita();if(b.dataset.pbplk!=null){const t=location.origin+location.pathname+'#decks/u/'+encodeURIComponent(PB.pf?PB.pf.uid:id);try{await navigator.clipboard.writeText(t);bToast('Link do perfil copiado');}catch(er){bToast(t);}return;}if(!x)return;
+  if(b.dataset.pbc){if(typeof abreFicha==='function')abreFicha(b.dataset.pbc);return;}if(b.dataset.pbpf!=null)return pbPfEdita();if(b.dataset.pbseg!=null)return pbSegue(PB.pf&&PB.pf.uid);if(b.dataset.pbplk!=null){const t=location.origin+location.pathname+'#decks/u/'+encodeURIComponent(PB.pf?PB.pf.uid:id);try{await navigator.clipboard.writeText(t);bToast('Link do perfil copiado');}catch(er){bToast(t);}return;}if(!x)return;
   if(b.dataset.pblike!=null)return pbCurte(x);
   if(b.dataset.pbcopia!=null){const c=JSON.parse(JSON.stringify(x.d));delete c.id;delete c.vis;const meu=CT.u&&CT.u.uid===x.dono;
     const d=bNovo(Object.assign(c,{nome:(c.nome||x.nome)+(meu?' (cópia)':''),fonte:meu?'':'de '+(x.donoN||'alguém'),t:Date.now()}));location.hash='#decks/'+d.id;bToast('Cópia sua criada: pode mexer à vontade');return;}
@@ -5904,8 +5915,10 @@ async function pbBusca(){const el=$('#pb-res');if(!el)return;const q=norm(($('#p
       PB.idx={u:u.docs.map(z=>Object.assign({uid:z.id},z.data())),d:d.docs.map(z=>Object.assign({id:z.id},z.data())).sort((a,b)=>(b.ts||0)-(a.ts||0))};PB.idxT=Date.now();}
     catch(e){el.innerHTML='<p class="nota">'+(e&&e.code==='permission-denied'?'A busca ainda não foi liberada no Firebase.':'Não consegui buscar agora.')+'</p>';return;}}
   const tem=(...a)=>a.some(s=>norm(s||'').includes(q));
-  const us=q?PB.idx.u.filter(u=>tem(u.nome)).slice(0,12):[],ds=(q?PB.idx.d.filter(d=>tem(d.nome,d.cmd,d.donoN)):PB.idx.d).slice(0,q?36:12);PB.vis=ds;
+  const us=q?PB.idx.u.filter(u=>tem(u.nome)).slice(0,12):[],ds=(q?PB.idx.d.filter(d=>tem(d.nome,d.cmd,d.donoN)):PB.idx.d).slice(0,q?36:12);
+  const sg=q?new Set():await pbSg(),fd=PB.idx.d.filter(d=>sg.has(d.dono)).slice(0,8);PB.vis=ds.concat(fd);
   el.innerHTML=(us.length?`<div class="pb-us">${us.map(u=>`<a class="pb-u" href="#decks/u/${h(u.uid)}"><span class="ct-ini g">${h((u.nome||'?')[0]).toUpperCase()}</span>${h(u.nome)}<small>${u.n||0} deck${u.n===1?'':'s'}</small></a>`).join('')}</div>`:'')
+    +(fd.length?`<p class="nota">De quem você segue</p><div class="b-tiles">${fd.map(pbTile).join('')}</div>`:(!q&&sg.size?'<p class="nota">Quem você segue ainda não publicou deck.</p>':''))
     +(ds.length?`${q?'':'<p class="nota">Públicos mais recentes</p>'}<div class="b-tiles">${ds.map(pbTile).join('')}</div>`:`<p class="nota">${q?'Nada com “'+h(q)+'”.':'Ninguém publicou deck ainda. Seja o primeiro: abra um deck seu e clique em Compartilhar.'}</p>`);pbArtes(ds);}
 (function(){if(new URLSearchParams(location.search).get('bot'))return;const mb=$('#b-maisbt');if(mb){const b=document.createElement('button');b.id='pb-btn';b.textContent='🔒 Compartilhar';b.onclick=pbAbre;mb.before(b);}
   const c=document.createElement('style');c.textContent=`
@@ -5922,6 +5935,7 @@ async function pbBusca(){const el=$('#pb-res');if(!el)return;const q=norm(($('#p
 .pb-nums{display:flex;flex-wrap:wrap;gap:12px 36px;padding:18px 24px 22px;margin-top:14px;border-top:1px solid var(--linha)}.pb-nums>span{display:flex;flex-direction:column;color:var(--fraco);font-size:.9em}.pb-nums b{display:flex;gap:4px;align-items:center;min-height:1.95em;color:var(--tinta);font-size:1.5em;line-height:1.3}
 .pb-lb{margin:16px 0 6px;font-weight:600}.pb-in{width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid var(--linha);background:var(--bg);color:var(--tinta);font:inherit;margin-top:8px}
 .pb-avs{display:flex;flex-wrap:wrap;gap:8px}.pb-avop{width:54px;height:54px;padding:0;border-radius:50%;border:2px solid var(--linha);background:var(--hover) center/cover no-repeat}.pb-avop.on{border-color:var(--ouro);box-shadow:0 0 0 2px var(--ouro)}
+.pb-nums i{font-style:normal}#pb-res .nota+.b-tiles{margin-bottom:18px}
 .pb-like.on{color:#d6455d;border-color:#d6455d}.pb-like{min-width:64px}
 .pb-fixs{display:grid;gap:6px;margin-bottom:18px}.pb-fixs label{display:flex;gap:8px;align-items:center}.pb-fixs small{color:var(--fraco)}
 .pb-perfil{display:flex;align-items:center;gap:16px;margin:10px 0 22px}.pb-perfil .ct-ini{width:56px;height:56px;font-size:26px}.pb-perfil h2{margin:0}
