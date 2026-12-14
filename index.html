@@ -5784,7 +5784,7 @@ async function pbSync(){if(!CT.u||!CT.db||PB.sob)return;PB.sob=1;const uid=CT.u.
   try{for(const d of BK.lst)if(pbV(d)!=='priv'&&PB.ult[d.id]!==pbSig(d))await pbPub(d).catch(e=>{err=e;});
     for(const id of Object.keys(PB.ult))if(!BK.lst.some(d=>d.id===id&&pbV(d)!=='priv'))await CT.db.collection('decks_pub').doc(uid+'_'+id).delete().then(()=>{delete PB.ult[id];st.set('pbult_'+uid,PB.ult);}).catch(e=>{err=e;});
     const nome=ctNome(CT.u),np=BK.lst.filter(d=>pbV(d)==='pub').length,sp=nome+'|'+np;
-    if(st.get('pbprf_'+uid,'')!==sp)await CT.db.collection('perfis').doc(uid).set({nome,nomeL:norm(nome),n:np,ts:Date.now()}).then(()=>st.set('pbprf_'+uid,sp)).catch(e=>{err=e;});
+    if(st.get('pbprf_'+uid,'')!==sp)await CT.db.collection('perfis').doc(uid).set({nome,nomeL:norm(nome),n:np,ts:Date.now(),desde:pbDesde()},{merge:true}).then(()=>st.set('pbprf_'+uid,sp)).catch(e=>{err=e;});
   }finally{PB.sob=0;}if(err)console.warn('pbSync',err);return err;}
 /* ---- botão e janela Compartilhar no editor ---- */
 function pbBtn(){const b=$('#pb-btn'),d=bDeck();if(!b||!d)return;const v=PBV[pbV(d)];b.textContent=v[0]+' '+(pbV(d)==='priv'?'Compartilhar':v[1]);b.title=v[2];}
@@ -5829,14 +5829,51 @@ async function pbVer(id){const s=$('#pb-ver');let x=PB.cache[id];
     <p class="nota">${meu?'Esse deck é seu: aqui é como os outros veem.':'Só leitura: pra mexer, faça uma cópia sua.'}</p>
     <div class="b-cartas compacto pb-cartas">${gs.map(([g,o])=>`<section class="b-grupo"><h4>${h(g)} <span>${q(o.l)}</span></h4>${o.l.map(y=>{const i=bInfo(y[0]);return `<div class="b-linha"><span class="b-q">${y[1]}</span><button class="b-n" data-pbc="${h(y[0])}">${h(y[0])}</button><span class="b-mana">${simb((i.m||'').split(' // ')[0])}</span></div>`;}).join('')}</section>`).join('')}</div>`;
   if(!x.ok){x.ok=1;bBusca(its.map(y=>y[0])).then(()=>{if(!$('#pb-ver').hidden)pbVer(id);});}}
+/* ---- perfil (jeito Moxfield): capa nas cores, avatar = arte de uma carta, bio, entrou em, contadores, decks fixados ---- */
+const PBCOR={W:'#e8dcae',U:'#3f78bd',B:'#4b3d5c',R:'#c4503a',G:'#3f8f52'};
+const pbCapa=ci=>{const c=(ci||'').split('').filter(k=>PBCOR[k]).map(k=>PBCOR[k]);if(!c.length)c.push('#8a7650','#3a3224');if(c.length===1)c.push('#1d1a16');return `linear-gradient(115deg,${c.join(',')})`;};
+const pbDesde=()=>{const t=CT.u&&CT.u.metadata&&Date.parse(CT.u.metadata.creationTime);return t||Date.now();};
+const pbArt=n=>n&&BK.info[n]&&BK.info[n].art;
+const pbNomeOk=n=>{const k=Object.keys(BK.info).find(y=>norm(y.split(' // ')[0])===norm(n.split(' // ')[0])&&BK.info[y].art);return k||'';};
 async function pbPerfil(uid){const s=$('#pb-ver');s.innerHTML='<p class="nota">Abrindo o perfil…</p>';const db=await pbDB();if(!db){s.innerHTML='<p class="nota">Sem conexão com o servidor.</p>';return;}
   let p=null,l=[];try{const g=await db.collection('perfis').doc(uid).get();p=g.exists?g.data():null;
     const r=await db.collection('decks_pub').where('dono','==',uid).where('lista','==',true).get();l=r.docs.map(z=>Object.assign({id:z.id},z.data())).sort((a,b)=>(b.ts||0)-(a.ts||0));}catch(e){}
-  PB.vis=l;const meu=CT.u&&CT.u.uid===uid,nome=(p&&p.nome)||(l[0]&&l[0].donoN)||'Jogador';
-  s.innerHTML=`<p class="nota"><a href="#decks">‹ Meus decks</a></p><div class="pb-perfil"><span class="ct-ini g">${h(nome[0]||'?').toUpperCase()}</span><div><h2>${h(nome)}</h2><p class="nota">${l.length} deck${l.length===1?'':'s'} público${l.length===1?'':'s'}${meu?' · decks “só com link” e privados não aparecem aqui':''}</p></div></div>
-    <div class="b-tiles">${l.length?l.map(pbTile).join(''):'<p class="nota">Nenhum deck público ainda.</p>'}</div>`;pbArtes(l);}
+  p=p||{};const meu=CT.u&&CT.u.uid===uid,nome=p.nome||(l[0]&&l[0].donoN)||'Jogador';
+  const fix=(p.fix||[]).map(id=>l.find(x=>x.id===id)).filter(Boolean),resto=l.filter(x=>!fix.includes(x));
+  if(p.av)await bBusca([p.av]).catch(()=>{});
+  const cont={};l.forEach(x=>(x.ci||'').split('').forEach(k=>{if(PBCOR[k])cont[k]=(cont[k]||0)+1;}));const fav=Object.entries(cont).sort((a,b)=>b[1]-a[1]).slice(0,2).map(e=>e[0]);
+  const cmds=new Set(l.flatMap(x=>String(x.cmd||'').split(' + ')).filter(Boolean)),capaCi=(fix[0]||l[0]||{}).ci||fav.join(''),av=pbArt(p.av);
+  const quando=p.desde?new Date(p.desde).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}):'';
+  PB.vis=l;PB.pf={uid,p,l};
+  s.innerHTML=`<p class="nota"><a href="#decks">‹ Meus decks</a></p>
+  <div class="pb-pf"><div class="pb-capa" style="background:${pbCapa(capaCi)}">${av?`<span style="background-image:url(${h(av)})"></span>`:''}</div>
+    <div class="pb-pfl"><span class="pb-av"${av?` style="background-image:url(${h(av)})"`:''}>${av?'':h(nome[0]||'?').toUpperCase()}</span>
+      <div class="pb-pfn"><h2>${h(nome)}</h2><p class="nota">${quando?'No Grimório desde '+h(quando):'Jogador do Grimório'}${p.av?' · avatar: '+h(p.av):''}</p>${p.bio?`<p class="pb-bio">${h(p.bio)}</p>`:meu?'<p class="nota">Sem bio ainda. Clique em Editar perfil.</p>':''}</div>
+      <div class="pb-pfb">${meu?'<button data-pbpf>✎ Editar perfil</button>':''}<button data-pbplk>🔗 Link do perfil</button></div></div>
+    <div class="pb-nums"><span><b>${l.length}</b>deck${l.length===1?'':'s'} público${l.length===1?'':'s'}</span><span><b>${cmds.size}</b>comandante${cmds.size===1?'':'s'}</span><span><b>${fav.length?bPips(fav):'—'}</b>cor${fav.length>1?'es':''} favorita${fav.length>1?'s':''}</span></div></div>
+  ${fix.length?`<h3 class="b-sec">📌 Decks fixados</h3><div class="b-tiles">${fix.map(pbTile).join('')}</div>`:''}
+  <h3 class="b-sec">${fix.length?'Outros decks':'Decks'}${meu?' <span class="nota">“só com link” e privados não aparecem aqui</span>':''}</h3>
+  <div class="b-tiles">${resto.length?resto.map(pbTile).join(''):`<p class="nota">${fix.length?'Só os fixados por enquanto.':'Nenhum deck público ainda.'}</p>`}</div>`;pbArtes(l);}
+function pbPfEdita(){const P=PB.pf;if(!P||!CT.u||CT.u.uid!==P.uid)return;const p=P.p,dl=bDlg('pb-pf-dlg');dl.classList.add('pb-dlg');
+  const ops=[...new Set([p.av].concat(BK.lst.flatMap(d=>[d.cmd,d.cmd2])).filter(Boolean))].slice(0,15),fx=new Set(p.fix||[]);let av=p.av||'';
+  dl.innerHTML=`<button class="ct-x" data-pbx aria-label="Fechar">×</button><h2>Editar perfil</h2>
+    <p class="pb-lb">Avatar: arte de uma carta</p><div class="pb-avs">${ops.map(n=>`<button class="pb-avop${n===av?' on':''}" data-pbav="${h(n)}" title="${h(n)}" aria-label="${h(n)}"></button>`).join('')}</div>
+    <input id="pb-avq" class="pb-in" placeholder="Ou digite o nome de qualquer carta (em inglês)" value="${h(av)}" autocomplete="off">
+    <p class="pb-lb">Bio <span class="nota">até 200 letras</span></p><textarea id="pb-bio" class="pb-in" maxlength="200" rows="3" placeholder="Ex.: jogo Commander às sextas, gosto de artefato e veneno">${h(p.bio||'')}</textarea>
+    <p class="pb-lb">Decks fixados no topo <span class="nota">até 3</span></p><div class="pb-fixs">${P.l.length?P.l.map(x=>`<label><input type="checkbox" value="${h(x.id)}"${fx.has(x.id)?' checked':''}> ${h(x.nome)} <small>${h(x.cmd||'')}</small></label>`).join(''):'<p class="nota">Deixe algum deck como 🌐 Público pra poder fixar.</p>'}</div>
+    <div class="linha"><button class="prim" data-pbsalva>Salvar</button></div><p class="ct-msg" role="status" id="pb-pfmsg"></p>`;
+  const pinta=()=>dl.querySelectorAll('.pb-avop').forEach(b=>{const a=pbArt(b.dataset.pbav);if(a)b.style.backgroundImage=`url(${a})`;b.classList.toggle('on',b.dataset.pbav===av);});
+  bBusca(ops).then(pinta).catch(()=>{});pinta();if(!dl.open)dl.showModal();
+  dl.querySelector('#pb-avq').oninput=e=>{av=e.target.value.trim();pinta();};
+  dl.querySelector('.pb-fixs').onchange=e=>{const c=dl.querySelectorAll('.pb-fixs input:checked');if(c.length>3){e.target.checked=false;bToast('No máximo 3 fixados');}};
+  dl.onclick=async e=>{if(e.target===dl)return dl.close();const b=e.target.closest('button');if(!b)return;if(b.dataset.pbx!=null)return dl.close();
+    if(b.dataset.pbav){av=b.dataset.pbav;dl.querySelector('#pb-avq').value=av;pinta();return;}
+    if(b.dataset.pbsalva==null)return;const m=dl.querySelector('#pb-pfmsg');m.textContent='Salvando…';
+    let nv='';if(av){await bBusca([av]).catch(()=>{});nv=pbNomeOk(av);if(!nv){m.textContent='Não achei a carta “'+av+'”. Confira o nome em inglês.';return;}}
+    const nome=ctNome(CT.u),d={av:nv,bio:dl.querySelector('#pb-bio').value.trim().slice(0,200),fix:[...dl.querySelectorAll('.pb-fixs input:checked')].map(i=>i.value).slice(0,3),nome,nomeL:norm(nome),desde:p.desde||pbDesde()};
+    try{await CT.db.collection('perfis').doc(CT.u.uid).set(d,{merge:true});dl.close();bToast('Perfil salvo');pbPerfil(CT.u.uid);}catch(er){m.textContent='Não salvou: '+((er&&er.code)||er);}};}
 async function pbClique(e){const b=e.target.closest('button');if(!b)return;const id=decodeURIComponent(location.hash.split('/')[2]||''),x=PB.cache[id];
-  if(b.dataset.pbc){if(typeof abreFicha==='function')abreFicha(b.dataset.pbc);return;}if(!x)return;
+  if(b.dataset.pbc){if(typeof abreFicha==='function')abreFicha(b.dataset.pbc);return;}if(b.dataset.pbpf!=null)return pbPfEdita();if(b.dataset.pbplk!=null){const t=location.origin+location.pathname+'#decks/u/'+encodeURIComponent(PB.pf?PB.pf.uid:id);try{await navigator.clipboard.writeText(t);bToast('Link do perfil copiado');}catch(er){bToast(t);}return;}if(!x)return;
   if(b.dataset.pbcopia!=null){const c=JSON.parse(JSON.stringify(x.d));delete c.id;delete c.vis;const meu=CT.u&&CT.u.uid===x.dono;
     const d=bNovo(Object.assign(c,{nome:(c.nome||x.nome)+(meu?' (cópia)':''),fonte:meu?'':'de '+(x.donoN||'alguém'),t:Date.now()}));location.hash='#decks/'+d.id;bToast('Cópia sua criada: pode mexer à vontade');return;}
   if(b.dataset.pblink!=null){try{await navigator.clipboard.writeText(pbLink(id));bToast('Link copiado');}catch(er){bToast(pbLink(id));}return;}
@@ -5862,6 +5899,16 @@ async function pbBusca(){const el=$('#pb-res');if(!el)return;const q=norm(($('#p
 #pb-res .b-tiles{margin-top:8px}a.b-tile{color:inherit;text-decoration:none}
 .pb-us{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}.pb-u{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;background:var(--sup);border:1px solid var(--linha);color:inherit;text-decoration:none}
 .pb-u:hover{background:var(--hover)}.pb-u small{color:var(--fraco)}.pb-u .ct-ini,.pb-perfil .ct-ini{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ouro);color:#111;font-weight:700}
+.pb-pf{margin:8px 0 22px;border-radius:14px;overflow:hidden;border:1px solid var(--linha);background:var(--sup)}
+.pb-capa{position:relative;height:150px}.pb-capa span{position:absolute;inset:0;background:center 30%/cover no-repeat;opacity:.45;mix-blend-mode:luminosity;-webkit-mask-image:linear-gradient(90deg,transparent,#000 60%);mask-image:linear-gradient(90deg,transparent,#000 60%)}
+.pb-pfl{display:flex;flex-wrap:wrap;align-items:flex-start;gap:18px;padding:0 24px;margin-top:-48px;position:relative}
+.pb-av{flex:none;display:grid;place-items:center;width:112px;height:112px;border-radius:50%;border:4px solid var(--sup);background:var(--ouro) center/cover no-repeat;color:#111;font-size:46px;font-weight:700;box-shadow:var(--sombra2)}
+.pb-pfn{flex:1;min-width:200px;padding-top:58px}.pb-pfn h2{margin:0 0 2px}.pb-pfn .nota{margin:0}.pb-bio{margin:8px 0 0;max-width:60ch;white-space:pre-line}
+.pb-pfb{display:flex;gap:8px;padding-top:60px}
+.pb-nums{display:flex;flex-wrap:wrap;gap:12px 36px;padding:18px 24px 22px;margin-top:14px;border-top:1px solid var(--linha)}.pb-nums>span{display:flex;flex-direction:column;color:var(--fraco);font-size:.9em}.pb-nums b{display:flex;gap:4px;align-items:center;min-height:1.95em;color:var(--tinta);font-size:1.5em;line-height:1.3}
+.pb-lb{margin:16px 0 6px;font-weight:600}.pb-in{width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid var(--linha);background:var(--bg);color:var(--tinta);font:inherit;margin-top:8px}
+.pb-avs{display:flex;flex-wrap:wrap;gap:8px}.pb-avop{width:54px;height:54px;padding:0;border-radius:50%;border:2px solid var(--linha);background:var(--hover) center/cover no-repeat}.pb-avop.on{border-color:var(--ouro);box-shadow:0 0 0 2px var(--ouro)}
+.pb-fixs{display:grid;gap:6px;margin-bottom:18px}.pb-fixs label{display:flex;gap:8px;align-items:center}.pb-fixs small{color:var(--fraco)}
 .pb-perfil{display:flex;align-items:center;gap:16px;margin:10px 0 22px}.pb-perfil .ct-ini{width:56px;height:56px;font-size:26px}.pb-perfil h2{margin:0}
 .pb-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;padding:28px 24px 20px;margin:8px 0 12px;border-radius:14px;border:1px solid var(--linha);
   background:linear-gradient(90deg,var(--sup) 35%,transparent),var(--pbart,none) right 20%/60% auto no-repeat,var(--sup)}
@@ -5870,7 +5917,6 @@ async function pbBusca(){const el=$('#pb-res');if(!el)return;const q=norm(($('#p
 .pb-dlg{max-width:520px}.pb-ops{display:grid;gap:10px;margin:14px 0}.pb-op{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border-radius:10px;border:1px solid var(--linha);background:var(--sup)}
 .pb-op.on{border-color:var(--ouro);box-shadow:0 0 0 1px var(--ouro) inset}.pb-op small{display:block;color:var(--fraco)}.pb-ic{font-size:22px}
 .pb-lk{display:flex;gap:8px;margin:6px 0}.pb-lk input{flex:1;min-width:0;padding:8px 10px;border-radius:8px;border:1px solid var(--linha);background:var(--bg);color:var(--tinta);font:inherit}`;document.head.appendChild(c);})();
-
 /* fg.js: lê o script real da carta (Forge, GPL-3, github.com/Card-Forge/forge) e diz ao X1
    o que ela faz, quando pode e quanto custa. O que o leitor não sabe fazer aparece como ⚠ (nunca é chutado). */
 const FG=new Map(),FGP=new Map(),FGAV=new Set();
