@@ -1,0 +1,21 @@
+// casos_r133.js: os prompt() nativos que sobraram (comprar até N local e do oponente, Hailfire, dividir dano, escolher habilidade) perguntam no diálogo do jogo.
+(async()=>{const {ok}=T;
+ await T.ini(['Grizzly Bears','Forest']);
+ let np=0,nd=[],resp='1';const p0=window.prompt,d0=window.xDlgAbre;
+ const caso=async(n,f)=>{T.reset();np=0;nd=[];window.prompt=()=>{np++;return resp;};window.xDlgAbre=async(m,o)=>{nd.push([m,o]);return resp;};
+   try{await f();}catch(e){ok(n+' (erro)',false,e.message+' '+String(e.stack).split('\n')[1]);}window.prompt=p0;window.xDlgAbre=d0;T.fecha(n);};
+ const esp=ms=>new Promise(r=>setTimeout(r,ms));const roda=async(st,it)=>{xFazDepois(st,Object.assign({nm:'Teste',k:''},it||{}));for(let i=0;i<6;i++)await esp(400);};
+ await caso('compraU até 3, escolhe 2',async()=>{resp='2';await roda([{op:'compraU',n:3,ate:1,u:'eu'}]);
+   ok('sem prompt(), diálogo com botão Comprar, comprou 2',np===0&&nd.length===1&&/comprar quantas \(0 a 3\)/.test(nd[0][0])&&nd[0][1].sim==='Comprar'&&X.eu.mao.length===2,'prompt='+np+' '+JSON.stringify(nd)+' mão '+X.eu.mao.length);});
+ await caso('compraU cancelado = compra todas',async()=>{resp=null;await roda([{op:'compraU',n:3,ate:1,u:'eu'}]);
+   ok('comprou 3',np===0&&X.eu.mao.length===3,'prompt='+np+' mão '+X.eu.mao.length);});
+ await caso('ktEsc escolhe a 2ª',async()=>{resp='2';const c=T.eu('Grizzly Bears');await roda([{op:'ktEsc',ks:['flying','haste']}],{k:c.k});
+   const k=X.eu.campo.find(q=>q.k===c.k);ok('sem prompt(), ganhou a 2ª habilidade',np===0&&nd.length===1&&/qual habilidade/.test(nd[0][0])&&JSON.stringify(k).includes('haste')&&!JSON.stringify(k.kt||[]).includes('flying'),'prompt='+np+' nd='+nd.length+' kt '+JSON.stringify(k&&k.kt));});
+ await caso('danoDiv 5 em 2 alvos: 3 + 2',async()=>{resp='3';await roda([{op:'danoDiv',n:5},{op:'danoDiv',n:5}],{al:['P:a','P:eu']});
+   ok('sem prompt(), uma pergunta, A -3 e eu -2',np===0&&nd.length===1&&X.ops.a.vida===37&&X.eu.vida===38,'prompt='+np+' nd='+nd.length+' A '+X.ops.a.vida+' eu '+X.eu.vida);});
+ await caso('compraAte do oponente: 1 de 3',async()=>{resp='1';xEvAplica({op:'compraAte',n:3,ate:1,nm:'Teste',de:'a'});await esp(1200);
+   ok('sem prompt(), comprou 1',np===0&&nd.length===1&&nd[0][1].p&&X.eu.mao.length===1,'prompt='+np+' nd='+nd.length+' mão '+X.eu.mao.length);});
+ await caso('Hailfire 2 vezes: perde vida nas 2',async()=>{resp='2';xEvAplica({op:'hailfire',n:2,nm:'Teste',de:'a'});await esp(1200);
+   ok('sem prompt(), vida 34',np===0&&nd.length===1&&X.eu.vida===34,'prompt='+np+' nd='+nd.length+' vida '+X.eu.vida);});
+ T.R.push('FIM');
+})();

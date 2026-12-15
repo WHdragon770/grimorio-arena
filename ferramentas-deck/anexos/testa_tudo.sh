@@ -7,7 +7,7 @@
 D=$(cd "$(dirname "$0")";pwd);R=$(cd "$D/../..";pwd);NODE=${NODE:-node};export CDP_PORT=${CDP_PORT:-9336}
 w(){ case "$NODE" in *.exe) wslpath -w "$1";; *) echo "$1";; esac; }
 T=$(mktemp -d);trap 'kill $sv 2>/dev/null;rm -rf $T' EXIT
-python3 -m http.server 8768 -d "$R" >/dev/null 2>&1 & sv=$!;sleep 1;U=http://127.0.0.1:8768
+python3 -m http.server 8768 -d "$R" >/dev/null 2>&1 & sv=$!;sleep 1;U=http://${TESTE_HOST:-127.0.0.1}:8768
 roda(){ timeout ${TMAX:-900} "$NODE" "$(w $D/roda.mjs)" $U "$@" < /dev/null; }
 if [ "$1" = decks ]; then TMAX=${TMAX:-4500} roda casos_oraculo.js --ns "$(w $D/oraculo_decks.txt)" --lote 100 --saida "$(w $T/o.txt)" | grep -E '^  FALHA|RESUMO';cp $T/o.txt "$D/oraculo_decks_saida.txt";echo "detalhe: oraculo_decks_saida.txt";exit 0;fi
 ruim=0
