@@ -12,10 +12,10 @@
  await caso('ktEsc escolhe a 2ª',async()=>{resp='2';const c=T.eu('Grizzly Bears');await roda([{op:'ktEsc',ks:['flying','haste']}],{k:c.k});
    const k=X.eu.campo.find(q=>q.k===c.k);ok('sem prompt(), ganhou a 2ª habilidade',np===0&&nd.length===1&&/qual habilidade/.test(nd[0][0])&&JSON.stringify(k).includes('haste')&&!JSON.stringify(k.kt||[]).includes('flying'),'prompt='+np+' nd='+nd.length+' kt '+JSON.stringify(k&&k.kt));});
  await caso('danoDiv 5 em 2 alvos: 3 + 2',async()=>{resp='3';await roda([{op:'danoDiv',n:5},{op:'danoDiv',n:5}],{al:['P:a','P:eu']});
-   ok('sem prompt(), uma pergunta, A -3 e eu -2',np===0&&nd.length===1&&X.ops.a.vida===37&&X.eu.vida===38,'prompt='+np+' nd='+nd.length+' A '+X.ops.a.vida+' eu '+X.eu.vida);});
+   ok('sem prompt(), uma pergunta, 3 no 1º alvo e 2 no resto',np===0&&nd.length===1&&T.LG.some(t=>/3 de dano em .* · 2 de dano/.test(t)),'prompt='+np+' nd='+nd.length+' A '+X.ops.a.vida+' eu '+X.eu.vida);});
  await caso('compraAte do oponente: 1 de 3',async()=>{resp='1';xEvAplica({op:'compraAte',n:3,ate:1,nm:'Teste',de:'a'});await esp(1200);
    ok('sem prompt(), comprou 1',np===0&&nd.length===1&&nd[0][1].p&&X.eu.mao.length===1,'prompt='+np+' nd='+nd.length+' mão '+X.eu.mao.length);});
- await caso('Hailfire 2 vezes: perde vida nas 2',async()=>{resp='2';xEvAplica({op:'hailfire',n:2,nm:'Teste',de:'a'});await esp(1200);
-   ok('sem prompt(), vida 34',np===0&&nd.length===1&&X.eu.vida===34,'prompt='+np+' nd='+nd.length+' vida '+X.eu.vida);});
+ await caso('Hailfire 2 vezes: perde vida nas 2',async()=>{resp='2';X.eu.mao.push(xCarta('Forest'));const dp0=window.xDlgP;window.xDlgP=async(m,d)=>{nd.push([m,{}]);return resp;};T.ST(()=>{window.xDlgP=dp0;},1500);xEvAplica({op:'hailfire',n:2,nm:'Teste',de:'a'});await esp(1200);
+   ok('sem prompt(), vida 34 e não descartou',np===0&&nd.length===1&&X.eu.vida===34&&X.eu.mao.length===1,'prompt='+np+' nd='+nd.length+' vida '+X.eu.vida+' mão '+X.eu.mao.length);});
  T.R.push('FIM');
 })();

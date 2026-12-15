@@ -1,3 +1,10 @@
+## Lote 134 (15/12, PC) — Magda combo: Tesouro reconhecido + testes no modo humano
+Aplicar no local.html: `python3 -I ferramentas-deck/patch_x1_134.py local.html` (marcas R134a/R134b).
+ATENÇÃO numeração: o PC também fez lotes 129-133 (outra coisa). Os patch_x1_129-131.py do PC viraram patch_x1_129b-131b.py. Próximo lote livre = 135.
+- R134a: ficha criada pelo jogo tem nome em português ("Tesouro", "Pista", "Comida"...) e o fgTem só achava o subtipo pelo nome → "Sac<5/Treasure>" da Magda dava "Falta o que sacrificar" com 5 Tesouros no campo (o combo nunca fechava). Agora o nome PT ganha o tipo EN.
+- R134b: ConditionDefined$ Self + ConditionPresent$ Card.<prop> avalia a própria carta (Reckoner Bankbuster: última carga → Tesouro + Piloto).
+- Testes: casos_r134.js (Magda sac 5 → busca Dragão/artefato, 4 Tesouros não ativa, Clock of Omens virando 2 Tesouros, Bankbuster, tripular com anão). casos_magda.js e casos_131.js travavam/falhavam no modo humano (--h): sem resposta pro xMarca (tripular) e sem __pick no Station; ajustados e postos na casos.lista. Executor no WSL: usar TESTE_HOST=<IP do WSL>, 127.0.0.1 dá "CT is not defined".
+
 ## Lote 131 (15/12, Deck) — deck da Magda é COMBO (2º áudio do Edigar)
 Aplicar no local.html: `python3 -I ferramentas-deck/patch_x1_131.py local.html` (marcas V131a..V131g).
 - V131a Springleaf Drum e afins ("{T}, Tap an untapped creature you control: Add"): davam mana sem virar criatura. Saem da mana automática (xManaTx) e ganham botão "💧 Virar + virar uma criatura sua" (xDrumUsa); virar anão assim dispara a Magda.
@@ -904,3 +911,6 @@ Botão 🐞 Reportar ao lado do Histórico (lateral + topo). Salva .txt com nota
 - Deck ganha vis = priv | link | pub (botão "Compartilhar" no editor). link/pub espelham em decks_pub/{uid}_{id} (pbSync roda depois do ctSobe); priv apaga. perfis/{uid} = nome pra busca.
 - Rotas: #decks/ver/<id> (só leitura: Copiar pros meus decks, Copiar link, Copiar lista) e #decks/u/<uid> (perfil com os públicos). Busca na lista de decks (perfis + decks_pub lista==true, filtro no navegador, limite 500).
 - PRECISA das regras novas no Firebase (firebase/regras.txt, blocos perfis e decks_pub). Sem elas: busca diz "ainda não foi liberada" e Compartilhar dá aviso.
+
+## Lote 135 (15/12, PC) — cor do antecedente na lista de decks (NO AR 0e6f687)
+`python3 -I ferramentas-deck/patch_x1_135.py local.html` (R135a/R135b). O card da lista "Meus decks" usava só a identidade do cmd (Jonas Indiano = Safana + Dungeon Delver aparecia mono preto). Agora usa bCI(d) e o bBusca carrega o cmd2. Próximo lote livre = 136. Lote 134 continua local, sem commit.

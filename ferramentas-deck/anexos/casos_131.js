@@ -12,7 +12,7 @@ T.reset();T.eu('Magda, Brazen Outlaw');const d3=T.eu('Dwarven Mauler');const id2
 const m0=X.eu.mao.length;X.sala.pilha=[];await xAtiva(id2.k,0);await T.pilha(800);ok('Idol: comprou 1',X.eu.mao.length===m0+1,m0+'->'+X.eu.mao.length+' '+LG.slice(-2).join(' / '));
 // Station
 T.reset();X.sala.fase=1;X.sala.vez=xUid();T.eu('Magda, Brazen Outlaw');const d4=T.eu('Dwarven Mauler');const kv=T.eu('Kavaron, Memorial World');xSobe();
-await xAcao('campo',kv.k,'stn');xSobe();await T.pilha(800);ok('Station: virou o anão e pôs carga = poder (3)',d4.tap&&(kv.mk||{}).charge===3,'tap '+d4.tap+' carga '+JSON.stringify(kv.mk)+' '+LG.slice(-3).join(' / '));
+window.__pick=(t,l)=>l.find(x=>x.c===d4)||l[0];await xAcao('campo',kv.k,'stn');window.__pick=null;xSobe();await T.pilha(800);ok('Station: virou o anão e pôs carga = poder (3)',d4.tap&&(kv.mk||{}).charge===3,'tap '+d4.tap+' carga '+JSON.stringify(kv.mk)+' '+LG.slice(-3).join(' / '));
 ok('Station virando anão -> Magda cria Tesouro',tes()===1,tes());
 hs=xHabs(kv);const h12=hs.findIndex(h=>h.stn===12);ok('Kavaron: habilidade 12+ aparece',h12>=0,JSON.stringify(hs.map(h=>h.tx)));
 if(h12>=0){ok('12+ bloqueada com 3 de carga',!!fgPodeHab(kv,hs[h12]),fgPodeHab(kv,hs[h12]));kv.mk.charge=12;kv.tap=0;for(let i=0;i<2;i++)T.eu('Mountain');X.sala.pilha=[];const n0=X.eu.campo.length;await xAtiva(kv.k,h12);await T.pilha(1000);
