@@ -4563,13 +4563,13 @@ function bDoTexto(txt,nome){const its=parseLista(txt);let cmd='',cmd2='';const c
 /* ---- lista de decks ---- */
 function pintaDecks(){if(typeof pbRota==='function'&&pbRota())return;const id=(location.hash.split('/')[1]||'');if(id&&BK.lst.some(d=>d.id===id)){BK.cur=id;bAtiva(bDeck(),1);$('#b-lista').hidden=true;$('#b-editor').hidden=false;pintaEditor();if(BK.bqDeck!==id){const d=bDeck();if(!d.cmd)$('#b-modo').value='cmd';else if($('#b-modo').value==='cmd')$('#b-modo').value='ci';if(!$('#b-q').value.trim())bBuscar();}return;}
   BK.cur=null;$('#b-lista').hidden=false;$('#b-editor').hidden=true;
-  const tile=(d,pub)=>{const ci=d.cmd?bInfo(d.cmd).ci:'',art=d.cmd&&BK.info[d.cmd]&&BK.info[d.cmd].art;
+  const tile=(d,pub)=>{const ci=/*R135a*/bCI(d),art=d.cmd&&BK.info[d.cmd]&&BK.info[d.cmd].art;
     return `<button class="b-tile" data-bopen="${h(d.id)}"${pub?' data-bpub="1"':''}><span class="b-art"${art?` style="background-image:url(${h(art)})"`:''}></span>
       <span class="b-tinfo"><b>${h(d.nome)}</b><small>${h(d.cmd?d.cmd+(d.cmd2?' + '+d.cmd2:''):'sem comandante')}</small><span class="b-meta">${bPips(ci.split(''))}<span>${pub?h(d.fonte||'Do site'):bTotal(d)+' cartas'}</span></span></span></button>`;};
   $('#b-meus').innerHTML=BK.lst.length?BK.lst.map(d=>tile(d)).join(''):'<p class="nota">Nenhum deck ainda. Clique em <b>Novo deck</b> ou importe a lista que está na lateral.</p>';
   const pubs=(typeof DECKS!=='undefined'?DECKS:[]).filter(d=>d.pub||d.meu);
   $('#b-pubs-box').hidden=!pubs.length;$('#b-pubs').innerHTML=pubs.map(d=>tile({id:d.id,nome:d.nome,cmd:d.cmd,fonte:d.fonte},1)).join('');
-  bBusca(BK.lst.map(d=>d.cmd).concat(pubs.map(d=>d.cmd)).filter(Boolean)).then(()=>{if(!BK.cur&&document.body.dataset.aba==='decks')$$('.b-tile').forEach(el=>{const d=BK.lst.find(x=>x.id===el.dataset.bopen)||pubs.find(x=>x.id===el.dataset.bopen);const a=d&&d.cmd&&BK.info[d.cmd]&&BK.info[d.cmd].art;const s=el.querySelector('.b-art');if(a&&!s.style.backgroundImage)s.style.backgroundImage=`url(${a})`;});});}
+  bBusca(BK.lst.flatMap(d=>[d.cmd,d.cmd2]/*R135b*/).concat(pubs.map(d=>d.cmd)).filter(Boolean)).then(()=>{if(!BK.cur&&document.body.dataset.aba==='decks')$$('.b-tile').forEach(el=>{const d=BK.lst.find(x=>x.id===el.dataset.bopen)||pubs.find(x=>x.id===el.dataset.bopen);const a=d&&d.cmd&&BK.info[d.cmd]&&BK.info[d.cmd].art;const s=el.querySelector('.b-art');if(a&&!s.style.backgroundImage)s.style.backgroundImage=`url(${a})`;});});}
 const bPips=cs=>{const o=(cs||[]).filter(c=>/[WUBRG]/.test(c));return `<span class="b-pips">${(o.length?o:['C']).map(c=>SV(c)).join('')}</span>`;};
 
 /* ---- editor ---- */
