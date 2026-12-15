@@ -1,3 +1,13 @@
+## Lote 131 (15/12, Deck) — deck da Magda é COMBO (2º áudio do Edigar)
+Aplicar no local.html: `python3 -I ferramentas-deck/patch_x1_131.py local.html` (marcas V131a..V131g).
+- V131a Springleaf Drum e afins ("{T}, Tap an untapped creature you control: Add"): davam mana sem virar criatura. Saem da mana automática (xManaTx) e ganham botão "💧 Virar + virar uma criatura sua" (xDrumUsa); virar anão assim dispara a Magda.
+- V131b Station (Kavaron, Memorial World): botão "⚡ Station" (só como feitiço) vira OUTRA criatura e põe carga = poder (xStationUsa). Habilidade "N+" (S Continuous Station$ N AddAbility) entra no fgHabs/fgPartes e só ativa com N cargas (fgPodeHab).
+- V131c/V131d/V131e mulligan London (até 2 trocas, 1ª grátis com 3+ jogadores, guarda 2-5 terrenos com jogada barata, fundo = pior carta) no motor da análise (mesa-js), no jogo() do engine e no bot do X1. Antes só trocava 1 vez e só por terreno.
+- V131f análise: "Sacrifice five Treasures: search ... artifact or Dragon ... onto the battlefield" (m.sacTes no modelo; joga no começo do turno via tutor campo; tutor aceita 'd' = Dragon). Cláusulas tapTes/anthT saem das lacunas.
+- V131g tema **Combo** no Conceito do deck (Trocas): lido de "combo/infinito/laço" na ideia; encaixa peça de COMBOS ou carta que desvira (Clock of Omens).
+- Deck da Magda na análise (600 partidas, 3 oponentes): vitórias 14,0% → 23,8%.
+- Testes: anexos/casos_131.js 14/14 (Drum, Idol, Station 12+, tema Combo); regra do mulligan do bot conferida (troca sem jogada barata, 1 terreno, 2 terrenos com 1 barata; máx 2). casos_decks 73, vilanesca 22, magda 9; teste_regras e teste_mec iguais antes e depois.
+
 ## Lote 130 (15/12, Deck) — Magda, Brazen Outlaw (áudio do Edigar)
 Aplicar no local.html: `python3 -I ferramentas-deck/patch_x1_130.py local.html` (marcas V130a/V130b).
 - V130a: xFiltro entende plural irregular de tipo (Dwarves→Dwarf, Elves→Elf, Wolves→Wolf, Allies→Ally). "Other Dwarves you control get +1/+0" não dava nada.
