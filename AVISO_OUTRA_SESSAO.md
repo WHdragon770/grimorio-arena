@@ -1,3 +1,9 @@
+## Lote 130 (15/12, Deck) — Magda, Brazen Outlaw (áudio do Edigar)
+Aplicar no local.html: `python3 -I ferramentas-deck/patch_x1_130.py local.html` (marcas V130a/V130b).
+- V130a: xFiltro entende plural irregular de tipo (Dwarves→Dwarf, Elves→Elf, Wolves→Wolf, Allies→Ally). "Other Dwarves you control get +1/+0" não dava nada.
+- V130b: gatilho "Whenever ... becomes tapped" (Forge Mode$ Taps) não existia. xTapsVe (no começo do xSobe) acha quem passou de desvirado pra virado (atacar, tripular, custo {T}, efeito) e chama xGatTx da carta com o gatilho. Entrar virado não dispara.
+- Testes: casos_magda 9/9; mec 46, regras 77, decks 73, vilanesca 22; 604 cartas dos decks do Edigar: 0 pioraram. naofaz.json atualizado com o deck da Magda.
+
 ## Lote 129 (15/12, Deck) — decks novos do Edigar (alek/Davros, bipolar/Ramos, elfo doido/Dwynen) + aviso visual de carta incompleta
 Aplicar no local.html: `python3 -I ferramentas-deck/patch_x1_129.py local.html` (reaplicável, marcas V129a e V129u).
 - V129a escolha vilanesca (VillainousChoice, 12 cartas Doctor Who): o oponente escolhe numa janela (xDlgC; bot sorteia). Opção que age nele roda no cliente dele com o script reescrito (fgVilRw: Remembered/Targeted → You); opção que é sua volta por evento `vilaoR` (XVIL guarda o it). Quem encara: cada oponente, alvo, dono do alvo, defensor, maior vida (The Master), "perdeu 3+ de vida no turno" (novo `vpN` no pub). The Valeyard = 2 vezes. Hunted by The Family (RepeatEach → uma escolha por criatura alvo), Ensnared (lado `topo`), Missy (lado `cada`).
