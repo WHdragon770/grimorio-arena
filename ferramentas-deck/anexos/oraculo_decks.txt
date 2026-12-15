@@ -1,4 +1,4 @@
-# cartas dos decks (gerado de decks4.json); oráculo roda em todas
+# cartas dos decks do site (decks.json + decks4.json); oráculo roda em todas
 Aarakocra Sneak
 Abeyance
 Abomination of Llanowar
@@ -1564,3 +1564,96 @@ Zur the Enchanter
 Zuran Orb
 Zurgo Stormrender
 Óin the Brave
+Alela, Cunning Conqueror
+Annoyed Altisaur
+Atraxa, Praetors' Voice
+Aurora Phoenix
+Baba Lysaga, Night Witch
+Bigger on the Inside
+Blighted Woodland
+Bloodbraid Challenger
+Braulios of Pheres Band
+Captivating Crew
+Case of the Locked Hothouse
+Celebrate the Harvest
+Chandra, Flameshaper
+Combustible Gearhulk
+Copperline Gorge
+Cosmium Confluence
+Creative Technique
+Echoing Deeps
+Edgar Markov
+Explosive Vegetation
+Firbolg Flutist
+Forest
+Franklin Richards, Ascendant
+Game Trail
+Garruk's Horde
+Garruk's Packleader
+Gruul Ragebeast
+Hidden Nursery
+Hidden Volcano
+Hideous Taskmaster
+Hugs, Grisly Guardian
+Impulsivity
+Island
+Isshin, Two Heavens as One
+Jubilation
+Karplusan Forest
+Kessig Wolf Run
+Kinnan, Bonder Prodigy
+Kogla and Yidaro
+Kogla, the Titan Ape
+Korvold, Fae-Cursed King
+Krenko, Mob Boss
+Lathril, Blade of the Elves
+Let the Galaxy Burn
+Map the Frontier
+Meren of Clan Nel Toth
+Migration Path
+Mossfire Valley
+Mosswort Bridge
+Mountain
+Mr. House, President and CEO
+Natural Reclamation
+Noise Marine
+Omenpath Journey
+Path of the Animist
+Pit of Offerings
+Plains
+Primeval Bounty
+Primeval Herald
+Prismatic Undercurrents
+Prosper, Tome-Bound
+Radha, Heir to Keld
+Ranger's Path
+Ruhan of the Fomori
+Screamer-Killer
+Sharuum the Hegemon
+Skyshroud Claim
+Soul of Shandalar
+Soul of the Harvest
+Soulfire Eruption
+Steel Hellkite
+Summon: Kujata
+Swamp
+Sweet-Gum Recluse
+Sythis, Harvest's Hand
+Talrand, Sky Summoner
+Tempt with Discovery
+The Earth King
+The Ur-Dragon
+Thorn Mammoth
+Thrun, Breaker of Silence
+Thundermane Dragon
+Titan of Industry
+Trumpeting Carnosaur
+Tyrant of Discord
+Tyrant's Familiar
+Verdant Mastery
+Volcanic Torrent
+Yuriko, the Tiger's Shadow
+Zimone's Experiment
+Disciple of Freyalise
+Mouth
+Pinnacle Monk

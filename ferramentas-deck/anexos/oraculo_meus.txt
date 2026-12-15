@@ -1,0 +1,315 @@
+# cartas dos decks da conta do Edigar (Ayli, Ivora, Magnus, Safana); roda antes dos outros
+Ayli, Eternal Pilgrim
+Athreos, God of Passage
+Blood Artist
+Cliffhaven Vampire
+Corpse Augur
+Crested Sunmare
+Crypt Ghast
+Elas il-Kor, Sadistic Pilgrim
+Elesh Norn, Grand Cenobite
+Falkenrath Noble
+K'rrik, Son of Yawgmoth
+Kambal, Consul of Allocation
+Karlov of the Ghost Council
+Karmic Guide
+Kokusho, the Evening Star
+Nirkana Revenant
+Reveillark
+Rhox Faithmender
+Serra Ascendant
+Serra Avatar
+Soul Warden
+Soul's Attendant
+Sun Titan
+Suture Priest
+Twilight Prophet
+Vizkopa Guildmage
+Vona, Butcher of Magan
+Elspeth, Sun's Champion
+Beacon of Immortality
+Brought Back
+Kaya's Guile
+Teferi's Protection
+Vampiric Tutor
+Command the Dreadhorde
+Debt to the Deathless
+Demonic Tutor
+Fumigate
+Merciless Eviction
+Reanimate
+Revival
+Torment of Hailfire
+Victimize
+Vindicate
+Aetherflux Reservoir
+Alhammarret's Archive
+Bolas's Citadel
+Bontu's Monument
+Darksteel Ingot
+Jet Medallion
+Lightning Greaves
+Pearl Medallion
+Phyrexian Altar
+Pristine Talisman
+Skullclamp
+Sol Ring
+Animate Dead
+Black Market
+Blind Obedience
+Dictate of Erebos
+Exquisite Blood
+Grave Pact
+Greed
+Leyline of the Void
+Sanguine Bond
+Smothering Tithe
+Test of Endurance
+Arcane Lighthouse
+Bojuka Bog
+Cabal Coffers
+Command Tower
+Eiganjo Castle
+Field of Ruin
+Flagstones of Trokair
+Godless Shrine
+Haunted Fengraf
+High Market
+Isolated Chapel
+Marsh Flats
+Orzhov Basilica
+Phyrexian Tower
+Plains
+Reliquary Tower
+Scoured Barrens
+Swamp
+Tainted Field
+Temple of the False God
+Urborg, Tomb of Yawgmoth
+Volrath's Stronghold
+Witch's Cottage
+Ivora, Insatiable Heir
+Anger
+Anje's Ravager
+Brallin, Skyshark Rider
+Clive, Ifrit's Dominant
+Containment Construct
+Falkenrath Gorger
+Furyblade Vampire
+Glint-Horn Buccaneer
+Inti, Seneschal of the Sun
+Kediss, Emberclaw Familiar
+Kozilek, Butcher of Truth
+Lizard Blades
+Magmakin Artillerist
+Magus of the Wheel
+Marauding Mako
+Markov Enforcer
+Misty Knight, Hero for Hire
+Neheb, Dreadhorde Champion
+Ox of Agonas
+Pompous Battlemage
+Rakish Heir
+Spider-Man, New Champion
+Squee, Goblin Nabob
+Surly Badgersaur
+Ulamog, the Infinite Gyre
+Big Score
+Demand Answers
+Kazuul's Fury
+Thrill of Possibility
+Valakut Awakening
+Vampires' Vengeance
+Cathartic Reunion
+Change of Fortune
+Faithless Looting
+Grab the Prize
+Markov Retribution
+Path of the Pyromancer
+Reforge the Soul
+Witch's Mark
+Bag of Holding
+Basilisk Collar
+Brass's Tunnel-Grinder
+Brotherhood Regalia
+Ceremonial Knife
+Collector's Vault
+Crucible of Worlds
+Elixir of Immortality
+Feldon's Cane
+Hazoret's Monument
+Key to the City
+Library of Leng
+Mask of Memory
+Mind Stone
+Mithril Coat
+Monument to Endurance
+Pip-Boy 3000
+Ruby Medallion
+Tarrian's Soulcleaver
+The Fire Crystal
+The Reaver Cleaver
+Thought Vessel
+Wedding Invitation
+Bitter Reunion
+Burning Anger
+Cool but Rude
+Shadow of the Goblin
+Stensia Masquerade
+Tectonic Reformation
+Underworld Breach
+Drownyard Temple
+Geier Reach Sanitarium
+Mountain
+Witch's Clinic
+Safana, Calimport Cutthroat
+Aarakocra Sneak
+Acererak the Archlich
+Alora, Merry Thief
+Blackcleave Goblin
+Blightbelly Rat
+Blighted Agent
+Clattering Skeletons
+Contagious Nim
+Core Prowler
+Corpse Cur
+Dire Fleet Ravager
+Dungeon Crawler
+Feywild Caretaker
+Flux Channeler
+Imoen, Mystic Trickster
+Necropede
+Nimraiser Paladin
+Passageway Seer
+Phyrexian Digester
+Plague Myr
+Plague Stinger
+Prosperous Thief
+Ravenloft Adventurer
+Rilsa Rael, Kingpin
+Secret Door
+Shortcut Seeker
+Soulknife Spy
+Thrummingbird
+Underdark Explorer
+Voidwing Hybrid
+Yuan-Ti Fang-Blade
+Zhentarim Bandit
+Zombie Ogre
+Ashiok, Dream Render
+Bar the Gate
+Cremate
+Dark Ritual
+Demonic Gifts
+Essence Scatter
+Feed the Serpent
+Negate
+Professor's Warning
+Prologue to Phyresis
+Steady Progress
+Contentious Plan
+Fates' Reversal
+Irenicus's Vile Duplication
+Knowledge Exploitation
+March of the Drowned
+Razaketh's Rite
+Skull Raid
+Slip Through Space
+Tezzeret's Gambit
+Vat Emergence
+Vivisurgeon's Insight
+Arcane Signet
+Fifty Feet of Rope
+Replicating Ring
+Sarevok's Tome
+Candlekeep Sage
+Dogged Pursuit
+Omen of the Dead
+Precipitous Drop
+Snake Cult Initiation
+Withercrown
+Dimir Guildgate
+Dismal Backwater
+Dungeon Descent
+Escape Tunnel
+Island
+Jwar Isle Refuge
+Karn's Bastion
+Path of Ancestry
+Rogue's Passage
+Temple of Deceit
+Terramorphic Expanse
+Thriving Isle
+Ultra Magnus, Tactician
+Alibou, Ancient Witness
+Ancient Stone Idol
+Arcee, Sharpshooter
+Beast Whisperer
+Blightsteel Colossus
+Bronze Guardian
+Canoptek Spyder
+Cryptothrall
+Darksteel Angel
+Foundry Inspector
+Geode Golem
+Ironsoul Enforcer
+Jhoira's Familiar
+Krang, Utrom Warlord
+Leonin Abunas
+Losheel, Clockwork Scholar
+Memnarch, the Warden
+Metalwork Colossus
+Mycosynth Golem
+Ornithopter of Paradise
+Platinum Angel
+Primary Unimatrix Adjunct
+Ratchet, Field Medic
+Salvation Colossus
+Solemn Simulacrum
+Ultron, Artificial Malevolence
+Verdurous Gearhulk
+Voyager Quickwelder
+Watcher of the Wayside
+Ugin, Eye of the Storms
+Deflecting Swat
+Disenchant
+Dispatch
+Enlightened Tutor
+Heroic Intervention
+Path to Exile
+Return of the Wildspeaker
+Swords to Plowshares
+Blasphemous Act
+Brilliant Restoration
+Knockout Maneuver
+Organic Extinction
+Wake the Past
+Ancient Den
+Boros Signet
+Chromatic Lantern
+Cloud Key
+Darksteel Citadel
+Darksteel Forge
+Great Furnace
+Gruul Signet
+Helm of Awakening
+Mind's Eye
+Mox Amber
+Mox Opal
+Selesnya Signet
+Semblance Anvil
+Talisman of Conviction
+Talisman of Unity
+Thran Dynamo
+Tree of Tales
+Unwinding Clock
+Urza's Saga
+Buried Ruin
+Exotic Orchard
+Forest
+Inventors' Fair
+Ishgard, the Holy See
+Jetmir's Garden
+Sacred Foundry
+Stomping Ground
+Temple Garden

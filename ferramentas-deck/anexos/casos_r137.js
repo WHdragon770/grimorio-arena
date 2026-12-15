@@ -1,0 +1,22 @@
+// casos_r137.js: menu da carta tem "Reportar carta" (todas); pisca vermelho nas que não funcionam 100% (xNF); abre foto + caixa e manda pelo xReport.
+(async()=>{const {ok}=T;
+ await T.ini(['The Locust God','Grizzly Bears']);await new Promise(r=>setTimeout(r,1500));
+ T.reset();const a=T.eu('Grizzly Bears');xSobe();
+ const zA=Object.keys(X.eu).find(z=>Array.isArray(X.eu[z])&&X.eu[z].includes(a));
+ xMenu(zA,a.k,100,100);let b=document.querySelector('#x1-menu button[data-op=rep]');
+ ok('carta normal: menu tem Reportar carta',!!b&&!b.hidden,b?b.textContent:'sem botão');
+ ok('carta normal: não pisca',b&&!b.classList.contains('x1-repnf'),b&&b.className);
+ XNF.rt['Grizzly Bears']=[['teste','fingido']];
+ xMenu(zA,a.k,100,100);b=document.querySelector('#x1-menu button[data-op=rep]');
+ ok('carta com aviso: pisca vermelho',b&&b.classList.contains('x1-repnf')&&/x1rep/.test([...document.styleSheets].map(x=>{try{return [...x.cssRules].map(r=>r.cssText).join('')}catch(e){return ''}}).join('')),b&&b.className+' '+getComputedStyle(b).animationName);
+ b.click();const d=document.getElementById('x1-repc');
+ ok('abre caixa com foto e texto',!!d&&!!d.querySelector('img')&&!!d.querySelector('textarea')&&/fingido/.test(d.textContent),d?d.innerHTML.slice(0,200):'sem caixa');
+ let env=null;const e0=window.xRepEnvia;window.xRepEnvia=async o=>{env=o;return true;};
+ d.querySelector('[data-r=sim]').click();await new Promise(r=>setTimeout(r,300));
+ ok('vazio não envia',!!document.getElementById('x1-repc')&&!env,'');
+ d.querySelector('textarea').value='não voltou pra mão';d.querySelector('[data-r=sim]').click();await new Promise(r=>setTimeout(r,1500));
+ window.xRepEnvia=e0;delete XNF.rt['Grizzly Bears'];
+ ok('enviou com nome da carta',env&&/^\[Carta: Grizzly Bears · já marcada/.test(env.nota)&&/não voltou/.test(env.nota),env?env.nota:'nada enviado');
+ ok('caixa fechou',!document.getElementById('x1-repc'),'');
+ T.R.push('FIM');
+})().catch(e=>{T.R.push('FALHA exceção: '+e.message);T.R.push('FIM');});
