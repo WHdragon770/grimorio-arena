@@ -5787,12 +5787,14 @@ async function ctClique(e){const b=e.target.closest('button');if(!b)return;
 const PB={ult:{},q:'',idx:null,idxT:0,tm:null,cache:{},prf:{},sob:0};
 const PBV={priv:['🔒','Privado','Só você vê.'],link:['🔗','Só com link','Quem tiver o link vê e copia. Não aparece na busca.'],pub:['🌐','Público','Aparece na busca e no seu perfil. Qualquer um vê e copia.']};
 const pbV=d=>PBV[d&&d.vis]?d.vis:'priv';
+const pbTags=s=>[...new Set(String(s||'').split(/[,#\n]/).map(t=>t.trim().toLowerCase().replace(/\s+/g,' ').slice(0,24)).filter(Boolean))].slice(0,8);
+const pbPrimer=t=>t?h(t).split(/\n{2,}/).map(p=>{p=p.replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/\[\[([^\]\n]{1,80})\]\]/g,(m,n)=>`<button class="pb-pc" data-pbc="${n}">${n}</button>`);return /^##\s/.test(p)?`<h4>${p.replace(/^##\s*/,'').replace(/\n/g,' ')}</h4>`:`<p>${p.replace(/\n/g,'<br>')}</p>`;}).join(''):'';
 const pbLink=id=>location.origin+location.pathname+'#decks/ver/'+id;
 const pbCI=d=>[...new Set([d.cmd,d.cmd2].filter(Boolean).flatMap(n=>(bInfo(n).ci||'').split('')))].join('');
 function pbDB(){return new Promise(ok=>{if(CT.db)return ok(CT.db);let n=0;const t=setInterval(()=>{if(CT.db||++n>75){clearInterval(t);ok(CT.db);}},200);});}
 function pbDocDe(d){const x=JSON.parse(JSON.stringify(d));delete x.vis;
   return {dono:CT.u.uid,donoN:ctNome(CT.u),nome:d.nome||'Deck',nomeL:norm(d.nome||''),cmd:[d.cmd,d.cmd2].filter(Boolean).join(' + '),ci:pbCI(d),
-    lista:pbV(d)==='pub',vis:pbV(d),n:bTotal(d),dados:JSON.stringify(x),ts:d.t||Date.now()};}
+    lista:pbV(d)==='pub',vis:pbV(d),tags:Array.isArray(d.tags)?d.tags:[],n:bTotal(d),dados:JSON.stringify(x),ts:d.t||Date.now()};}
 const pbSig=d=>(d.t||0)+'|'+pbV(d)+'|'+ctNome(CT.u);
 async function pbPub(d){const r=CT.db.collection('decks_pub').doc(CT.u.uid+'_'+d.id);
   if(pbV(d)==='priv'){await r.delete();delete PB.ult[d.id];}else{await r.set(pbDocDe(d),{merge:true});PB.ult[d.id]=pbSig(d);}st.set('pbult_'+CT.u.uid,PB.ult);}
@@ -5808,15 +5810,20 @@ function pbAbre(){const d=bDeck();if(!d)return;const dl=bDlg('pb-dlg');dl.classL
   dl.innerHTML=`<button class="ct-x" data-pbx aria-label="Fechar">×</button><h2>Compartilhar “${h(d.nome)}”</h2>
     ${CT.u?`<div class="pb-ops" role="radiogroup">${Object.entries(PBV).map(([k,[ic,t,ds]])=>`<button role="radio" aria-checked="${k===v}" class="pb-op${k===v?' on':''}" data-pbvis="${k}"><span class="pb-ic">${ic}</span><span><b>${t}</b><small>${ds}</small></span></button>`).join('')}</div>
     ${v!=='priv'?`<div class="pb-lk"><input readonly value="${h(pbLink(id))}" aria-label="Link do deck"><button class="prim" data-pbcp>Copiar link</button></div>
-      <p class="nota">Quem abrir o link vê o deck e pode fazer uma cópia pra conta dele. O seu continua só seu: ninguém mexe nele.</p>`:'<p class="nota">Escolha <b>Só com link</b> ou <b>Público</b> pra ganhar um link de compartilhar.</p>'}
+      <p class="nota">Quem abrir o link vê o deck e pode fazer uma cópia pra conta dele. O seu continua só seu: ninguém mexe nele.</p>
+      <div class="pb-ed"><label>Tags <small>separadas por vírgula, até 8 (ex.: tokens, aristocratas, casual)</small><input id="pb-tags" maxlength="240" value="${h((d.tags||[]).join(', '))}"></label>
+      <label>Primer <small>como o deck joga. **negrito**, ## título, [[Nome da carta]] vira link</small><textarea id="pb-primer" rows="8" maxlength="4000">${h(d.primer||'')}</textarea></label>
+      <div class="linha"><button class="prim" data-pbsalva>Salvar tags e primer</button></div></div>`:'<p class="nota">Escolha <b>Só com link</b> ou <b>Público</b> pra ganhar um link de compartilhar.</p>'}
     <p class="ct-msg" role="status" id="pb-msg"></p>`
     :`<p class="nota">Pra compartilhar, o deck precisa estar na sua conta (senão ele só existe neste aparelho).</p><div class="linha"><button class="prim" data-ctabre>Entrar ou criar conta</button></div>`}`;
   if(!dl.open)dl.showModal();
   dl.onclick=async e=>{if(e.target===dl)return dl.close();const b=e.target.closest('button');if(!b)return;if(b.dataset.pbx!=null||b.dataset.ctabre!=null)return dl.close();
     if(b.dataset.pbcp!=null){const t=pbLink(CT.u.uid+'_'+d.id);try{await navigator.clipboard.writeText(t);bToast('Link copiado');}catch(er){dl.querySelector('.pb-lk input').select();}return;}
+    if(b.dataset.pbsalva!=null){const tg=pbTags($('#pb-tags').value),pr=$('#pb-primer').value.slice(0,4000).trim(),m=$('#pb-msg');bMexe(x=>{x.tags=tg;x.primer=pr;});$('#pb-tags').value=tg.join(', ');if(m){m.textContent='Salvando…';m.style.color='';}
+      try{await pbDB();await pbPub(bDeck());if(m){m.textContent='Salvo: tags e primer já aparecem no deck público.';m.style.color='var(--bom)';}}catch(er){if(m)m.textContent='Não salvou: '+((er&&er.code)||er);}return;}
     if(b.dataset.pbvis){const nv=b.dataset.pbvis;if(nv===pbV(d))return;bMexe(x=>{x.vis=nv;});pbAbre();const m=$('#pb-msg');if(m)m.textContent='Salvando…';
-      try{await pbDB();await pbPub(bDeck());if($('#pb-msg'))$('#pb-msg').textContent=nv==='priv'?'Agora só você vê.':'Pronto, o link já funciona.';pbSync();}
-      catch(er){if($('#pb-msg'))$('#pb-msg').textContent=er&&er.code==='permission-denied'?'O Firebase ainda não liberou decks públicos (falta publicar as regras novas).':'Não salvou: '+((er&&er.code)||er);}
+      try{await pbDB();await pbPub(bDeck());if($('#pb-msg')){$('#pb-msg').textContent=nv==='priv'?'Agora só você vê.':'Pronto, o link já funciona.';$('#pb-msg').style.color='var(--bom)';}pbSync();}
+      catch(er){if($('#pb-msg'))($('#pb-msg').style.color=''),$('#pb-msg').textContent=er&&er.code==='permission-denied'?'O Firebase ainda não liberou decks públicos (falta publicar as regras novas).':'Não salvou: '+((er&&er.code)||er);}
       pbBtn();}};}
 /* ---- rotas: #decks/ver/<id> (deck de alguém) e #decks/u/<uid> (perfil) ---- */
 function pbSec(){let s=$('#pb-ver');if(!s){s=document.createElement('div');s.id='pb-ver';s.className='tira';s.hidden=true;$('#b-editor').after(s);s.addEventListener('click',pbClique);}return s;}
@@ -5825,7 +5832,7 @@ function pbRota(){const p=location.hash.split('/'),s=pbSec();pbBusca0();
   BK.cur=null;$('#b-lista').hidden=true;$('#b-editor').hidden=true;s.hidden=false;const id=decodeURIComponent(p[2]);
   if(p[1]==='ver')pbVer(id);else pbPerfil(id);return true;}
 const pbTile=x=>{const art=x.cmd&&BK.info[x.cmd.split(' + ')[0]]&&BK.info[x.cmd.split(' + ')[0]].art;
-  return `<a class="b-tile" href="#decks/ver/${h(x.id)}"><span class="b-art"${art?` style="background-image:url(${h(art)})"`:''}></span><span class="b-tinfo"><b>${h(x.nome)}</b><small>${h(x.cmd||'sem comandante')}</small><span class="b-meta">${bPips((x.ci||'').split(''))}<span>${h(x.donoN||'')}${x.n?' · '+x.n+' cartas':''}${x.nl?' · ♥ '+x.nl:''}${x.nv?' · 👁 '+x.nv:''}</span></span></span></a>`;};
+  return `<a class="b-tile" href="#decks/ver/${h(x.id)}"><span class="b-art"${art?` style="background-image:url(${h(art)})"`:''}></span><span class="b-tinfo"><b>${h(x.nome)}</b><small>${h(x.cmd||'sem comandante')}</small>${(x.tags||[]).length?`<small class="pb-ttg">${x.tags.slice(0,3).map(t=>'#'+h(t)).join(' ')}</small>`:''}<span class="b-meta">${bPips((x.ci||'').split(''))}<span>${h(x.donoN||'')}${x.n?' · '+x.n+' cartas':''}${x.nl?' · ♥ '+x.nl:''}${x.nv?' · 👁 '+x.nv:''}</span></span></span></a>`;};
 const pbArtes=l=>bBusca(l.flatMap(x=>String(x.cmd||'').split(' + ')).filter(Boolean)).then(()=>$$('#pb-ver a.b-tile,#pb-res a.b-tile').forEach(el=>{const x=(PB.vis||[]).find(y=>'#decks/ver/'+y.id===el.getAttribute('href'));const n=x&&String(x.cmd||'').split(' + ')[0],a=n&&BK.info[n]&&BK.info[n].art,sp=el.querySelector('.b-art');if(a&&!sp.style.backgroundImage)sp.style.backgroundImage=`url(${a})`;}));
 /* curtidas: decks_pub/{id}/likes/{uid} + contador nl (regra só deixa ±1 junto com o doc do like); views: nv +1 por navegador */
 const pbFV=()=>firebase.firestore.FieldValue;
@@ -5867,9 +5874,9 @@ async function pbVer(id){const s=$('#pb-ver');let x=PB.cache[id];
   const ops=(k,l)=>l.map(([v2,t])=>`<button class="pb-op2${(x[k]||l[0][0])===v2?' on':''}" data-pbop="${k}:${v2}">${t}</button>`).join('');
   s.innerHTML=`<p class="nota"><a href="#decks">‹ Meus decks</a></p>
     <div class="pb-cab"${art?` style="--pbart:url(${h(art)})"`:''}><div><h2>${h(x.nome)}</h2>
-      <p class="pb-sub">${bPips((x.ci||'').split(''))} ${h(x.cmd||'sem comandante')} · de <a href="#decks/u/${h(x.dono)}">${h(x.donoN||'alguém')}</a> · ${x.n||q(its)} cartas · <span class="pb-tag" title="${h(v[2])}">${v[0]} ${v[1]}</span> · 👁 ${x.nv||0} visualizaç${(x.nv||0)===1?'ão':'ões'}</p></div>
+      <p class="pb-sub">${bPips((x.ci||'').split(''))} ${h(x.cmd||'sem comandante')} · de <a href="#decks/u/${h(x.dono)}">${h(x.donoN||'alguém')}</a> · ${x.n||q(its)} cartas · <span class="pb-tag" title="${h(v[2])}">${v[0]} ${v[1]}</span> · 👁 ${x.nv||0} visualizaç${(x.nv||0)===1?'ão':'ões'}</p>${(d.tags||[]).length?`<p class="pb-tags">${d.tags.map(t=>`<button class="pb-tg" data-pbtg="${h(t)}" title="Procurar decks com essa tag">#${h(t)}</button>`).join('')}</p>`:''}</div>
       <div class="linha"><button class="pb-like${x.lk?' on':''}" data-pblike aria-pressed="${!!x.lk}" title="${CT.u?(x.lk?'Descurtir':'Curtir'):'Entre pra curtir'}">${x.lk?'♥':'♡'} ${x.nl||0}</button><button class="prim" data-pbcopia>📥 Copiar pros meus decks</button><button data-pblink>🔗 Copiar link</button><button data-pbtxt>📋 Copiar lista</button>${meu?`<button data-pbedit>✏ Editar (é seu)</button>`:''}</div></div>
-    <p class="nota">${meu?'Esse deck é seu: aqui é como os outros veem.':'Só leitura: pra mexer, faça uma cópia sua.'}${x.ts?' · atualizado '+pbHa(x.ts):''}</p>
+    <p class="nota">${meu?'Esse deck é seu: aqui é como os outros veem.':'Só leitura: pra mexer, faça uma cópia sua.'}${x.ts?' · atualizado '+pbHa(x.ts):''}</p>${d.primer?`<details class="pb-primer" open><summary>📖 Primer</summary>${pbPrimer(d.primer)}</details>`:''}
     <div class="pb-stats"><div class="b-curva" title="Curva de mana (sem terrenos)">${curva.map((v2,k)=>`<span><i style="height:${Math.round(v2/mx*100)}%"></i><em>${v2||''}</em><small>${k===7?'7+':k}</small></span>`).join('')}</div>
       <div class="pb-cores"><b>Símbolos de mana</b><div class="pb-barra">${simE.map(([k,n])=>`<i style="flex:${n};background:${PBCOR[k]}" title="${BCORN[k]}: ${n}"></i>`).join('')||'<i style="flex:1;background:var(--linha)"></i>'}</div>
         <small>${simE.map(([k,n])=>`${bPips([k])} ${Math.round(n/tsim*100)}%`).join(' ')||'Incolor'}</small><small>Custo médio ${mv.toFixed(2).replace('.',',')} · ${q(its)-q(nl)} terrenos</small></div></div>
@@ -5942,6 +5949,7 @@ async function pbComenta(x){const t=$('#pb-ctx'),txt=((t&&t.value)||'').trim().s
   try{const r=await CT.db.collection('decks_pub').doc(x.id).collection('coments').add(c);t.value='';(x.cs=x.cs||[]).unshift({id:r.id,...c});pbComR(x);}catch(e){bToast(e&&e.code==='permission-denied'?'Comentários ainda não liberados no servidor':'Não deu pra comentar');}}
 async function pbComDel(x,cid){if(!confirm('Apagar este comentário?'))return;try{await CT.db.collection('decks_pub').doc(x.id).collection('coments').doc(cid).delete();x.cs=(x.cs||[]).filter(c=>c.id!==cid);pbComR(x);}catch(e){bToast('Não deu pra apagar');}}
 async function pbClique(e){const b=e.target.closest('button');if(!b)return;const id=decodeURIComponent(location.hash.split('/')[2]||''),x=PB.cache[id];
+  if(b.dataset.pbtg){const tg=b.dataset.pbtg;location.hash='#decks';setTimeout(()=>{const q=$('#pb-q');if(q){q.value='#'+tg;pbBusca();q.scrollIntoView({block:'center'});}},150);return;}
   if(b.dataset.pbc){if(typeof abreFicha==='function')abreFicha(b.dataset.pbc);return;}if(b.dataset.pbpf!=null)return pbPfEdita();if(b.dataset.pbseg!=null)return pbSegue(PB.pf&&PB.pf.uid);if(b.dataset.pbplk!=null){const t=location.origin+location.pathname+'#decks/u/'+encodeURIComponent(PB.pf?PB.pf.uid:id);try{await navigator.clipboard.writeText(t);bToast('Link do perfil copiado');}catch(er){bToast(t);}return;}if(!x)return;
   if(b.dataset.pblike!=null)return pbCurte(x);if(b.dataset.pbmao!=null)return pbMao(x);if(b.dataset.pbcom!=null)return pbComenta(x);if(b.dataset.pbcdel)return pbComDel(x,b.dataset.pbcdel);
   if(b.dataset.pbop){const [k,v2]=b.dataset.pbop.split(':');x[k]=v2;return pbVer(id);}
@@ -5957,7 +5965,7 @@ function pbBusca0(){if($('#pb-busca')||!$('#b-meus'))return;const w=document.cre
   ($('#b-pubs-box')||$('#b-meus')).after(w);$('#pb-q').addEventListener('input',()=>{clearTimeout(PB.tm);PB.tm=setTimeout(pbBusca,300);});$('#pb-carta').addEventListener('input',()=>{clearTimeout(PB.tm);PB.tm=setTimeout(pbBusca,300);});$('#pb-ord').onchange=pbBusca;
   w.querySelector('.pb-filt').addEventListener('click',e=>{const b=e.target.closest('[data-pbcor]');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.classList.toggle('on',on);pbBusca();});$('#pb-q').addEventListener('focus',()=>{if(!PB.idx)pbBusca();},{once:true});
   if(document.body.dataset.aba==='decks')setTimeout(pbBusca,50);}
-async function pbBusca(){const el=$('#pb-res');if(!el)return;const q=norm(($('#pb-q')||{}).value||'').trim();
+async function pbBusca(){const el=$('#pb-res');if(!el)return;const q0=(($('#pb-q')||{}).value||'').trim(),tgm=q0[0]==='#',q=norm(tgm?q0.slice(1):q0);
   if(!PB.idx||Date.now()-PB.idxT>60000){if(!PB.idx)el.innerHTML='<p class="nota">Carregando…</p>';const db=await pbDB();if(!db){el.innerHTML='<p class="nota">Sem conexão com o servidor.</p>';return;}
     try{const [u,d]=await Promise.all([db.collection('perfis').limit(500).get(),db.collection('decks_pub').where('lista','==',true).limit(500).get()]);
       PB.idx={u:u.docs.map(z=>Object.assign({uid:z.id},z.data())),d:d.docs.map(z=>Object.assign({id:z.id},z.data())).sort((a,b)=>(b.ts||0)-(a.ts||0))};PB.idxT=Date.now();}
@@ -5965,9 +5973,9 @@ async function pbBusca(){const el=$('#pb-res');if(!el)return;const q=norm(($('#p
   const tem=(...a)=>a.some(s=>norm(s||'').includes(q));
   const cs=$$('.pb-filt [data-pbcor].on').map(b=>b.dataset.pbcor),ca=norm(($('#pb-carta')||{}).value||'').trim(),ord=($('#pb-ord')||{}).value||'ts',fil=!!(q||cs.length||ca||ord!=='ts');
   const cartas=d=>{if(!d._cs){let c=[];try{const j=JSON.parse(d.dados||'{}');c=(j.c||[]).map(y=>y[0]).concat([j.cmd,j.cmd2]);}catch(e){}d._cs=c.filter(Boolean).map(n=>norm(n));}return d._cs;};
-  let dl=PB.idx.d.filter(d=>(!q||tem(d.nome,d.cmd,d.donoN))&&cs.every(k=>(d.ci||'').includes(k))&&(!ca||cartas(d).some(n=>n.includes(ca))));
+  let dl=PB.idx.d.filter(d=>(!q||(tgm?(d.tags||[]).some(t=>norm(t).includes(q)):tem(d.nome,d.cmd,d.donoN,(d.tags||[]).join(' '))))&&cs.every(k=>(d.ci||'').includes(k))&&(!ca||cartas(d).some(n=>n.includes(ca))));
   if(ord!=='ts')dl=dl.slice().sort((a,b)=>(b[ord]||0)-(a[ord]||0)||(b.ts||0)-(a.ts||0));
-  const us=q?PB.idx.u.filter(u=>tem(u.nome)).slice(0,12):[],ds=dl.slice(0,fil?36:12);
+  const us=q&&!tgm?PB.idx.u.filter(u=>tem(u.nome)).slice(0,12):[],ds=dl.slice(0,fil?36:12);
   const sg=fil?new Set():await pbSg(),fd=PB.idx.d.filter(d=>sg.has(d.dono)).slice(0,8);PB.vis=ds.concat(fd);
   el.innerHTML=(us.length?`<div class="pb-us">${us.map(u=>`<a class="pb-u" href="#decks/u/${h(u.uid)}"><span class="ct-ini g">${h((u.nome||'?')[0]).toUpperCase()}</span>${h(u.nome)}<small>${u.n||0} deck${u.n===1?'':'s'}</small></a>`).join('')}</div>`:'')
     +(fd.length?`<p class="nota">De quem você segue</p><div class="b-tiles">${fd.map(pbTile).join('')}</div>`:(!q&&sg.size?'<p class="nota">Quem você segue ainda não publicou deck.</p>':''))
@@ -6008,6 +6016,11 @@ async function pbBusca(){const el=$('#pb-res');if(!el)return;const q=norm(($('#p
 .pb-perfil{display:flex;align-items:center;gap:16px;margin:10px 0 22px}.pb-perfil .ct-ini{width:56px;height:56px;font-size:26px}.pb-perfil h2{margin:0}
 .pb-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;padding:28px 24px 20px;margin:8px 0 12px;border-radius:14px;border:1px solid var(--linha);
   background:linear-gradient(90deg,var(--sup) 35%,transparent),var(--pbart,none) right 20%/60% auto no-repeat,var(--sup)}
+.pb-tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.pb-tg{padding:3px 10px;border-radius:999px;border:1px solid var(--linha);background:var(--sup);color:var(--ouro);font:inherit;font-size:.85em;cursor:pointer}.pb-tg:hover{background:var(--hover)}
+.pb-ttg{color:var(--ouro)!important;opacity:.85}
+.pb-primer{margin:14px 0 22px;padding:14px 20px;border-radius:12px;border:1px solid var(--linha);background:var(--sup);line-height:1.6}.pb-primer summary{cursor:pointer;font-weight:700;margin-bottom:6px}.pb-primer h4{margin:16px 0 4px;color:var(--ouro)}.pb-primer p{margin:8px 0}
+.pb-pc{padding:0;border:0;background:none;color:var(--ouro);font:inherit;text-decoration:underline dotted;cursor:pointer}
+.pb-ed{display:grid;gap:12px;margin:16px 0 4px}.pb-ed label{display:grid;gap:6px;font-weight:600}.pb-ed small{font-weight:400;color:var(--fraco)}.pb-ed input,.pb-ed textarea{width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px solid var(--linha);background:var(--fundo,var(--sup));color:var(--tinta);font:inherit;resize:vertical}
 .pb-cab h2{margin:0 0 6px}.pb-sub{margin:0;color:var(--fraco)}.pb-sub a{color:var(--ouro)}.pb-tag{white-space:nowrap}
 .pb-cartas{columns:260px;column-gap:28px}.pb-cartas .b-grupo{break-inside:avoid;margin-bottom:16px}.pb-cartas .b-linha{display:flex;gap:8px;align-items:center}.pb-cartas .b-n{flex:1;text-align:left}
 .pb-dlg{max-width:520px}.pb-ops{display:grid;gap:10px;margin:14px 0}.pb-op{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border-radius:10px;border:1px solid var(--linha);background:var(--sup)}
