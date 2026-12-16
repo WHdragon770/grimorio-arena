@@ -13,4 +13,6 @@ r("function xMorre(c){","function xManutCem(){const e=X.eu;for(const c of e.cem.
 # X150c: cópia Forge com NonLegendary (Irenicus's Vile Duplication)
 r("return put({op:'copiaP',al:al||'',n,kws,eot,","return put({op:'copiaP',al:al||'',n,kws,nleg:d.NonLegendary?1:0,eot,")
 r("if(s.kws.length)q.kt=[...s.kws];","if(s.kws.length)q.kt=[...s.kws];if(s.nleg)q.nLeg=1;")
+# X150d: regra da lendária ignora cópia marcada não lendária (nLeg)
+r("for(const c of e.campo){if(c.fd)continue;const i=xInfo(c);if(!/\\bLegendary\\b/","for(const c of e.campo){if(c.fd||c.nLeg)continue;const i=xInfo(c);if(!/\\bLegendary\\b/")
 p.write_text(s)
