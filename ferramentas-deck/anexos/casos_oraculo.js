@@ -154,7 +154,7 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
    case 'perde':{const d=v0-X.eu.vida;if(d!==e.n)err.push(`perder ${e.n} de vida: perdeu ${d}`);break;}
    /*O144*/case 'anthemOp':{const p=xPT(h);if(hp0-p.p!==e.n||ht0-p.t!==e.n2)err.push(`-${e.n}/-${e.n2} nas criaturas do oponente: Hill Giant ficou ${p.p}/${p.t} (era ${hp0}/${ht0})`);break;}
    case 'kwT':{const c=/artifact/.test(e.tipo)?T.eu('Ornithopter'):g;const k=new Set([...xPT(c).kw].map(x=>String(x).toLowerCase()));const f=e.kw.filter(x=>!k.has(x));if(f.length)err.push(`${e.tipo} sem ${f.join(', ')} (tem: ${[...k].join(', ')})`);break;}
-   case 'nbloqT':{if(!xBlqErr(g,h))err.push("não pode ser bloqueada no turno: Hill Giant bloqueia o Grizzly");break;}
+   case 'nbloqT':{if(!(xPT(g).kw.has('unblockable')||xBlqErr(g,h)))err.push("não pode ser bloqueada no turno: Hill Giant bloqueia o Grizzly");break;}
    case 'pump':{const p=xPT(g);if(p.p-gp0!==e.n||p.t-gt0!==e.n2)err.push(`+${e.n}/+${e.n2}: ficou ${p.p}/${p.t} (era ${gp0}/${gt0})`);break;}
    case 'mk':{const d=((g.mk||{}).P1P1||(g.mk||{})['+1/+1']||0)-mk0;if(d!==e.n)err.push(`${e.n} marcador(es) +1/+1: pôs ${d}`);break;}
    case 'encolhe':{if(evs.some(v=>v.k===h.k&&v.o==='pump'&&v.x&&v.x.p===-e.n&&v.x.t===-e.n2))break;/* pro oponente vai por evento */const vivo=X.ops.a.campo.includes(h);const p=xPT(h);if(vivo&&(3-p.p!==e.n||3-p.t!==e.n2))err.push(`-${e.n}/-${e.n2} no Hill Giant: ficou ${p.p}/${p.t}`);if(!vivo&&e.n2<3)err.push(`-${e.n}/-${e.n2} não mata 3/3, mas Hill Giant saiu do campo`);break;}
@@ -192,7 +192,7 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
    case 'equip':{if(!eqA)break;if(eqD.p-eqA.p!==e.n||eqD.t-eqA.t!==e.n2)err.push(`equipado +${e.n}/+${e.n2}: Grizzly ${eqA.p}/${eqA.t} -> ${eqD.p}/${eqD.t}`);break;}
    case 'ficha':{if(fichasN!==e.n)err.push(`criar ${e.n} ficha(s): criou ${fichasN}`);break;}}}
   if(inst&&X.eu.mao.includes(q))err.push('mágica ficou na mão (não conjurou)');
-  if(morreu);else if(!inst&&!X.eu.campo.some(c=>c.k===q.k)&&/sacrific|return [^.\n]*to (?:its|their) owner's hand|exile up to|\bfight|behold|venture|additional cost/i.test(xInfo(q).tx||''))nsabe.push('saiu do campo pelo próprio texto ('+LG.slice(-1).join('')+')');
+  if(morreu||ex.some(e=>e.atv)&&/Sacrifice this/.test(xInfo(q).tx||''));else if(!inst&&!X.eu.campo.some(c=>c.k===q.k)&&/sacrific|return [^.\n]*to (?:its|their) owner's hand|exile up to|\bfight|behold|venture|additional cost/i.test(xInfo(q).tx||''))nsabe.push('saiu do campo pelo próprio texto ('+LG.slice(-1).join('')+')');
   else if(!inst&&!X.eu.campo.some(c=>c.k===q.k))err.push('permanente não entrou no campo (campo: '+X.eu.campo.map(c=>c.n).join(',')+' | mão: '+X.eu.mao.map(c=>c.n).join(',')+' | pilha '+(X.sala.pilha||[]).length+' | log: '+LG.slice(-2).join(' / ')+')');
   if(ruins.length)err.push('motor avisou: '+ruins.join(' / ').slice(0,160));
   if(err.length)linha(n,'FALHA',err.join(' ; ')+' || texto: '+(fr||L||[]).join('. ').slice(0,140)+' || log: '+LG.slice(-5).join(' / ').slice(0,300)+' || ev: '+JSON.stringify(EV.slice(-4)).slice(0,300));

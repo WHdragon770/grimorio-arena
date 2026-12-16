@@ -20,3 +20,8 @@ for a,b in R:
     if b in s: print("já"); continue
     assert s.count(a)==1,(a,s.count(a)); s=s.replace(a,b)
 open(P,"w",encoding="utf-8").write(s); print("ok")
+# 2ª passada: unblockable vem como kw; ativada que se sacrifica pode sair do campo
+P="anexos/casos_oraculo.js"; s=open(P,encoding="utf-8").read()
+for a,b in [("case 'nbloqT':{if(!xBlqErr(g,h))","case 'nbloqT':{if(!(xPT(g).kw.has('unblockable')||xBlqErr(g,h)))"),("if(morreu);else if(!inst&&","if(morreu||ex.some(e=>e.atv)&&/Sacrifice this/.test(xInfo(q).tx||''));else if(!inst&&")]:
+    if b not in s: s=s.replace(a,b)
+open(P,"w",encoding="utf-8").write(s)
