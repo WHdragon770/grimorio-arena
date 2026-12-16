@@ -3413,7 +3413,11 @@ const ligaURL=n=>'https://www.ligamagic.com.br/?view=cards/card&card='+encodeURI
 let _sq=Promise.resolve(),_sUlt=0;
 function scryFetch(u,o){const p=_sq.then(async()=>{for(let k=0;k<3;k++){const w=_sUlt+550-Date.now();if(w>0)await new Promise(z=>setTimeout(z,w));_sUlt=Date.now();
   const r=await fetch(u,o);if(r.status!==429)return r;await new Promise(z=>setTimeout(z,2500*(k+1)));}return fetch(u,o);});_sq=p.catch(()=>{});return p;}
-const GC=new Set(['Drannith Magistrate','Enlightened Tutor','Humility',"Serra's Sanctum",'Smothering Tithe',"Teferi's Protection",'Consecrated Sphinx','Cyclonic Rift','Expropriate','Force of Will','Fierce Guardianship','Gifts Ungiven','Intuition','Jin-Gitaxias, Core Augur','Mystical Tutor','Narset, Parter of Veils','Rhystic Study','Sway of the Stars',"Thassa's Oracle",'Urza, Lord High Artificer','Ad Nauseam',"Bolas's Citadel",'Demonic Tutor','Imperial Seal','Opposition Agent','Tergrid, God of Fright','Vampiric Tutor','Orcish Bowmasters','Necropotence','Gamble',"Jeska's Will",'Underworld Breach','Crop Rotation','Food Chain',"Gaea's Cradle",'Natural Order','Seedborn Muse','Survival of the Fittest','Vorinclex, Voice of Hunger','Worldly Tutor','Aura Shards','Coalition Victory','Grand Arbiter Augustin IV','Kinnan, Bonder Prodigy',"Yuriko, the Tiger's Shadow",'Notion Thief','Winota, Joiner of Forces','Ancient Tomb','Chrome Mox','Field of the Dead','Glacial Chasm','Grim Monolith',"Lion's Eye Diamond",'Mana Vault',"Mishra's Workshop",'Mox Diamond','Panoptic Mirror','The One Ring','The Tabernacle at Pendrell Vale','Biorhythm','Braids, Cabal Minion','Mind Twist','Trouble in Pairs','Farewell']);
+/* Game Changers oficiais, Commander Brackets 14/12/2026 (59): categoria dis/tut/rec/fm(fast mana permanente)/cmb */
+const GCCAT={"Aura Shards": "dis", "Braids, Cabal Minion": "dis", "Cyclonic Rift": "dis", "Drannith Magistrate": "dis", "Farewell": "dis", "Fierce Guardianship": "dis", "Force of Will": "dis", "Glacial Chasm": "dis", "Grand Arbiter Augustin IV": "dis", "Humility": "dis", "Narset, Parter of Veils": "dis", "Notion Thief": "dis", "Opposition Agent": "dis", "Orcish Bowmasters": "dis", "Teferi's Protection": "dis", "Tergrid, God of Fright": "dis", "The Tabernacle at Pendrell Vale": "dis", "Crop Rotation": "tut", "Demonic Consultation": "tut", "Demonic Tutor": "tut", "Enlightened Tutor": "tut", "Entomb": "tut", "Gamble": "tut", "Gifts Ungiven": "tut", "Imperial Seal": "tut", "Intuition": "tut", "Mystical Tutor": "tut", "Natural Order": "tut", "Survival of the Fittest": "tut", "Tainted Pact": "tut", "Vampiric Tutor": "tut", "Worldly Tutor": "tut", "Bolas's Citadel": "rec", "Field of the Dead": "rec", "Griselbrand": "rec", "Jeska's Will": "rec", "Mana Drain": "rec", "Necropotence": "rec", "Rhystic Study": "rec", "Seedborn Muse": "rec", "Smothering Tithe": "rec", "Sylvan Primordial": "rec", "The One Ring": "rec", "Ancient Tomb": "fm", "Chrome Mox": "fm", "Gaea's Cradle": "fm", "Gemstone Caverns": "fm", "Grim Monolith": "fm", "Lion's Eye Diamond": "fm", "Mana Vault": "fm", "Mishra's Workshop": "fm", "Mox Amber": "fm", "Mox Diamond": "fm", "Mox Opal": "fm", "Serra's Sanctum": "fm", "Ad Nauseam": "cmb", "Displacer Kitten": "cmb", "Thassa's Oracle": "cmb", "Underworld Breach": "cmb"};
+const GC=new Set(Object.keys(GCCAT));
+const MLD=new Set(["Acid Rain", "Apocalypse", "Armageddon", "Back to Basics", "Bend or Break", "Blood Moon", "Boil", "Boiling Seas", "Burning of Xinye", "Cataclysm", "Catastrophe", "Contamination", "Death Cloud", "Decree of Annihilation", "Destructive Force", "Devastation", "Epicenter", "Fall of the Thran", "Flashfires", "Global Ruin", "Hall of Gemstone", "Hokori, Dust Drinker", "Impending Disaster", "Infernal Darkness", "Jokulhaups", "Keldon Firebombers", "Magus of the Moon", "Mana Breach", "Myojin of Infinite Rage", "Numot, the Devastator", "Obliterate", "Ravages of War", "Rising Waters", "Ritual of Subdual", "Ruination", "Static Orb", "Sunder", "Tangle Wire", "Thoughts of Ruin", "Tsunami", "Wildfire", "Winter Orb", "Worldfire"]);
+
 
 let DB=null,IX=new Map(),ALIAS=new Map(),NX=new Map(),PT=new Map(),DECKS=[],OPD=new Map();
 let EU=null; /* meu deck montado */
@@ -3509,8 +3513,31 @@ function perfil(D){
   const combos=COMBOS.filter(c=>c.every(n=>nomes.has(norm(n))));
   let arq='Midrange';
   if(combos.length)arq='Combo';else if(rem+wip+ctr>=14)arq='Controle';else if(cri>=30&&mv/Math.max(1,nl)<3.3)arq='Aggro';
-  let br=2;if(gc>=1)br=3;if(gc>=4||combos.length&&gc>=2)br=4;if(gc>=8)br=5;
-  return{rem,wip,cri,ramp,dr,tut,ctr,gc,mvm:nl?mv/nl:0,usd,terr,combos,arq,br};
+  const B=brackets(D,all,combos);
+  return{rem,wip,cri,ramp,dr,tut,ctr,gc,mvm:nl?mv/nl:0,usd,terr,combos,arq,br:B.br,brNome:B.nome,brWhy:B.why,gcL:B.gcL,fmL:B.fmL};
+}
+/* Commander Brackets (Wizards, 14/12/2026): 1 Exhibition, 2 Battlecruiser, 3 Clash, 4 High-Power, 5 Unlimited.
+   Regra: o deck vai pro menor bracket cujas restrições ele não quebra. B1 x B2 é intenção (tema), não dá pra medir. */
+const BR_NOME=['','Exhibition','Battlecruiser','Clash','High-Power','Unlimited'];
+function brackets(D,all,combos){
+  const gcL=[],fmL=[],mldL=[],xtL=[];
+  for(const i of all){const m=D.M[i],n=GC.has(m.nome)?m.nome:GC.has(m.frente)?m.frente:null;
+    if(n){gcL.push(n);if(GCCAT[n]==='fm')fmL.push(n);}
+    if(MLD.has(m.nome)||MLD.has(m.frente)||/destroy all lands|each player sacrifices (all|that many|\w+) lands|lands don't untap/i.test(m.txt||''))mldL.push(m.nome);
+    if(/\btakes? an extra turn|extra turns? after this one/i.test(m.txt||'')&&!/target opponent takes an extra turn/i.test(m.txt||''))xtL.push(m.nome);}
+  const why=[];let br=2;const s=(n,l)=>`${n}: ${l.join(', ')}`;
+  if(mldL.length){br=5;why.push(s('destruição de terrenos em massa (só no 5)',mldL));}
+  if(gcL.length>6){br=5;why.push(`${gcL.length} game changers (o 4 aceita até 6)`);}
+  if(fmL.length>3){br=5;why.push(s(`${fmL.length} game changers de fast mana (o 4 aceita até 3)`,fmL));}
+  if(br<5){
+    if(gcL.length>3){br=4;why.push(s(`${gcL.length} game changers (o 3 aceita até 3)`,gcL));}
+    if(fmL.length){br=4;why.push(s('fast mana game changer (proibido até o 3)',fmL));}
+    if(combos.length){br=4;why.push('combo de 2 cartas (proibido até o 3): '+combos.map(c=>c.join(' + ')).join('; '));}
+    if(xtL.length>1){br=4;why.push(s(`${xtL.length} cartas de turno extra (até o 3, no máximo 1)`,xtL));}
+  }
+  if(br===2&&gcL.length){br=3;why.push(s(`${gcL.length} game changer${gcL.length>1?'s':''} (o 2 não aceita nenhum)`,gcL));}
+  if(br===2)why.push('sem game changer, sem combo de 2 cartas, sem terreno em massa e no máximo 1 turno extra. Se o deck for temático / "regra do legal", pode ser 1 (Exhibition)');
+  return{br,nome:BR_NOME[br],why,gcL,fmL};
 }
 function opDe(id){if(OPD.has(id))return OPD.get(id);const x=DECKS.find(d=>d.id===id);if(!x)return null;
   const D=montaTxt(x.lista,x.cmd||null);D.nome=x.nome;D.id=id;D.pf=perfil(D);OPD.set(id,D);return D;}
@@ -3642,7 +3669,7 @@ function pintaDeck(){
   const D=EU;if(!D){$('#d-sub').textContent='Carregue um deck na lateral.';return;}
   const pf=D.pf,M=D.M;if(typeof bFaixa==='function')bFaixa({c:Object.entries(qtdEU(D))});
   $('#d-titulo').textContent=D.cmd?cmdNome(D):'Seu deck';
-  $('#d-sub').innerHTML=`${pips(corDeck(D))} ${h(pf.arq)} · bracket estimado ${pf.br} · ${pf.gc} game changer${pf.gc===1?'':'s'}${pf.combos.length?' · combo: '+h(pf.combos.map(c=>c.join(' + ')).join('; ')):''}`;
+  $('#d-sub').innerHTML=`${pips(corDeck(D))} ${h(pf.arq)} · bracket ${pf.br} (${pf.brNome}) · ${pf.gc} game changer${pf.gc===1?'':'s'}${pf.combos.length?' · combo: '+h(pf.combos.map(c=>c.join(' + ')).join('; ')):''}<br><span class="fraca">Por quê: ${h(pf.brWhy.join(' · '))}</span>`;
   $('#d-kpis').innerHTML=[
     (()=>{const P=precoEU(D);return ['Preço do deck',brl(P.s*COTA),`${P.lo<P.hi?`mais baratas ${brl(P.lo*COTA)} · mais caras ${brl(P.hi*COTA)}`:`US$ ${P.s.toFixed(0)} · dólar a ${f1(DOLAR)}`}<br>${PBASE==='liga'?'estimado pela Liga · <a href="#" data-pbase="scry">ver no Scryfall</a>':'Scryfall em reais · <a href="#" data-pbase="liga">ver estimado da Liga</a>'}`];})(),
     ['Terrenos',pf.terr,`${pf.ramp} de ramp/pedra`],
