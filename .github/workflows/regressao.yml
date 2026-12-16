@@ -1,0 +1,16 @@
+name: regressao
+# Regressão do Grimório na nuvem, 6 partes em paralelo (mesma coisa do testa_tudo.sh, sem pesar o PC).
+# Roda em push na branch "teste" ou na mão: gh workflow run regressao --ref <branch>
+on:
+  push: {branches: [teste]}
+  workflow_dispatch:
+jobs:
+  parte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: {fail-fast: false, matrix: {k: [0,1,2,3,4,5]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: ./ferramentas-deck/anexos/testa_parte.sh ${{ matrix.k }} 6
