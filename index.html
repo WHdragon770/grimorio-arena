@@ -9487,7 +9487,7 @@ async function xManaEsc(q,esc,nm){const e=X.eu;let y=esc[0];if(!XBOT){const v=aw
   e.pool[y]=(e.pool[y]||0)+q;xLog(`${nm}: +${('{'+y+'}').repeat(q)} na reserva de mana`);xTudo();}
 function xVigia(n,nm){if(XBOT){const e=X.eu;for(const c of e.bib.slice(0,n))if(xInfo(c).land&&e.campo.filter(q=>xInfo(q).land).length>=6){e.bib.splice(e.bib.indexOf(c),1);e.cem.push(c);xLog(`vigiar: ${c.n} foi pro cemitério`);}xTudo();return;}
   xLista('bib',`Vigiar ${n} (${nm}): deixe no topo ou mande pro cemitério`,n);}
-async function xDescarta(n,nm,qq){const e=X.eu;if(qq&&XBOT)return 0;n=Math.min(n,e.mao.length);if(!n)return;let ks;if(n>=e.mao.length&&!qq)ks=e.mao.map(c=>c.k);else 
+async function xDescarta(n,nm,qq){const e=X.eu;if(qq&&XBOT){n=e.mao.filter(c=>xInfo(c).land).length;qq=0;if(!n)return 0;}n=Math.min(n,e.mao.length);if(!n)return;let ks;if(n>=e.mao.length&&!qq)ks=e.mao.map(c=>c.k);else 
   if(XBOT)ks=e.mao.slice().sort((a,b)=>(xInfo(b).land?1:0)-(xInfo(a).land?1:0)||xMVc(b)-xMVc(a)).slice(0,n).map(c=>c.k);
   else{ks=null;while(!ks)ks=await xMarca(qq?`${nm}: descarte quantas quiser`:`${nm}: descarte ${n} carta${n>1?'s':''}`,e.mao.map(c=>({k:c.k,c:c,rot:c.n})),qq?0:n,n);}
   xDescarta.ult=[];for(const k of ks){const ix=e.mao.findIndex(c=>c.k===k);if(ix<0)continue;const c=e.mao.splice(ix,1)[0];e.cem.push(c);xDescarta.ult.push(c);xLog(`descartou ${c.n} (${nm})`);}
