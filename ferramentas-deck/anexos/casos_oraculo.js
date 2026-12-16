@@ -189,7 +189,7 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
   if(morreu);else if(!inst&&!X.eu.campo.some(c=>c.k===q.k)&&/sacrific|return [^.\n]*to (?:its|their) owner's hand|exile up to|\bfight|behold|venture|additional cost/i.test(xInfo(q).tx||''))nsabe.push('saiu do campo pelo próprio texto ('+LG.slice(-1).join('')+')');
   else if(!inst&&!X.eu.campo.some(c=>c.k===q.k))err.push('permanente não entrou no campo (campo: '+X.eu.campo.map(c=>c.n).join(',')+' | mão: '+X.eu.mao.map(c=>c.n).join(',')+' | pilha '+(X.sala.pilha||[]).length+' | log: '+LG.slice(-2).join(' / ')+')');
   if(ruins.length)err.push('motor avisou: '+ruins.join(' / ').slice(0,160));
-  if(err.length)linha(n,'FALHA',err.join(' ; ')+' || texto: '+(fr||L||[]).join('. ').slice(0,140));
+  if(err.length)linha(n,'FALHA',err.join(' ; ')+' || texto: '+(fr||L||[]).join('. ').slice(0,140)+' || log: '+LG.slice(-5).join(' / ').slice(0,300)+' || ev: '+JSON.stringify(EV.slice(-4)).slice(0,300));
   else if(!ex.length)linha(n,'MANUAL','entrou sem aviso; não sei conferir: '+nsabe.join('. ').slice(0,120));
   else linha(n,nsabe.length?'PARCIAL':'OK',nsabe.length?'não conferido: '+nsabe.join('. ').slice(0,120):ex.map(e=>e.t+(e.n!=null?' '+e.n:'')).join(', '));
  }catch(e){linha(n,'FALHA','erro no teste: '+e.message+' '+String(e.stack).split('\n')[1]);}}
