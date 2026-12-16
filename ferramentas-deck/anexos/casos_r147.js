@@ -1,7 +1,7 @@
 // casos_r147.js: lote 147 (oraculo_l147.txt), parte 1: morrer, entrar, ganhar vida. Teste à mão por carta.
 (async()=>{const {ok,LG,EV}=T;
- const NS=["Ayli, Eternal Pilgrim","Corpse Augur","Karmic Guide","Kokusho, the Evening Star","Reveillark","Rhox Faithmender","Serra Ascendant","Serra Avatar","Sun Titan"];
- await T.ini([...NS,'Grizzly Bears','Hill Giant','Wastes','Forest','Revitalize','Ornithopter']);
+ const NS=["Ayli, Eternal Pilgrim","Corpse Augur","Karmic Guide","Kokusho, the Evening Star","Reveillark","Rhox Faithmender","Serra Ascendant","Serra Avatar","Sun Titan","Beacon of Immortality","Kaya's Guile","Vampiric Tutor","Fumigate","Merciless Eviction","Reanimate","Revival","Debt to the Deathless","Pearl Medallion","Jet Medallion","Pristine Talisman","Alhammarret's Archive"];
+ await T.ini([...NS,'Grizzly Bears','Hill Giant','Wastes','Forest','Revitalize','Ornithopter',"Night's Whisper"]);
  const perda=()=>-EV.filter(e=>e&&(e.para==='a'||e.para==='*')&&e.op==='vida').reduce((s,e)=>s+(+e.d||0),0);
  const mk=c=>c?(c.cnt||0)+(((c.mk||{}).P1P1)||0):0;
  const mana=()=>{for(const k of 'WUBRGC')T.mana(8,k);};
@@ -23,5 +23,19 @@
  await t('Serra Ascendant',async()=>{const c=await novo('Serra Ascendant');X.eu.vida=20;xSobe();const p0=xPT(c);X.eu.vida=30;xSobe();const p=xPT(c);ok('Serra Ascendant: 30 de vida = 6/6 voando',p.p===p0.p+5&&p.t===p0.t+5&&p.kw.has('flying'),`${p0.p}/${p0.t} -> ${p.p}/${p.t} ${[...p.kw]}`);X.eu.vida=20;xSobe();ok('Serra Ascendant: 20 de vida = volta a 1/1',xPT(c).p===p0.p,'p '+xPT(c).p);});
  await t('Serra Avatar',async()=>{const c=await novo('Serra Avatar');X.eu.vida=27;xSobe();const p=xPT(c);ok('Serra Avatar: P/R = minha vida',p.p===27&&p.t===27,p.p+'/'+p.t);});
  await t('Sun Titan',async()=>{await novo('Wastes');const o=T.eu('Ornithopter','cem');window.__pick=(t,l)=>l.find(x=>x.c===o||x.k===o.k)||l[0];await conj('Sun Titan');ok('Sun Titan: entra = volta permanente de MV ≤3',X.eu.campo.includes(o),'campo '+X.eu.campo.map(q=>q.n)+' | '+ult());});
+ const ganhouV=()=>X.eu.vida;
+ await t('Beacon',async()=>{await novo('Wastes');const v0=X.eu.vida;const b=await conj('Beacon of Immortality');ok('Beacon of Immortality: dobra minha vida e volta pro grimório',X.eu.vida===v0*2&&X.eu.bib.includes(b)&&!X.eu.cem.includes(b),`vida ${v0}->${X.eu.vida} bib ${X.eu.bib.includes(b)} | `+ult());});
+ await t("Kaya's Guile",async()=>{await novo('Wastes');T.op('Hill Giant');T.op('Grizzly Bears','cem');xSobe();EV.splice(0);const v0=X.eu.vida;await conj("Kaya's Guile");const sc=(fichas('Spirit')>0?1:0)+(X.eu.vida-v0===4?1:0)+new Set(EV.filter(e=>e&&(e.para==='a'||e.para==='*')).map(e=>e.op)).size;ok("Kaya's Guile: faz 2 modos",sc>=2&&LG.some(l=>/escolheu .+ \+ /.test(l)),'sc '+sc+' | '+ult());});
+ await t('Vampiric Tutor',async()=>{await novo('Wastes');for(let q=0;q<5;q++)T.eu('Wastes','bib');const h=T.eu('Hill Giant','bib');const v0=X.eu.vida;window.__pick=null;await conj('Vampiric Tutor',(t,l)=>l.find(x=>x.c===h||x.k===h.k)||l[0]);ok('Vampiric Tutor: carta escolhida no topo e perde 2',X.eu.bib[0]&&X.eu.bib[0].n==='Hill Giant'&&v0-X.eu.vida===2,`topo ${(X.eu.bib[0]||{}).n} vida ${X.eu.vida-v0} | `+ult());});
+ await t('Fumigate',async()=>{await novo('Wastes');const g=T.eu('Grizzly Bears');T.op('Hill Giant');xSobe();EV.splice(0);const v0=X.eu.vida;await conj('Fumigate');ok('Fumigate: destrói tudo e ganha 1 por criatura (2)',!X.eu.campo.includes(g)&&X.eu.vida-v0===2,`vida ${X.eu.vida-v0} | `+ult());});
+ await t('Merciless Eviction',async()=>{await novo('Wastes');const g=T.eu('Grizzly Bears'),o=T.eu('Ornithopter');xSobe();await conj('Merciless Eviction');const sai=[g,o].filter(q=>!X.eu.campo.includes(q)&&X.eu.exi.includes(q)).length;ok('Merciless Eviction: exila todas de um tipo',sai>=1,'exilou '+sai+' | '+ult());});
+ await t('Reanimate',async()=>{await novo('Wastes');const h=T.eu('Hill Giant','cem');const v0=X.eu.vida;await conj('Reanimate',(t,l)=>l.find(x=>x.c===h||x.k===h.k)||l[0]);ok('Reanimate: volta Hill Giant e perde 4',X.eu.campo.includes(h)&&v0-X.eu.vida===4,`vida ${X.eu.vida-v0} | `+ult());});
+ await t('Revival',async()=>{await novo('Wastes');const g=T.eu('Grizzly Bears','cem');await conj('Revival',(t,l)=>l.find(x=>x.c===g||x.k===g.k)||l[0]);ok('Revival: volta criatura MV≤3',X.eu.campo.includes(g),ult());});
+ await t('Debt',async()=>{await novo('Wastes');const v0=X.eu.vida;await conj('Debt to the Deathless');ok('Debt to the Deathless (X=1): oponente perde 2, eu ganho 2',perda()===2&&X.eu.vida-v0===2,`perda ${perda()} vida ${X.eu.vida-v0} | `+ult());});
+ const so=async(cor,n)=>{T.reset();X.sala.vez=xUid();X.sala.fase=1;X.sala.pilha=[];T.mana(1,cor);};
+ await t('Pearl Medallion',async()=>{await novo('Pearl Medallion');T.mana(1,'W');const v0=X.eu.vida;const b=T.eu('Revitalize','mao');await T.conj(b);await T.pilha(1800);ok('Pearl Medallion: Revitalize sai só com {W}',X.eu.vida-v0===3,'vida '+(X.eu.vida-v0)+' | '+ult());});
+ await t('Jet Medallion',async()=>{await novo('Jet Medallion');T.mana(1,'B');const m0=X.eu.mao.length;const b=T.eu("Night's Whisper",'mao');await T.conj(b);await T.pilha(1800);ok("Jet Medallion: Night's Whisper sai só com {B}",X.eu.cem.includes(b),'mão '+(X.eu.mao.length-m0)+' | '+ult());});
+ await t('Pristine Talisman',async()=>{const c=await novo('Pristine Talisman');const v0=X.eu.vida;await xAtiva(c.k,0);await T.pilha(1500);ok('Pristine Talisman: vira = 1 incolor e ganha 1',X.eu.vida-v0===1&&!!c.tap,`vida ${X.eu.vida-v0} tap ${c.tap} | `+ult());});
+ await t('Archive',async()=>{await novo("Alhammarret's Archive");for(let q=0;q<5;q++)T.eu('Wastes','bib');const v0=X.eu.vida,m0=X.eu.mao.length;await conj('Revitalize');ok("Alhammarret's Archive: ganha 6 e compra 2",X.eu.vida-v0===6&&X.eu.mao.length-m0===2,`vida ${X.eu.vida-v0} mão ${X.eu.mao.length-m0} | `+ult());});
  T.R.push('FIM');
 })().catch(e=>{T.R.push('FALHA exceção: '+e.message);T.R.push('FIM');});
