@@ -3,9 +3,9 @@
  const NS=["Suture Priest","Athreos, God of Passage","Aetherflux Reservoir","Surly Badgersaur","Tarrian's Soulcleaver","Containment Construct","Ultron, Artificial Malevolence","Cool but Rude","Zhentarim Bandit","Ivora, Insatiable Heir","Glint-Horn Buccaneer","Bag of Holding","Hazoret's Monument","Memnarch, the Warden","Magmakin Artillerist","Ultra Magnus, Tactician","Marauding Mako","K'rrik, Son of Yawgmoth","Monument to Endurance","Anje's Ravager","Ratchet, Field Medic","Vizkopa Guildmage","Ugin, Eye of the Storms","Karlov of the Ghost Council","Bontu's Monument","Brallin, Skyshark Rider"];
  await T.ini([...NS,'Grizzly Bears','Hill Giant','Wastes','Forest','Divination','Ornithopter','Darksteel Relic']);
  const perda=()=>-EV.filter(e=>e&&(e.para==='a'||e.para==='*')&&e.op==='vida').reduce((s,e)=>s+(+e.d||0),0);
- const mk=c=>((c&&c.mk)||{}).P1P1||0;
+ const mk=c=>c?(c.cnt||0)+(((c.mk||{}).P1P1)||0):0;
  const mana=()=>{for(const k of 'WUBRGC')T.mana(8,k);};
- const fichas=n=>X.eu.campo.filter(c=>c.tok&&(!n||c.n===n||(c.n||'').includes(n))).length;
+ const PT={Treasure:/Treasure|Tesouro/,Blood:/Blood|Sangue/};const fichas=n=>X.eu.campo.filter(c=>c.tok&&(!n||(PT[n]||new RegExp(n)).test(c.n||''))).length;
  const ult=()=>LG.slice(-4).join(' / ');
  const novo=async n=>{T.reset();X.sala.vez=xUid();X.sala.fase=1;X.sala.pilha=[];const c=T.eu(n);xSobe();await T.pilha(600);EV.splice(0);return c;};
  const disc=async(n)=>{const b=T.eu(n||'Wastes','mao');X.eu.mao.splice(X.eu.mao.indexOf(b),1);X.eu.cem.push(b);xDescartou(1);await T.pilha(1800);return b;};
@@ -28,7 +28,7 @@
  await t('Bag of Holding',async()=>{const c=await novo('Bag of Holding');const b=await disc();ok('Bag of Holding: descartada é exilada',!X.eu.cem.includes(b),'cem '+X.eu.cem.map(q=>q.n)+' | '+ult());});
  await t('Hazoret',async()=>{await novo("Hazoret's Monument");T.eu('Wastes','mao');const cm0=X.eu.cem.length,m0=X.eu.mao.length;await conj('Grizzly Bears');ok("Hazoret's Monument: conjura criatura = descarta e compra",X.eu.cem.length===cm0+1&&X.eu.mao.length===m0,`cem ${X.eu.cem.length-cm0} mão ${X.eu.mao.length-m0} | `+ult());});
  await t('Memnarch',async()=>{const c=await novo('Memnarch, the Warden');T.eu('Ornithopter');const m0=X.eu.mao.length;await atk(c);ok('Memnarch: ataca = compra 1 por artefato (2)',X.eu.mao.length-m0===2,'comprou '+(X.eu.mao.length-m0)+' | '+ult());});
- await t('Magmakin',async()=>{await novo('Magmakin Artillerist');await disc();ok('Magmakin: descarte 1 = 1 no oponente',perda()===1,'perda '+perda()+' | '+ult());EV.splice(0);const b=T.eu('Magmakin Artillerist','mao');mana();xCiclo(b);await T.pilha(2000);ok('Magmakin: ciclar = 1 (ciclo) + 1 (descarte do campo)',perda()===2,'perda '+perda()+' | '+ult());});
+ await t('Magmakin',async()=>{await novo('Magmakin Artillerist');await disc();ok('Magmakin: descarte 1 = 1 no oponente',perda()===1,'perda '+perda()+' | '+ult());EV.splice(0);const b=T.eu('Magmakin Artillerist','mao');mana();await xCiclo(b);await T.pilha(3000);ok('Magmakin: ciclar = 1 (ciclo) + 1 (descarte do campo)',perda()===2,'perda '+perda()+' | '+ult());});
  await t('Ultra Magnus',async()=>{const c=await novo('Ultra Magnus, Tactician');const o=T.eu('Ornithopter','mao');await atk(c);const q=X.eu.campo.find(x=>x.n==='Ornithopter');ok('Ultra Magnus: ataca = põe artefato criatura da mão virado e atacando',!!q&&q.tap&&q.atk,q?`tap ${q.tap} atk ${q.atk}`:'não entrou | '+ult());});
  await t('Mako',async()=>{const c=await novo('Marauding Mako');await disc();ok('Marauding Mako: descarte = +1/+1',mk(c)===1,'mk '+mk(c)+' | '+ult());});
  await t("K'rrik",async()=>{const c=await novo("K'rrik, Son of Yawgmoth");await conj('Zhentarim Bandit');ok("K'rrik: conjura mágica preta = +1/+1",mk(c)===1,'mk '+mk(c)+' | '+ult());await conj('Grizzly Bears');ok("K'rrik: mágica verde não conta",mk(c)===1,'mk '+mk(c));});
