@@ -22,4 +22,8 @@ r("/* F15 sai do campo (morre) */{","/* F15 sai do campo (morre) */xCandle(c,'sa
 r("/* F15 sai do campo (exílio/mão/grimório) */{","/* F15 sai do campo (exílio/mão/grimório) */xCandle(c,'saiu');{")
 # X148d: "{T}: Add {W} or {B}. Activate only if you control a Swamp" (Tainted Field): sem o tipo, essas cores saem
 r("const i=xInfo(c),mn=xManaC(c);if(!mn&&!i.cri){","const i=xInfo(c);let mn=xManaC(c);/*X148d*/{const mc=String(i.tx||'').match(/\\{T\\}: Add ((?:\\{[WUBRG]\\}(?: or )?)+)\\. Activate only if you control an? (Plains|Island|Swamp|Mountain|Forest)\\b/i);if(mn&&mc&&!e.campo.some(q=>new RegExp('\\\\b'+mc[2]+'\\\\b').test(String(xInfo(q).tipo||'')))){const tir=mc[1].match(/[WUBRG]/g)||[];mn=mn.filter(o=>!tir.some(t=>String(o).includes(t)));if(!mn.length)mn=null;}}if(!mn&&!i.cri){")
-pathlib.Path(p).write_text(s)
+# X148e: custo SubCounter<X/tipo> (Arcee: "Remove one or more +1/+1 counters"): X escolhido até os marcadores que tem
+r("    else if(m=p.match(/^(Add|Sub)Counter<(\\d+)\\/([A-Z0-9]+)(?:\\/[^>]*)?>$/)){","    /*X148e*/else if(m=p.match(/^SubCounter<X\\/([A-Z0-9]+)(?:\\/[^>]*)?>$/)){o.ex.push({k:'mk',n:'X',neg:1,t:m[1]});o.rot.push(`−X marcador ${m[1].toLowerCase()}`);}\n    else if(m=p.match(/^(Add|Sub)Counter<(\\d+)\\/([A-Z0-9]+)(?:\\/[^>]*)?>$/)){")
+r("else if(q.k==='exG')mx=Math.min(mx,e.cem.filter(y=>V(y,q.v)).length);}","else if(q.k==='exG')mx=Math.min(mx,e.cem.filter(y=>V(y,q.v)).length);/*X148e*/else if(q.k==='mk'&&q.neg)mx=Math.min(mx,q.t==='P1P1'?(c.cnt||0):((c.mk||{})[FGMK[q.t]||q.t.toLowerCase()]||0));}")
+r("for(const x0 of g.cu.ex){const x=x0.n==='X'?Object.assign({},x0,{n:hb.xv||0}):x0;/*U1e*/","for(const x0 of g.cu.ex){const x=x0.n==='X'?Object.assign({},x0,{n:(x0.neg?-1:1)*(hb.xv||0)}):x0;/*U1e*//*X148e neg*/")
+p.write_text(s)
