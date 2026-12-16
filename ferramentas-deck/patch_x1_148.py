@@ -26,4 +26,6 @@ r("const i=xInfo(c),mn=xManaC(c);if(!mn&&!i.cri){","const i=xInfo(c);let mn=xMan
 r("    else if(m=p.match(/^(Add|Sub)Counter<(\\d+)\\/([A-Z0-9]+)(?:\\/[^>]*)?>$/)){","    /*X148e*/else if(m=p.match(/^SubCounter<X\\/([A-Z0-9]+)(?:\\/[^>]*)?>$/)){o.ex.push({k:'mk',n:'X',neg:1,t:m[1]});o.rot.push(`−X marcador ${m[1].toLowerCase()}`);}\n    else if(m=p.match(/^(Add|Sub)Counter<(\\d+)\\/([A-Z0-9]+)(?:\\/[^>]*)?>$/)){")
 r("else if(q.k==='exG')mx=Math.min(mx,e.cem.filter(y=>V(y,q.v)).length);}","else if(q.k==='exG')mx=Math.min(mx,e.cem.filter(y=>V(y,q.v)).length);/*X148e*/else if(q.k==='mk'&&q.neg)mx=Math.min(mx,q.t==='P1P1'?(c.cnt||0):((c.mk||{})[FGMK[q.t]||q.t.toLowerCase()]||0));}")
 r("for(const x0 of g.cu.ex){const x=x0.n==='X'?Object.assign({},x0,{n:hb.xv||0}):x0;/*U1e*/","for(const x0 of g.cu.ex){const x=x0.n==='X'?Object.assign({},x0,{n:(x0.neg?-1:1)*(hb.xv||0)}):x0;/*U1e*//*X148e neg*/")
+# X148e2: com SubCounter<X> o XMin1 só diz X >= 1, não é mana {X}
+r("o.ex.push({k:'mk',n:'X',neg:1,t:m[1]});o.rot.push(`−X marcador ${m[1].toLowerCase()}`);}","o.ex.push({k:'mk',n:'X',neg:1,t:m[1]});o.rot.push(`−X marcador ${m[1].toLowerCase()}`);if(/\\bXMin1\\b/.test(String(s))){o.mana=o.mana.replace('{X}','');o.rot=o.rot.filter(z=>z!=='{X} (X ≥ 1)');o.rot.push('(X ≥ 1)');}}")
 p.write_text(s)
