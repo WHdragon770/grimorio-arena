@@ -25,3 +25,8 @@ P="anexos/casos_oraculo.js"; s=open(P,encoding="utf-8").read()
 for a,b in [("case 'nbloqT':{if(!xBlqErr(g,h))","case 'nbloqT':{if(!(xPT(g).kw.has('unblockable')||xBlqErr(g,h)))"),("if(morreu);else if(!inst&&","if(morreu||ex.some(e=>e.atv)&&/Sacrifice this/.test(xInfo(q).tx||''));else if(!inst&&")]:
     if b not in s: s=s.replace(a,b)
 open(P,"w",encoding="utf-8").write(s)
+# 3ª passada: ativar desvira a carta; 'entra virado' confere o estado de antes
+s=open(P,encoding="utf-8").read()
+for a,b in [("if(qc&&ea){qc.sk=0;qc.sick=false;qc.tap=0;","if(qc&&ea){qc.tap0=qc.tap;qc.sk=0;qc.sick=false;qc.tap=0;"),("case 'virado':{if(qc&&!qc.tap)","case 'virado':{if(qc&&!(qc.tap0!=null?qc.tap0:qc.tap))")]:
+    if b not in s: assert s.count(a)==1,a; s=s.replace(a,b)
+open(P,"w",encoding="utf-8").write(s); print("ok 3")
