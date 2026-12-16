@@ -36,3 +36,14 @@ if '/*O146b' not in s:
   s=s.replace(CK,"/*O146b*/case 'mkS':{const qq=X.eu.campo.find(c=>c.k===q.k);const d=qq?((qq.mk||{}).P1P1||0)-(qq.mkS0||0):-1;if(d!==e.n)err.push(`${e.n} marcador(es) +1/+1 na própria carta: pôs ${d}`);break;}"+CK)
   s=s.replace("const AUX=['Hill Giant','Grizzly Bears',","const AUX=['Ornithopter','Darksteel Relic','Hill Giant','Grizzly Bears',")
   open(p,'w',encoding='utf-8').write(s); print('O146b ok')
+
+# --- O146c: dispara cada evento diferente da carta; MKS aceita ponto final ---
+s=open(p,encoding='utf-8').read()
+if '/*O146c' not in s:
+  a="/*O146 provoca o evento*/{const we=ex.find(e=>e.ev);if(qc&&we){"
+  assert s.count(a)==1
+  s=s.replace(a,"/*O146 provoca o evento*//*O146c*/for(const we of [...new Map(ex.filter(e=>e.ev).map(e=>[e.ev,e])).values()]){if(qc){")
+  b="on this (?:creature|card)$/i,'MKS $1')"
+  assert s.count(b)==1
+  s=s.replace(b,"on this (?:creature|card)\\.?$/i,'MKS $1')")
+  open(p,'w',encoding='utf-8').write(s); print('O146c ok')
