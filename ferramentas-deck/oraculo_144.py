@@ -30,3 +30,8 @@ s=open(P,encoding="utf-8").read()
 for a,b in [("if(qc&&ea){qc.sk=0;qc.sick=false;qc.tap=0;","if(qc&&ea){qc.tap0=qc.tap;qc.sk=0;qc.sick=false;qc.tap=0;"),("case 'virado':{if(qc&&!qc.tap)","case 'virado':{if(qc&&!(qc.tap0!=null?qc.tap0:qc.tap))")]:
     if b not in s: assert s.count(a)==1,a; s=s.replace(a,b)
 open(P,"w",encoding="utf-8").write(s); print("ok 3")
+# 4ª passada: custo "Pay N life" maior que a vida da mesa (Aetherflux 50)
+s=open(P,encoding="utf-8").read()
+a="if(qc&&ea){qc.tap0=qc.tap;"; b="if(qc&&ea){{const pl=((xInfo(qc).tx||'').match(/Pay (\\d+) life/)||[])[1];if(pl&&X.eu.vida<=+pl)X.eu.vida=+pl+10;}qc.tap0=qc.tap;"
+if b not in s: assert s.count(a)==1; s=s.replace(a,b)
+open(P,"w",encoding="utf-8").write(s); print("ok 4")
