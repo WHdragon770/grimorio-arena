@@ -1,0 +1,334 @@
+PARCIAL Ayli, Eternal Pilgrim | não conferido: {1}, Sacrifice another creature: You gain life equal to the sacrificed creature's toughness.. {1}{W}{B}, Sacrifice anoth
+OK    Soul Warden | pt 1, vida 1
+MANUAL Torment of Hailfire | texto com X/escolha/condição: Repeat the following process X times. Each opponent loses 3 life unless that player sacrifices a nonland permanent of th
+MANUAL Grave Pact | entrou sem aviso; não sei conferir: Whenever a creature you control dies, each other player sacrifices a creature of their choice.
+OK    Plains | mana
+PARCIAL Kozilek, Butcher of Truth | não conferido: When you cast this spell, draw four cards.. Annihilator 4. When this card is put into a graveyard from anywhere, its own
+PARCIAL Vampires' Vengeance | não conferido: ELA deals 2 damage to each non-Vampire creature
+PARCIAL Library of Leng | não conferido: If an effect causes you to discard a card, discard it, but you may put it on top of your library instead of into your gr
+PARCIAL Geier Reach Sanitarium | não conferido: {2}, {T}: Each player draws a card, then discards a card.
+PARCIAL Nimraiser Paladin | não conferido: return target creature card with mana value 3 or less from your graveyard to your hand
+MANUAL Dark Ritual | não sei conferir: Add {B}{B}{B}
+MANUAL Fifty Feet of Rope | entrou sem aviso; não sei conferir: Climb Over — {T}: Target Wall can't block this turn.. Tie Up — {3}, {T}: Target creature doesn't untap during its contro
+MANUAL Thriving Isle | entrou sem aviso; não sei conferir: This land enters tapped. As it enters, choose a color other than blue.. {T}: Add {U} or one mana of the chosen color.
+PARCIAL Mycosynth Golem | não conferido: Artifact creature spells you cast have affinity for artifacts.
+MANUAL Blasphemous Act | texto com X/escolha/condição: This spell costs {1} less to cast for each creature on the battlefield. ELA deals 13 damage to each creature
+OK    Talisman of Unity | mana, dor
+FIM oraculo OK=3 FALHA=0 PARCIAL=7 MANUAL=6
+PARCIAL Athreos, God of Passage | não conferido: As long as your devotion to white and black is less than seven, this card isn't a creature.. Whenever another creature y
+OK    Soul's Attendant | pt 1, vida 1
+MANUAL Victimize | texto com X/escolha/condição: Choose two target creature cards in your graveyard. Sacrifice a creature. If you do, return the chosen cards to the batt
+OK    Greed | compra 1
+OK    Reliquary Tower | semmax, mana
+PARCIAL Lizard Blades | não conferido: Equipped creature has double strike.. Reconfigure {2}
+MANUAL Cathartic Reunion | texto com X/escolha/condição: As an additional cost to cast this spell, discard two cards. Draw three cards
+MANUAL Mask of Memory | entrou sem aviso; não sei conferir: Whenever equipped creature deals combat damage to a player, you may draw two cards. If you do, discard a card.
+OK    Mountain | mana
+PARCIAL Passageway Seer | não conferido: At the beginning of your end step, if you have the initiative, put a +1/+1 counter on this creature.
+MANUAL Demonic Gifts | não sei conferir: Until end of turn, target creature gets +2/+0 and gains "When this creature dies, return it to the battlefield under its
+PARCIAL Replicating Ring | não conferido: At the beginning of your upkeep, put a night counter on this artifact. Then if it has eight or more night counters on it
+PARCIAL Ultra Magnus, Tactician | não conferido: More Than Meets the Eye {2}{R}{G}{W}. Whenever this card attacks, you may put an artifact creature card from your hand o
+OK    Ornithopter of Paradise | kw, mana, pt 0
+MANUAL Brilliant Restoration | não sei conferir: Return all artifact and enchantment cards from your graveyard to the battlefield
+OK    Thran Dynamo | mana
+FIM oraculo OK=6 FALHA=0 PARCIAL=5 MANUAL=5
+OK    Blood Artist | pt 0, danoJ 1, vida 1
+PARCIAL Sun Titan | não conferido: Whenever this creature enters or attacks, you may return target permanent card with mana value 3 or less from your grave
+OK    Vindicate | destroi
+MANUAL Leyline of the Void | entrou sem aviso; não sei conferir: If this card is in your opening hand, you may begin the game with it on the battlefield.. If a card would be put into an
+OK    Scoured Barrens | vida 1, virado, mana
+PARCIAL Magmakin Artillerist | não conferido: When you cycle this card, it deals 1 damage to each opponent.
+MANUAL Change of Fortune | texto com X/escolha/condição: Discard your hand, then draw a card for each card you've discarded this turn
+OK    Mind Stone | mana, compra 1
+PARCIAL Witch's Clinic | não conferido: {2}, {T}: Target commander gains lifelink until end of turn.
+OK    Phyrexian Digester | kw, pt 2
+MANUAL Essence Scatter | texto com X/escolha/condição: Counter target creature spell
+PARCIAL Sarevok's Tome | não conferido: {T}: Add {C}. If you have the initiative, add {C}{C} instead.. {3}, {T}: Exile cards from the top of your library until 
+PARCIAL Alibou, Ancient Witness | não conferido: Whenever one or more artifact creatures you control attack, this card deals X damage to any target and you scry X, where
+PARCIAL Platinum Angel | não conferido: You can't lose the game and your opponents can't win the game.
+MANUAL Knockout Maneuver | texto com X/escolha/condição: Put a +1/+1 counter on target creature you control, then it deals damage equal to its power to target creature an oppone
+OK    Tree of Tales | mana
+FIM oraculo OK=6 FALHA=0 PARCIAL=6 MANUAL=4
+OK    Cliffhaven Vampire | kw, pt 2, danoJ 1
+PARCIAL Suture Priest | não conferido: Whenever a creature an opponent controls enters, you may have that player lose 1 life.
+PARCIAL Aetherflux Reservoir | não conferido: Whenever you cast a spell, you gain 1 life for each spell you've cast this turn.
+OK    Sanguine Bond | danoJ 1
+OK    Swamp | mana
+PARCIAL Magus of the Wheel | não conferido: {1}{R}, {T}, Sacrifice this creature: Each player discards their hand, then draws seven cards.
+MANUAL Faithless Looting | texto com X/escolha/condição: Draw two cards, then discard two cards
+PARCIAL Mithril Coat | não conferido: attach it to target legendary creature you control. Equipped creature has indestructible.
+PARCIAL Safana, Calimport Cutthroat | não conferido: At the beginning of your end step, if you have the initiative, create a Treasure token. Create three of those tokens ins
+OK    Plague Myr | kw, mana, pt 1
+OK    Feed the Serpent | exila
+MANUAL Candlekeep Sage | entrou sem aviso; não sei conferir: Commander creatures you own have "When this creature enters or leaves the battlefield, draw a card."
+PARCIAL Ancient Stone Idol | não conferido: This spell costs {1} less to cast for each attacking creature.
+OK    Primary Unimatrix Adjunct | kwT, pt 2
+OK    Organic Extinction | tudo
+MANUAL Unwinding Clock | entrou sem aviso; não sei conferir: Untap all artifacts you control during each other player's untap step.
+FIM oraculo OK=7 FALHA=0 PARCIAL=6 MANUAL=3
+PARCIAL Corpse Augur | não conferido: When this creature dies, you draw X cards and you lose X life, where X is the number of creature cards in target player'
+PARCIAL Twilight Prophet | não conferido: Ascend. At the beginning of your upkeep, if you have the city's blessing, reveal the top card of your library and put it
+MANUAL Alhammarret's Archive | entrou sem aviso; não sei conferir: If you would gain life, you gain twice that much life instead.. If you would draw a card except the first one you draw i
+MANUAL Smothering Tithe | entrou sem aviso; não sei conferir: Whenever an opponent draws a card, that player may pay {2}. If the player doesn't, you create a Treasure token.
+PARCIAL Tainted Field | não conferido: {T}: Add {W} or {B}. Activate only if you control a Swamp.. mana: tem outra linha de Add (motor dá BCW)
+OK    Marauding Mako | mkS 1, cicla
+MANUAL Grab the Prize | texto com X/escolha/condição: As an additional cost to cast this spell, discard a card. Draw two cards. If the discarded card wasn't a land card, this
+MANUAL Monument to Endurance | entrou sem aviso; não sei conferir: Whenever you discard a card, choose one that hasn't been chosen this turn —. • Draw a card.. • Create a Treasure token..
+OK    Aarakocra Sneak | ini, kw, pt 1
+OK    Plague Stinger | kw, kw, pt 1
+OK    Negate | anula
+MANUAL Dogged Pursuit | entrou sem aviso; não sei conferir: At the beginning of your end step, each opponent loses 1 life and you gain 1 life.
+PARCIAL Arcee, Sharpshooter | não conferido: More Than Meets the Eye {R}{W}. {1}, Remove one or more +1/+1 counters from this card: It deals that much damage to targ
+PARCIAL Ratchet, Field Medic | não conferido: More Than Meets the Eye {1}{W}. Whenever you gain life, you may convert this card. When you do, return target artifact c
+MANUAL Wake the Past | não sei conferir: Return all artifact cards from your graveyard to the battlefield. They gain haste until end of turn
+MANUAL Urza's Saga | entrou sem aviso; não sei conferir: I — This Saga gains "{T}: Add {C}.". II — This Saga gains "{2}, {T}: Create a 0/0 colorless Construct artifact creature 
+FIM oraculo OK=4 FALHA=0 PARCIAL=5 MANUAL=7
+PARCIAL Crested Sunmare | não conferido: Other Horses you control have indestructible.. At the beginning of each end step, if you gained life this turn, create a
+PARCIAL Vizkopa Guildmage | não conferido: {1}{W}{B}: Target creature gains lifelink until end of turn.. {1}{W}{B}: Whenever you gain life this turn, each opponent
+MANUAL Bolas's Citadel | entrou sem aviso; não sei conferir: You may look at the top card of your library any time.. You may play lands and cast spells from the top of your library.
+MANUAL Test of Endurance | entrou sem aviso; não sei conferir: At the beginning of your upkeep, if you have 50 or more life, you win the game.
+MANUAL Temple of the False God | entrou sem aviso; não sei conferir: {T}: Add {C}{C}. Activate only if you control five or more lands.
+PARCIAL Markov Enforcer | não conferido: Whenever this creature or another Vampire you control enters, this creature fights up to one target creature an opponent
+MANUAL Markov Retribution | texto com X/escolha/condição: Choose one or both — • Creatures you control get +1/+0 until end of turn. • Target Vampire you control deals damage equa
+MANUAL Pip-Boy 3000 | entrou sem aviso; não sei conferir: Whenever equipped creature attacks, choose one —. • Sort Inventory — Draw a card, then discard a card.. • Pick a Perk — 
+PARCIAL Acererak the Archlich | não conferido: When Acererak enters, if you haven't completed Tomb of Annihilation, return Acererak to its owner's hand and venture int
+PARCIAL Prosperous Thief | não conferido: Whenever one or more Ninja or Rogue creatures you control deal combat damage to a player, create a Treasure token.
+MANUAL Professor's Warning | texto com X/escolha/condição: Choose one — • Put a +1/+1 counter on target creature. • Target creature gains indestructible until end of turn
+MANUAL Omen of the Dead | entrou sem aviso; não sei conferir: return target creature card from your graveyard to your hand. {2}{B}, Sacrifice this enchantment: Scry 2.
+OK    Beast Whisperer | pt 2, compra 1
+PARCIAL Salvation Colossus | não conferido: Whenever you attack, other creatures you control get +2/+2 and gain indestructible until end of turn.. Unearth—Pay eight
+OK    Ancient Den | mana
+PARCIAL Buried Ruin | não conferido: {2}, {T}, Sacrifice this land: Return target artifact card from your graveyard to your hand.
+FIM oraculo OK=2 FALHA=0 PARCIAL=7 MANUAL=7
+PARCIAL Crypt Ghast | não conferido: Extort. Whenever you tap a Swamp for mana, add an additional {B}.
+OK    Vona, Butcher of Magan | kw, pt 4, destroi
+PARCIAL Bontu's Monument | não conferido: Black creature spells you cast cost {1} less to cast.
+PARCIAL Arcane Lighthouse | não conferido: {1}, {T}: Until end of turn, creatures your opponents control lose hexproof and shroud and can't have hexproof or shroud
+MANUAL Urborg, Tomb of Yawgmoth | entrou sem aviso; não sei conferir: Each land is a Swamp in addition to its other land types.
+PARCIAL Misty Knight, Hero for Hire | não conferido: {2}, {T}, Discard a card: Draw a card for each card you've discarded this turn.
+MANUAL Path of the Pyromancer | texto com X/escolha/condição: Discard all the cards in your hand. Add {R} for each card discarded this way, then draw that many cards plus one. Will o
+MANUAL Ruby Medallion | entrou sem aviso; não sei conferir: Red spells you cast cost {1} less to cast.
+PARCIAL Alora, Merry Thief | não conferido: Whenever you attack, up to one target attacking creature can't be blocked this turn. Return that creature to its owner's
+PARCIAL Ravenloft Adventurer | não conferido: If a creature an opponent controls would die, instead exile it and put a hit counter on it.. Whenever this creature atta
+OK    Prologue to Phyresis | veneno 1, compra 1
+PARCIAL Precipitous Drop | não conferido: Enchanted creature gets -2/-2. It gets -5/-5 instead as long as you've completed a dungeon.. saiu do campo pelo próprio 
+PARCIAL Blightsteel Colossus | não conferido: If this card would be put into a graveyard from anywhere, reveal this card and shuffle it into its owner's library inste
+PARCIAL Solemn Simulacrum | não conferido: gatilho de morrer junto com outro efeito
+MANUAL Boros Signet | entrou sem aviso; não sei conferir: {1}, {T}: Add {R}{W}.
+MANUAL Exotic Orchard | entrou sem aviso; não sei conferir: {T}: Add one mana of any color that a land an opponent controls could produce.
+FIM oraculo OK=2 FALHA=0 PARCIAL=9 MANUAL=5
+OK    Elas il-Kor, Sadistic Pilgrim | kw, pt 2, vida 1, danoJ 1
+MANUAL Elspeth, Sun's Champion | entrou sem aviso; não sei conferir: +1: Create three 1/1 white Soldier creature tokens.. −3: Destroy all creatures with power 4 or greater.. −7: You get an 
+OK    Darksteel Ingot | kw, mana
+PARCIAL Bojuka Bog | não conferido: exile target player's graveyard
+PARCIAL Volrath's Stronghold | não conferido: {1}{B}, {T}: Put target creature card from your graveyard on top of your library.
+PARCIAL Neheb, Dreadhorde Champion | não conferido: Whenever this card deals combat damage to a player or planeswalker, you may discard any number of cards. If you do, draw
+MANUAL Reforge the Soul | texto com X/escolha/condição: Each player discards their hand, then draws seven cards. Miracle {1}{R}
+MANUAL Tarrian's Soulcleaver | entrou sem aviso; não sei conferir: Equipped creature has vigilance.. Whenever another artifact or creature is put into a graveyard from the battlefield, pu
+OK    Blackcleave Goblin | kw, kw, pt 2
+PARCIAL Rilsa Rael, Kingpin | não conferido: Whenever you attack, target attacking creature gains deathtouch until end of turn. If you've completed a dungeon, that c
+OK    Steady Progress | prolif, compra 1
+MANUAL Snake Cult Initiation | entrou sem aviso; não sei conferir: Enchanted creature has poisonous 3.
+PARCIAL Bronze Guardian | não conferido: Other artifacts you control have ward {2}.. this card's power is equal to the number of artifacts you control.
+MANUAL Ultron, Artificial Malevolence | entrou sem aviso; não sei conferir: Whenever another nontoken artifact you control enters, you may pay {2}. If you do, create a token that's a copy of it. I
+PARCIAL Chromatic Lantern | não conferido: Lands you control have "{T}: Add one mana of any color."
+OK    Forest | mana
+FIM oraculo OK=5 FALHA=0 PARCIAL=6 MANUAL=5
+OK    Elesh Norn, Grand Cenobite | kw, anthem 2, anthemOp 2
+MANUAL Beacon of Immortality | não sei conferir: Double target player's life total. Shuffle this card into its owner's library
+MANUAL Jet Medallion | entrou sem aviso; não sei conferir: Black spells you cast cost {1} less to cast.
+MANUAL Cabal Coffers | entrou sem aviso; não sei conferir: {2}, {T}: Add {B} for each Swamp you control.
+PARCIAL Witch's Cottage | não conferido: When this land enters untapped, you may put target creature card from your graveyard on top of your library.
+MANUAL Ox of Agonas | entrou sem aviso; não sei conferir: ETB com X/escolha/condição. Escape—{R}{R}, Exile eight other cards from your graveyard.. This creature escapes with a +1
+MANUAL Witch's Mark | texto com X/escolha/condição: discard a card. If you do, draw two cards. Create a Wicked Role token attached to up to one target creature you control
+PARCIAL The Fire Crystal | não conferido: Red spells you cast cost {1} less to cast.. {4}{R}{R}, {T}: Create a token that's a copy of target creature you control.
+OK    Blightbelly Rat | toxic 1, pt 2, prolif
+OK    Secret Door | kw, pt 0, vent
+OK    Contentious Plan | prolif, compra 1
+MANUAL Withercrown | entrou sem aviso; não sei conferir: Enchanted creature has base power 0 and has "At the beginning of your upkeep, you lose 1 life unless you sacrifice this 
+OK    Canoptek Spyder | kw, pt 4, compra 1
+PARCIAL Verdurous Gearhulk | não conferido: distribute four +1/+1 counters among any number of target creatures you control
+MANUAL Cloud Key | entrou sem aviso; não sei conferir: As this artifact enters, choose artifact, creature, enchantment, instant, or sorcery.. Spells you cast of the chosen typ
+PARCIAL Inventors' Fair | não conferido: At the beginning of your upkeep, if you control three or more artifacts, you gain 1 life.. {4}, {T}, Sacrifice this card
+FIM oraculo OK=5 FALHA=0 PARCIAL=4 MANUAL=7
+OK    Falkenrath Noble | kw, pt 2, danoJ 1, vida 1
+MANUAL Brought Back | texto com X/escolha/condição: Choose up to two target permanent cards in your graveyard that were put there from the battlefield this turn. Return the
+MANUAL Lightning Greaves | entrou sem aviso; não sei conferir: Equipped creature has haste and shroud.
+MANUAL Command Tower | entrou sem aviso; não sei conferir: {T}: Add one mana of any color in your commander's color identity.
+PARCIAL Ivora, Insatiable Heir | não conferido: When this card enters and whenever it deals combat damage to a player, create a Blood token.
+PARCIAL Pompous Battlemage | não conferido: This creature enters prepared.
+MANUAL Bag of Holding | entrou sem aviso; não sei conferir: Whenever you discard a card, exile that card from your graveyard.. {2}, {T}: Draw a card, then discard a card.. {4}, {T}
+MANUAL The Reaver Cleaver | entrou sem aviso; não sei conferir: Equipped creature gets +1/+1 and has trample and "Whenever this creature deals combat damage to a player or planeswalker
+OK    Blighted Agent | kw, nbloq, pt 1
+OK    Shortcut Seeker | pt 2, vent
+PARCIAL Fates' Reversal | não conferido: Return up to one target creature card from your graveyard to your hand
+OK    Dimir Guildgate | virado, mana
+PARCIAL Cryptothrall | não conferido: Protector — Other artifact creatures you control have hexproof.
+PARCIAL Voyager Quickwelder | não conferido: Artifact spells you cast cost {1} less to cast.
+OK    Darksteel Citadel | kw, mana
+OK    Ishgard, the Holy See | virado, mana
+FIM oraculo OK=6 FALHA=0 PARCIAL=5 MANUAL=5
+PARCIAL K'rrik, Son of Yawgmoth | não conferido: For each {B} in a cost, you may pay 2 life rather than pay that mana.. Whenever you cast a black spell, put a +1/+1 coun
+MANUAL Kaya's Guile | texto com X/escolha/condição: Choose two — • Each opponent sacrifices a creature of their choice. • Exile all opponents' graveyards. • Create a 1/1 wh
+MANUAL Pearl Medallion | entrou sem aviso; não sei conferir: White spells you cast cost {1} less to cast.
+PARCIAL Eiganjo Castle | não conferido: {W}, {T}: Prevent the next 2 damage that would be dealt to target legendary creature this turn.
+PARCIAL Anger | não conferido: As long as this card is in your graveyard and you control a Mountain, creatures you control have haste.
+MANUAL Rakish Heir | entrou sem aviso; não sei conferir: Whenever a Vampire you control deals combat damage to a player, put a +1/+1 counter on it.
+MANUAL Basilisk Collar | entrou sem aviso; não sei conferir: Equipped creature has deathtouch and lifelink.
+OK    Thought Vessel | semmax, mana
+OK    Clattering Skeletons | pt 4, vent
+OK    Soulknife Spy | pt 3, compra 1
+MANUAL Irenicus's Vile Duplication | texto com X/escolha/condição: Create a token that's a copy of target creature you control, except the token has flying and it isn't legendary
+OK    Dismal Backwater | vida 1, virado, mana
+PARCIAL Darksteel Angel | não conferido: You can't lose the game and your opponents can't win the game.. Creatures you control can't have -1/-1 counters put on t
+OK    Watcher of the Wayside | millOp 2, vida 2, pt 3
+OK    Darksteel Forge | kwT
+OK    Jetmir's Garden | virado, mana, cicla
+FIM oraculo OK=7 FALHA=0 PARCIAL=4 MANUAL=5
+PARCIAL Kambal, Consul of Allocation | não conferido: Whenever an opponent casts a noncreature spell, that player loses 2 life and you gain 2 life.
+MANUAL Teferi's Protection | texto com X/escolha/condição: Until your next turn, your life total can't change. you gain protection from everything. All permanents you control phas
+MANUAL Phyrexian Altar | entrou sem aviso; não sei conferir: Sacrifice a creature: Add one mana of any color.
+PARCIAL Field of Ruin | não conferido: {2}, {T}, Sacrifice this land: Destroy target nonbasic land an opponent controls. Each player searches their library for
+PARCIAL Anje's Ravager | não conferido: Whenever this creature attacks, discard your hand, then draw three cards.. Madness {1}{R}
+OK    Spider-Man, New Champion | kw, pt 3, danoJ 1
+MANUAL Brass's Tunnel-Grinder | entrou sem aviso; não sei conferir: ETB com X/escolha/condição. At the beginning of your end step, if you descended this turn, put a bore counter on this ca
+PARCIAL Wedding Invitation | não conferido: {T}, Sacrifice this artifact: Target creature can't be blocked this turn. If it's a Vampire, it also gains lifelink unti
+OK    Contagious Nim | kw, pt 2
+OK    Thrummingbird | kw, pt 1, prolif
+MANUAL Knowledge Exploitation | texto com X/escolha/condição: Prowl {3}{U} Search target opponent's library for an instant or sorcery card. cast that card without paying its mana cos
+PARCIAL Dungeon Descent | não conferido: {4}, {T}, Tap an untapped legendary creature you control: Venture into the dungeon. Activate only as a sorcery.
+PARCIAL Foundry Inspector | não conferido: Artifact spells you cast cost {1} less to cast.
+MANUAL Ugin, Eye of the Storms | entrou sem aviso; não sei conferir: When you cast this spell, exile up to one target permanent that's one or more colors.. Whenever you cast a colorless spe
+OK    Great Furnace | mana
+OK    Sacred Foundry | shock, mana
+FIM oraculo OK=5 FALHA=0 PARCIAL=6 MANUAL=5
+MANUAL Karlov of the Ghost Council | entrou sem aviso; não sei conferir: Whenever you gain life, put two +1/+1 counters on Karlov.. {W}{B}, Remove six +1/+1 counters from Karlov: Exile target c
+MANUAL Vampiric Tutor | texto com X/escolha/condição: Search your library for a card, then shuffle and put that card on top. You lose 2 life
+MANUAL Pristine Talisman | entrou sem aviso; não sei conferir: {T}: Add {C}. You gain 1 life.
+PARCIAL Flagstones of Trokair | não conferido: When this card is put into a graveyard from the battlefield, you may search your library for a Plains card, put it onto 
+MANUAL Brallin, Skyshark Rider | entrou sem aviso; não sei conferir: Partner with Shabraz, the Skyshark. Whenever you discard a card, put a +1/+1 counter on this card and it deals 1 damage 
+PARCIAL Squee, Goblin Nabob | não conferido: At the beginning of your upkeep, you may return this card from your graveyard to your hand.
+MANUAL Brotherhood Regalia | entrou sem aviso; não sei conferir: Equipped creature has ward {2}, is an Assassin in addition to its other types, and can't be blocked.. Equip legendary cr
+MANUAL Bitter Reunion | entrou sem aviso; não sei conferir: ETB com X/escolha/condição. {1}, Sacrifice this enchantment: Creatures you control gain haste until end of turn.
+OK    Core Prowler | kw, pt 2, prolif
+OK    Underdark Explorer | ini, kw, pt 5
+MANUAL March of the Drowned | texto com X/escolha/condição: Choose one — • Return target creature card from your graveyard to your hand. • Return two target Pirate cards from your 
+MANUAL Escape Tunnel | entrou sem aviso; não sei conferir: {T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.. 
+PARCIAL Geode Golem | não conferido: Whenever this creature deals combat damage to a player, you may cast your commander from the command zone without paying
+MANUAL Deflecting Swat | texto com X/escolha/condição: If you control a commander, you may cast this spell without paying its mana cost. choose new targets for target spell or
+MANUAL Gruul Signet | entrou sem aviso; não sei conferir: {1}, {T}: Add {R}{G}.
+OK    Stomping Ground | shock, mana
+FIM oraculo OK=3 FALHA=0 PARCIAL=3 MANUAL=10
+PARCIAL Karmic Guide | não conferido: return target creature card from your graveyard to the battlefield. Flying, protection from black. Echo {3}{W}{W}
+MANUAL Command the Dreadhorde | texto com X/escolha/condição: Choose any number of target creature and/or planeswalker cards in graveyards. ELA deals damage to you equal to the total
+MANUAL Skullclamp | entrou sem aviso; não sei conferir: Equipped creature gets +1/-1.. Whenever equipped creature dies, draw two cards.
+OK    Godless Shrine | shock, mana
+MANUAL Clive, Ifrit's Dominant | entrou sem aviso; não sei conferir: ETB com X/escolha/condição. {4}{R}{R}, {T}: Exile this card, then return it to the battlefield transformed under its own
+MANUAL Surly Badgersaur | entrou sem aviso; não sei conferir: Whenever you discard a creature card, put a +1/+1 counter on this creature.. Whenever you discard a land card, create a 
+MANUAL Ceremonial Knife | entrou sem aviso; não sei conferir: Equipped creature gets +1/+0 and has "Whenever this creature deals combat damage, create a Blood token."
+MANUAL Burning Anger | entrou sem aviso; não sei conferir: Enchanted creature has "{T}: This creature deals damage equal to its power to any target."
+PARCIAL Corpse Cur | não conferido: return target creature card with infect from your graveyard to your hand
+PARCIAL Voidwing Hybrid | não conferido: When you proliferate, return this card from your graveyard to your hand.
+OK    Razaketh's Rite | compra 1, cicla
+OK    Island | mana
+PARCIAL Ironsoul Enforcer | não conferido: Whenever this creature or a commander you control attacks alone, return target artifact card from your graveyard to the 
+OK    Disenchant | destroi
+MANUAL Helm of Awakening | entrou sem aviso; não sei conferir: Spells cost {1} less to cast.
+OK    Temple Garden | shock, mana
+FIM oraculo OK=5 FALHA=0 PARCIAL=4 MANUAL=7
+PARCIAL Kokusho, the Evening Star | não conferido: When this card dies, each opponent loses 5 life. You gain life equal to the life lost this way.
+MANUAL Debt to the Deathless | texto com X/escolha/condição: Each opponent loses two times X life. You gain life equal to the life lost this way
+OK    Sol Ring | mana
+PARCIAL Haunted Fengraf | não conferido: {3}, {T}, Sacrifice this land: Return a creature card at random from your graveyard to your hand.
+PARCIAL Containment Construct | não conferido: Whenever you discard a card, you may exile that card from your graveyard. If you do, you may play that card this turn.
+PARCIAL Ulamog, the Infinite Gyre | não conferido: When you cast this spell, destroy target permanent.. Annihilator 4. When this card is put into a graveyard from anywhere
+MANUAL Collector's Vault | entrou sem aviso; não sei conferir: {2}, {T}: Draw a card, then discard a card. Create a Treasure token.
+PARCIAL Cool but Rude | não conferido: Whenever you attack, you may discard a card. If you do, draw a card.. {1}{R}: Level 2. {1}{R}: Level 3. When this Class 
+PARCIAL Dire Fleet Ravager | não conferido: each player loses a third of their life, rounded up
+OK    Yuan-Ti Fang-Blade | kw, pt 2, vent
+MANUAL Skull Raid | texto com X/escolha/condição: Target opponent discards two cards. If fewer than two cards were discarded this way, you draw cards equal to the differe
+OK    Jwar Isle Refuge | vida 1, virado, mana
+PARCIAL Jhoira's Familiar | não conferido: Historic spells you cast cost {1} less to cast.
+MANUAL Dispatch | texto com X/escolha/condição: Tap target creature. Metalcraft — If you control three or more artifacts, exile that creature
+MANUAL Mind's Eye | entrou sem aviso; não sei conferir: Whenever an opponent draws a card, you may pay {1}. If you do, draw a card.
+FIM oraculo OK=3 FALHA=0 PARCIAL=7 MANUAL=5
+MANUAL Nirkana Revenant | entrou sem aviso; não sei conferir: Whenever you tap a Swamp for mana, add an additional {B}.. {B}: This creature gets +1/+1 until end of turn.
+OK    Demonic Tutor | compra 1
+MANUAL Animate Dead | entrou sem aviso; não sei conferir: ETB com X/escolha/condição. Enchant creature card in a graveyard. Enchanted creature gets -1/-0.
+PARCIAL High Market | não conferido: {T}, Sacrifice a creature: You gain 1 life.
+MANUAL Falkenrath Gorger | entrou sem aviso; não sei conferir: Each Vampire creature card you own that isn't on the battlefield has madness. The madness cost is equal to its mana cost
+MANUAL Big Score | texto com X/escolha/condição: As an additional cost to cast this spell, discard a card. Draw two cards and create two Treasure tokens
+MANUAL Crucible of Worlds | entrou sem aviso; não sei conferir: You may play lands from your graveyard.
+MANUAL Shadow of the Goblin | entrou sem aviso; não sei conferir: Unreliable Visions — At the beginning of your first main phase, discard a card. If you do, draw a card.. Undying Vengean
+PARCIAL Dungeon Crawler | não conferido: Whenever you complete a dungeon, you may return this card from your graveyard to your hand.
+PARCIAL Zhentarim Bandit | não conferido: Whenever this creature attacks, you may pay 1 life. If you do, create a Treasure token.
+OK    Slip Through Space | nbloqT, compra 1
+OK    Karn's Bastion | mana, prolif
+OK    Krang, Utrom Warlord | kw, kwT, pt 9
+MANUAL Enlightened Tutor | texto com X/escolha/condição: Search your library for an artifact or enchantment card, reveal it, then shuffle and put that card on top
+MANUAL Mox Amber | entrou sem aviso; não sei conferir: {T}: Add one mana of any color among legendary creatures and planeswalkers you control.
+FIM oraculo OK=4 FALHA=0 PARCIAL=3 MANUAL=8
+PARCIAL Reveillark | não conferido: When this creature leaves the battlefield, return up to two target creature cards with power 2 or less from your graveya
+MANUAL Fumigate | texto com X/escolha/condição: Destroy all creatures. You gain 1 life for each creature destroyed this way
+MANUAL Black Market | entrou sem aviso; não sei conferir: Whenever a creature dies, put a charge counter on this enchantment.. At the beginning of your first main phase, add {B} 
+OK    Isolated Chapel | virado, mana
+PARCIAL Furyblade Vampire | não conferido: At the beginning of combat on your turn, you may discard a card. If you do, this creature gets +3/+0 until end of turn.
+MANUAL Demand Answers | texto com X/escolha/condição: As an additional cost to cast this spell, sacrifice an artifact or discard a card. Draw two cards
+MANUAL Elixir of Immortality | entrou sem aviso; não sei conferir: {2}, {T}: You gain 5 life. Shuffle this artifact and your graveyard into their owner's library.
+MANUAL Stensia Masquerade | entrou sem aviso; não sei conferir: Attacking creatures you control have first strike.. Whenever a Vampire you control deals combat damage to a player, put 
+PARCIAL Feywild Caretaker | não conferido: At the beginning of your end step, if you have the initiative, create a 1/1 blue Faerie Dragon creature token with flyin
+PARCIAL Zombie Ogre | não conferido: At the beginning of your end step, if a creature died this turn, venture into the dungeon.
+MANUAL Tezzeret's Gambit | texto com X/escolha/condição: Draw two cards, then proliferate
+PARCIAL Path of Ancestry | não conferido: {T}: Add one mana of any color in your commander's color identity. When that mana is spent to cast a creature spell that
+OK    Leonin Abunas | kwT, pt 2
+MANUAL Heroic Intervention | não sei conferir: Permanents you control gain hexproof and indestructible until end of turn
+MANUAL Mox Opal | entrou sem aviso; não sei conferir: Metalcraft — {T}: Add one mana of any color. Activate only if you control three or more artifacts.
+FIM oraculo OK=2 FALHA=0 PARCIAL=5 MANUAL=8
+PARCIAL Rhox Faithmender | não conferido: If you would gain life, you gain twice that much life instead.
+MANUAL Merciless Eviction | texto com X/escolha/condição: Choose one — • Exile all artifacts. • Exile all creatures. • Exile all enchantments. • Exile all planeswalkers
+MANUAL Blind Obedience | entrou sem aviso; não sei conferir: Extort. Artifacts and creatures your opponents control enter tapped.
+MANUAL Marsh Flats | entrou sem aviso; não sei conferir: {T}, Pay 1 life, Sacrifice this land: Search your library for a Plains or Swamp card, put it onto the battlefield, then 
+PARCIAL Glint-Horn Buccaneer | não conferido: {1}{R}, Discard a card: Draw a card. Activate only if this creature is attacking.
+MANUAL Kazuul's Fury | texto com X/escolha/condição: As an additional cost to cast this spell, sacrifice a creature. ELA deals damage equal to the sacrificed creature's powe
+MANUAL Feldon's Cane | entrou sem aviso; não sei conferir: {T}, Exile this artifact: Shuffle your graveyard into your library.
+PARCIAL Tectonic Reformation | não conferido: Each land card in your hand has cycling {R}.
+OK    Flux Channeler | pt 2, prolif
+MANUAL Ashiok, Dream Render | entrou sem aviso; não sei conferir: Spells and abilities your opponents control can't cause their controller to search their library.. −1: Target player mil
+PARCIAL Vat Emergence | não conferido: Put target creature card from a graveyard onto the battlefield under your control
+OK    Rogue's Passage | mana, nbloqT
+PARCIAL Losheel, Clockwork Scholar | não conferido: Prevent all combat damage that would be dealt to attacking artifact creatures you control.. Whenever one or more artifac
+MANUAL Path to Exile | texto com X/escolha/condição: Exile target creature. Its controller may search their library for a basic land card, put that card onto the battlefield
+MANUAL Selesnya Signet | entrou sem aviso; não sei conferir: {1}, {T}: Add {G}{W}.
+FIM oraculo OK=2 FALHA=0 PARCIAL=5 MANUAL=8
+PARCIAL Serra Ascendant | não conferido: As long as you have 30 or more life, this creature gets +5/+5 and has flying.
+MANUAL Reanimate | texto com X/escolha/condição: Put target creature card from a graveyard onto the battlefield under your control. You lose life equal to that card's ma
+OK    Dictate of Erebos | sacOp 1
+OK    Orzhov Basilica | voltaTer 1, virado, mana
+MANUAL Inti, Seneschal of the Sun | entrou sem aviso; não sei conferir: Whenever you attack, you may discard a card. When you do, put a +1/+1 counter on target attacking creature. It gains tra
+MANUAL Thrill of Possibility | texto com X/escolha/condição: As an additional cost to cast this spell, discard a card. Draw two cards
+MANUAL Hazoret's Monument | entrou sem aviso; não sei conferir: Red creature spells you cast cost {1} less to cast.. Whenever you cast a creature spell, you may discard a card. If you 
+MANUAL Underworld Breach | entrou sem aviso; não sei conferir: Each nonland card in your graveyard has escape. The escape cost is equal to the card's mana cost plus exile three other 
+PARCIAL Imoen, Mystic Trickster | não conferido: At the beginning of your end step, if you have the initiative, draw a card. Draw another card if you've completed a dung
+MANUAL Bar the Gate | texto com X/escolha/condição: Counter target creature or planeswalker spell. Venture into the dungeon
+OK    Vivisurgeon's Insight | compra 3, prolif
+OK    Temple of Deceit | scry 1, virado, mana
+PARCIAL Memnarch, the Warden | não conferido: Whenever this card attacks, draw a card for each artifact you control.
+MANUAL Return of the Wildspeaker | texto com X/escolha/condição: Choose one — • Draw cards equal to the greatest power among non-Human creatures you control. • Non-Human creatures you c
+MANUAL Semblance Anvil | entrou sem aviso; não sei conferir: Imprint — When this artifact enters, you may exile a nonland card from your hand.. Spells you cast that share a card typ
+FIM oraculo OK=4 FALHA=0 PARCIAL=3 MANUAL=8
+MANUAL Serra Avatar | entrou sem aviso; não sei conferir: this card's power and toughness are each equal to your life total.. When this card is put into a graveyard from anywhere
+MANUAL Revival | não sei conferir: Return target creature card with mana value 3 or less from your graveyard to the battlefield
+MANUAL Exquisite Blood | entrou sem aviso; não sei conferir: Whenever an opponent loses life, you gain that much life.
+PARCIAL Phyrexian Tower | não conferido: {T}, Sacrifice a creature: Add {B}{B}.. mana: tem outra linha de Add (motor dá BBC)
+PARCIAL Kediss, Emberclaw Familiar | não conferido: Whenever a commander you control deals combat damage to an opponent, it deals that much damage to each other opponent.. 
+MANUAL Valakut Awakening | texto com X/escolha/condição: Put any number of cards from your hand on the bottom of your library, then draw that many cards plus one
+MANUAL Key to the City | entrou sem aviso; não sei conferir: {T}, Discard a card: Up to one target creature can't be blocked this turn.. Whenever this artifact becomes untapped, you
+PARCIAL Drownyard Temple | não conferido: {3}: Return this card from your graveyard to the battlefield tapped.
+PARCIAL Necropede | não conferido: When this creature dies, you may put a -1/-1 counter on target creature.
+PARCIAL Cremate | não conferido: Exile target card from a graveyard
+MANUAL Arcane Signet | entrou sem aviso; não sei conferir: {T}: Add one mana of any color in your commander's color identity.
+MANUAL Terramorphic Expanse | entrou sem aviso; não sei conferir: {T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.
+PARCIAL Metalwork Colossus | não conferido: This spell costs {X} less to cast, where X is the total mana value of noncreature artifacts you control.. Sacrifice two 
+MANUAL Swords to Plowshares | texto com X/escolha/condição: Exile target creature. Its controller gains life equal to its power
+OK    Talisman of Conviction | mana, dor
+FIM oraculo OK=1 FALHA=0 PARCIAL=6 MANUAL=8

@@ -1,0 +1,27 @@
+// casos_r147.js: lote 147 (oraculo_l147.txt), parte 1: morrer, entrar, ganhar vida. Teste à mão por carta.
+(async()=>{const {ok,LG,EV}=T;
+ const NS=["Ayli, Eternal Pilgrim","Corpse Augur","Karmic Guide","Kokusho, the Evening Star","Reveillark","Rhox Faithmender","Serra Ascendant","Serra Avatar","Sun Titan"];
+ await T.ini([...NS,'Grizzly Bears','Hill Giant','Wastes','Forest','Revitalize','Ornithopter']);
+ const perda=()=>-EV.filter(e=>e&&(e.para==='a'||e.para==='*')&&e.op==='vida').reduce((s,e)=>s+(+e.d||0),0);
+ const mk=c=>c?(c.cnt||0)+(((c.mk||{}).P1P1)||0):0;
+ const mana=()=>{for(const k of 'WUBRGC')T.mana(8,k);};
+ const PT={Treasure:/Treasure|Tesouro/,Blood:/Blood|Sangue/};const fichas=n=>X.eu.campo.filter(c=>c.tok&&(!n||(PT[n]||new RegExp(n)).test(c.n||''))).length;
+ const ult=()=>LG.slice(-4).join(' / ');
+ const novo=async n=>{T.reset();X.sala.vez=xUid();X.sala.fase=1;X.sala.pilha=[];const c=T.eu(n);xSobe();await T.pilha(600);EV.splice(0);return c;};
+ const disc=async(n)=>{const b=T.eu(n||'Wastes','mao');X.eu.mao.splice(X.eu.mao.indexOf(b),1);X.eu.cem.push(b);xDescartou(1);await T.pilha(1800);return b;};
+ const conj=async n=>{const b=T.eu(n,'mao');mana();await T.conj(b,(t,l)=>l.find(x=>x.jog==='a')||l.find(x=>x.c&&X.ops.a.campo.includes(x.c))||l[0]);await T.pilha(1800);return b;};
+ const atk=async c=>{c.sk=0;c.sick=false;c.tap=0;X.sala.fase=3;c.atk=1;c.alv='P:a';await xAtkOk([c]);await T.pilha(2000);};
+ const ganha=async n=>{X.eu.vida+=n;xSobe();await T.pilha(1800);};
+ const t=async(nome,f)=>{try{await f();}catch(er){ok(nome+': exceção',false,er.message+' | '+ult());}window.__pick=null;};
+ const morre=async c=>{xSai(c,'cem');xVarre();xSobe();await T.pilha(2000);};
+ await t('Ayli',async()=>{const c=await novo('Ayli, Eternal Pilgrim');const h=T.eu('Hill Giant');xSobe();mana();const v0=X.eu.vida;window.__pick=(t,l)=>l.find(x=>x.c===h)||l.find(x=>x.k===h.k)||l[0];await xAtiva(c.k,0);await T.pilha(1800);ok('Ayli: sacrifica Hill Giant = ganha 3 (resistência)',X.eu.vida-v0===3&&X.eu.cem.includes(h),'vida '+(X.eu.vida-v0)+' | '+ult());});
+ await t('Corpse Augur',async()=>{const c=await novo('Corpse Augur');T.eu('Grizzly Bears','cem');T.eu('Hill Giant','cem');const m0=X.eu.mao.length,v0=X.eu.vida;window.__pick=(t,l)=>l.find(x=>x.jog===xUid())||l[0];await morre(c);const n=X.eu.cem.filter(q=>xInfo(q).tipo&&/Creature/.test(xInfo(q).tipo)).length;ok('Corpse Augur: morre = compra X e perde X (X = criaturas no meu cemitério)',X.eu.mao.length-m0===n&&v0-X.eu.vida===n&&n>=2,`X ${n} mão ${X.eu.mao.length-m0} vida ${X.eu.vida-v0} | `+ult());});
+ await t('Karmic Guide',async()=>{await novo('Wastes');const g=T.eu('Grizzly Bears','cem');window.__pick=(t,l)=>l.find(x=>x.c===g||x.k===g.k)||l[0];await conj('Karmic Guide');ok('Karmic Guide: entra = volta criatura do cemitério',X.eu.campo.includes(g),'campo '+X.eu.campo.map(q=>q.n)+' | '+ult());});
+ await t('Kokusho',async()=>{const c=await novo('Kokusho, the Evening Star');const v0=X.eu.vida;await morre(c);ok('Kokusho: morre = oponente perde 5 e eu ganho 5',perda()===5&&X.eu.vida-v0===5,`perda ${perda()} vida ${X.eu.vida-v0} | `+ult());});
+ await t('Reveillark',async()=>{const c=await novo('Reveillark');const g=T.eu('Grizzly Bears','cem'),o=T.eu('Ornithopter','cem'),h=T.eu('Hill Giant','cem');window.__pick=(t,l)=>l.find(x=>(x.c===g||x.k===g.k))||l[0];window.__marca=null;await morre(c);ok('Reveillark: sai = volta até 2 criaturas de poder ≤2',X.eu.campo.includes(g)&&!X.eu.campo.includes(h),'campo '+X.eu.campo.map(q=>q.n)+' | '+ult());});
+ await t('Rhox',async()=>{await novo('Rhox Faithmender');const v0=X.eu.vida;await conj('Revitalize');ok('Rhox Faithmender: ganhar 3 vira 6',X.eu.vida-v0===6,'vida '+(X.eu.vida-v0)+' | '+ult());});
+ await t('Serra Ascendant',async()=>{const c=await novo('Serra Ascendant');const p0=xPT(c);X.eu.vida=30;xSobe();const p=xPT(c);ok('Serra Ascendant: 30 de vida = 6/6 voando',p.p===p0.p+5&&p.t===p0.t+5&&p.kw.has('flying'),`${p0.p}/${p0.t} -> ${p.p}/${p.t} ${[...p.kw]}`);X.eu.vida=20;xSobe();ok('Serra Ascendant: 20 de vida = volta a 1/1',xPT(c).p===p0.p,'p '+xPT(c).p);});
+ await t('Serra Avatar',async()=>{const c=await novo('Serra Avatar');X.eu.vida=27;xSobe();const p=xPT(c);ok('Serra Avatar: P/R = minha vida',p.p===27&&p.t===27,p.p+'/'+p.t);});
+ await t('Sun Titan',async()=>{await novo('Wastes');const o=T.eu('Ornithopter','cem');window.__pick=(t,l)=>l.find(x=>x.c===o||x.k===o.k)||l[0];await conj('Sun Titan');ok('Sun Titan: entra = volta permanente de MV ≤3',X.eu.campo.includes(o),'campo '+X.eu.campo.map(q=>q.n)+' | '+ult());});
+ T.R.push('FIM');
+})().catch(e=>{T.R.push('FALHA exceção: '+e.message);T.R.push('FIM');});
