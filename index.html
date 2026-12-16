@@ -9853,9 +9853,9 @@ function xInsp(c,x){xInspFecha();if(!c||XBOT)return;const L=xKwLista(c),src=xIns
 /* R140 girar a carta grande (split/aftermath/batalha) */
 /* R141 split (Invent // Invert), Room e Batalha já abrem deitadas */
 function xDeitada(n){try{n=String(n||'');const r=acharDB(n)||acharDB(n.split(' // ')[0]);if(!r)return false;const tl=String(r[3]||''),b=Array.isArray(r[10])?r[10]:null;if(/\bBattle\b/.test(tl))return true;if(/Aftermath/i.test(String(r[6]||'')+(b?String(b[5]||''):'')))return false;const p=b?[tl,b[2]]:tl.split(' // ');const ok=x=>/^(Instant|Sorcery|Enchantment — Room)/.test(String(x||'').trim())&&!/Adventure|Omen/.test(String(x));return p.length===2&&p.every(ok);}catch(er){return false;}}
-function xGiraIm(g,k){g.dataset.gira=k;g.style.transform=k?`rotate(${k*90}deg)`:'';g.classList.toggle('x1-deitada',k%2===1);}
+function xGiraIm(g,k,an){/*R143 ângulo só cresce: sem mortal no 270→360*/if(!an){g.style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transition='';}));}g.dataset.gira=k;g.style.transform=k?`rotate(${k*90}deg)`:'';g.classList.toggle('x1-deitada',k%2===1);}
 function xNomeIm(im){try{const el=im.closest('[data-k],[data-xf]');const c=el&&el.dataset.k?xCartaDeK(el.dataset.k):null;return c?c.n:el&&el.dataset.xf;}catch(er){return '';}}
-function xInspGira(){const g=document.querySelector('#x1-insp .x1-inspc img')||document.querySelector('#x1-zoom:not([hidden]) img');if(!g)return;xGiraIm(g,((+g.dataset.gira||0)+1)%4);}
+function xInspGira(){const g=document.querySelector('#x1-insp .x1-inspc img')||document.querySelector('#x1-zoom:not([hidden]) img');if(!g)return;xGiraIm(g,(+g.dataset.gira||0)+1,1);}
 document.addEventListener('keydown',ev=>{if((ev.key==='r'||ev.key==='R')&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test((ev.target.tagName||''))&&!ev.target.isContentEditable&&(document.getElementById('x1-insp')||document.querySelector('#x1-zoom:not([hidden])'))){ev.preventDefault();xInspGira();}});
 /* menu de ações não fica embaixo da carta grande */
 function xInspMenu(){const d=document.getElementById('x1-insp'),m=document.getElementById('x1-menu');if(!d||!m||m.hidden)return;const ir=d.getBoundingClientRect(),mr=m.getBoundingClientRect();if(mr.right<ir.left||mr.left>ir.right)return;
