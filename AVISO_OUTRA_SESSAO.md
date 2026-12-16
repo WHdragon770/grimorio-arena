@@ -1,3 +1,11 @@
+## Lote 148 (16/12, PC): 35 cartas da fila_testes do bot
+Aplicar no local.html: `python3 -I ferramentas-deck/patch_x1_148.py local.html` (marcas X148a..X148e). Testes: casos_r148.js (56 OK, na casos.lista).
+- X148a Mycosynth Golem: "Artifact creature spells you cast have affinity for artifacts" não dava afinidade.
+- X148b Wake the Past: ChangeZoneAll com RememberChanged não lembrava as cartas movidas, o haste não pegava.
+- X148c Candlekeep Sage: comandante criatura entrando ou saindo não comprava.
+- X148d Tainted Field (e afins "Activate only if you control a Swamp"): dava a cor sem o tipo de terreno.
+- X148e/e2 Arcee: custo SubCounter<X/P1P1> não era lido; o XMin1 junto virava mana {X}.
+
 ## Lote 134 (15/12, PC) — Magda combo: Tesouro reconhecido + testes no modo humano
 Aplicar no local.html: `python3 -I ferramentas-deck/patch_x1_134.py local.html` (marcas R134a/R134b).
 ATENÇÃO numeração: o PC também fez lotes 129-133 (outra coisa). Os patch_x1_129-131.py do PC viraram patch_x1_129b-131b.py. Próximo lote livre = 135.
