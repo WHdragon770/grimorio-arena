@@ -17,7 +17,7 @@ const P=+(process.env.CDP_PORT||9335);const sl=ms=>new Promise(r=>setTimeout(r,m
 const ler=f=>fs.readFileSync(fs.existsSync(f)?f:path.join(D,f),'utf8');
 let j=null;try{j=await (await fetch(`http://127.0.0.1:${P}/json`)).json();}catch{}
 let filho=null;
-if(!j){const cand=['C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe','C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe','/usr/bin/brave-browser','/usr/bin/chromium','/usr/bin/google-chrome','/usr/bin/chromium-browser'].filter(f=>fs.existsSync(f));
+if(!j){const cand=[process.env.CHROME||'','C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe','C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe','/usr/bin/brave-browser','/usr/bin/chromium','/usr/bin/google-chrome','/usr/bin/chromium-browser'].filter(f=>fs.existsSync(f));
  if(!cand.length){console.log('sem navegador na porta '+P+' e nenhum pra abrir');process.exit(2);}
  filho=spawn(cand[0],['--headless=new','--remote-debugging-port='+P,'--user-data-dir='+path.join(os.tmpdir(),'roda_cdp_'+P),'--disable-gpu','about:blank'],{stdio:'ignore'});
  for(let i=0;i<60&&!j;i++){await sl(250);try{j=await (await fetch(`http://127.0.0.1:${P}/json`)).json();}catch{}}}

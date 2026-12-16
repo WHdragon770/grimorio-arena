@@ -13,4 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 24}
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
       - run: ./ferramentas-deck/anexos/testa_parte.sh ${{ matrix.k }} 6
+        env: {CHROME: '${{ steps.chrome.outputs.chrome-path }}'}

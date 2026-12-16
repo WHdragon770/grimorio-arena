@@ -10,10 +10,10 @@ if [ "$K" = 0 ]; then n=$(ls "$R"/ferramentas-deck/patch_x1_*.py | grep -o '[0-9
   if [ "$n" -ge 98 ] && ! grep -q "^casos_r$n.js" "$D/casos.lista"; then echo "BARRA: lote $n sem casos_r$n.js na casos.lista";ruim=1;fi;fi
 grep -v '^\s*\(#\|$\)' "$D/casos.lista" | awk -v k=$K -v n=$N '(NR-1)%n==k' | while read -r f m; do
   o=$(case $m in h) roda "$f" --h;; partida) roda "$f" --partida;; *) roda "$f";; esac 2>&1)
-  echo "$o" | grep '^==' ; echo "$o" | grep -E '^  (FALHA|ERRO)' | head -5
+  echo "$o" | grep -q '^==' || echo "$o" | head -5; echo "$o" | grep '^==' ; echo "$o" | grep -E '^  (FALHA|ERRO)' | head -5
   echo "$o" | grep -q 'falha=0 sem_fim=0' || touch $T/ruim
 done; [ -e $T/ruim ] && ruim=1
 grep -v '^#' "$D/oraculo_ok.txt" | awk -v k=$K -v n=$N '(NR-1)%n==k' > $T/ns.txt
-o=$(TMAX=2400 roda casos_oraculo.js --ns $T/ns.txt --lote 100 --saida $T/o.txt 2>&1); echo "$o" | grep -E 'RESUMO' | tail -1
+o=$(TMAX=2400 roda casos_oraculo.js --ns $T/ns.txt --lote 100 --saida $T/o.txt 2>&1); echo "$o" | grep -E 'RESUMO' | tail -1; [ -s $T/o.txt ] || { echo "$o" | head -5; touch $T/o.txt; ruim=1; }
 cai=$(grep -E '^FALHA' $T/o.txt | head -8); [ -n "$cai" ] && { echo "BARRA: carta do oraculo_ok.txt deu FALHA:";echo "$cai" | cut -c1-220;ruim=1; }
 [ $ruim = 1 ] && { echo BARRA;exit 1; }; echo PASSA
