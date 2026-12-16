@@ -1,7 +1,7 @@
 // casos_r149.js: lote 149 (oraculo_l149.txt). Parte 1: 17 primeiras. Teste por carta, número exato.
 (async()=>{const {ok,LG,EV}=T;
  const NS=["Markov Enforcer","Markov Retribution","Pip-Boy 3000","Acererak the Archlich","Prosperous Thief","Professor's Warning","Omen of the Dead","Salvation Colossus","Arcane Lighthouse","Urborg, Tomb of Yawgmoth","Misty Knight, Hero for Hire","Path of the Pyromancer","Ruby Medallion","Alora, Merry Thief","Blightsteel Colossus","Boros Signet","Exotic Orchard"];
- await T.ini([...NS,'Grizzly Bears','Hill Giant','Wastes','Swamp','Plains','Forest','Mountain','Island','Vampire Nighthawk','Slippery Bogle','Murder','Dark Ritual','Lightning Helix','Llanowar Elves','Ornithopter']);
+ await T.ini([...NS,'Grizzly Bears','Hill Giant','Wastes','Swamp','Plains','Forest','Mountain','Island','Vampire Nighthawk','Vampire Interloper','Slippery Bogle','Murder','Dark Ritual','Lightning Helix','Llanowar Elves','Ornithopter']);
  const mana=()=>{for(const k of 'WUBRGC')T.mana(8,k);};
  const ult=()=>LG.slice(-5).join(' / ');const evs=()=>JSON.stringify(EV.slice(-6)).slice(0,260);
  const fichas=n=>X.eu.campo.filter(c=>c.tok&&(!n||new RegExp(n,'i').test((c.n||'')+' '+(xInfo(c).tipo||'')))).length;
@@ -13,12 +13,12 @@
  const t=async(nome,f)=>{const m0=window.xMarca;try{await f();}catch(er){ok(nome+': exceção',false,er.message+' | '+ult());}window.__pick=null;window.xMarca=m0;};
  const modo=ks=>{window.xMarca=async(tt,it)=>ks.map(String).filter(k=>it.some(o=>o.k===k));};
  const morre=async c=>{xSai(c,'cem');xVarre();xSobe();await T.pilha(2000);};
- const fim=async()=>{xGatFimT();await T.pilha(2600);};
+ const fim=async()=>{xGatFimT();xAtrasado('End');await T.pilha(2600);};
  const hab=(c,re)=>xHabs(c).findIndex(h=>re.test(h.tx||JSON.stringify(h)));
  const danoEm=(c,n)=>EV.some(e=>e.o==='dano'&&e.k===c.k&&(n==null||e.n===n));
  await t('Markov Enforcer',async()=>{await novo('Wastes');const h=T.op('Hill Giant');xSobe();window.__pick=(tt,l)=>l.find(x=>x.c===h)||l[0];const me=await conj('Markov Enforcer',(tt,l)=>l.find(x=>x.c===h)||l[0]);const m=X.eu.campo.find(c=>c.n==='Markov Enforcer');ok('Markov Enforcer: entra = luta (6 na criatura do oponente, 3 nele)',danoEm(h,6)&&m&&(m.dn||m.dano||0)===3,`dn ${m&&(m.dn||m.dano)} ev ${evs()} | `+ult());
   EV.splice(0);m.dn=0;m.dano=0;await conj('Vampire Nighthawk',(tt,l)=>l.find(x=>x.c===h)||l[0]);ok('Markov Enforcer: outro Vampiro entra = luta de novo',danoEm(h,6),`ev ${evs()} | `+ult());});
- await t('Markov Retribution',async()=>{await novo('Wastes');const g=T.eu('Grizzly Bears');const v=T.eu('Vampire Nighthawk');const h=T.op('Hill Giant');xSobe();modo([0,1]);let q=0;await conj('Markov Retribution',(tt,l)=>(q++===0?l.find(x=>x.c===v):l.find(x=>x.c===h))||l[0]);ok('Markov Retribution: os 2 modos = +1/+0 em todas e o Vampiro (3 de poder) causa 3',xPT(g).p===3&&xPT(v).p===3&&danoEm(h,3),`g ${xPT(g).p} v ${xPT(v).p} ev ${evs()} | `+ult());
+ await t('Markov Retribution',async()=>{await novo('Wastes');const g=T.eu('Grizzly Bears');const v=T.eu('Vampire Interloper');const h=T.op('Hill Giant');xSobe();modo([0,1]);let q=0;await conj('Markov Retribution',(tt,l)=>(q++===0?l.find(x=>x.c===v):l.find(x=>x.c===h))||l[0]);ok('Markov Retribution: os 2 modos = +1/+0 em todas e o Vampiro (3 de poder) causa 3',xPT(g).p===3&&xPT(v).p===3&&danoEm(h,3),`g ${xPT(g).p} v ${xPT(v).p} ev ${evs()} | `+ult());
   await novo('Wastes');const g2=T.eu('Grizzly Bears');T.op('Hill Giant');xSobe();modo([0]);await conj('Markov Retribution');ok('Markov Retribution: só o modo 1 = +1/+0, sem dano',xPT(g2).p===3&&!EV.some(e=>e.o==='dano'),`g ${xPT(g2).p} ev ${evs()}`);});
  await t('Pip-Boy 3000',async()=>{await novo('Wastes');const p=T.eu('Pip-Boy 3000'),g=T.eu('Grizzly Bears');mana();await T.equipa(p,g);modo([1]);await T.ataca([g]);ok('Pip-Boy 3000: ataca + Pick a Perk = marcador +1/+1',(g.cnt||0)===1,`cnt ${g.cnt} an ${g.an} | `+ult());
   await novo('Wastes');const p2=T.eu('Pip-Boy 3000'),g2=T.eu('Grizzly Bears');mana();await T.equipa(p2,g2);T.eu('Swamp','mao');const m0=X.eu.mao.length,c0=X.eu.cem.length;modo([0]);await T.ataca([g2]);ok('Pip-Boy 3000: Sort Inventory = compra 1 e descarta 1',X.eu.mao.length===m0&&X.eu.cem.length===c0+1,`mão ${X.eu.mao.length-m0} cem ${X.eu.cem.length-c0} | `+ult());});
