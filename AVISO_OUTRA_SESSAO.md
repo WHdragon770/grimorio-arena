@@ -1,3 +1,13 @@
+## Lote 149 (16/12, PC)
+- Main 94ffef3: 35 cartas, casos_r149.js 60/60 OK, regressão success.
+- Patch ferramentas-deck/patch_x1_149.py:
+  - X149a: "this creature or another X enters" dispara na própria entrada (Markov Enforcer).
+  - X149b: Exotic Orchard só dá as cores dos terrenos do oponente.
+  - X149c: Cabal Coffers ({2},{T}: {B} por Pântano).
+  - X149d: gatilho "if you control N or more artifacts/creatures/lands" (Inventors' Fair).
+  - X149e: descarte "quantas quiser" (Neheb); bot descarta os terrenos.
+  - X149f: ward dado por outro permanente (Bronze Guardian).
+
 ## Lote 148 (16/12, PC): 35 cartas da fila_testes do bot
 Aplicar no local.html: `python3 -I ferramentas-deck/patch_x1_148.py local.html` (marcas X148a..X148e). Testes: casos_r148.js (56 OK, na casos.lista).
 - X148a Mycosynth Golem: "Artifact creature spells you cast have affinity for artifacts" não dava afinidade.
