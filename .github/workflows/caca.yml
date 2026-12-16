@@ -1,5 +1,5 @@
 name: caca
-# Caça de bug: oráculo numa lista de cartas, 8 partes em paralelo. gh workflow run caca --ref teste -f lista=oraculo_meus.txt
+# Caça de bug: oráculo numa lista de cartas, 20 partes em paralelo. gh workflow run caca --ref teste -f lista=oraculo_meus.txt
 on:
   workflow_dispatch:
     inputs: {lista: {default: oraculo_meus.txt}}
@@ -7,14 +7,14 @@ jobs:
   parte:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    strategy: {fail-fast: false, matrix: {k: [0,1,2,3,4,5,6,7]}}
+    strategy: {fail-fast: false, matrix: {k: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 24}
       - uses: browser-actions/setup-chrome@v1
         id: chrome
-      - run: ./ferramentas-deck/anexos/caca_parte.sh ${{ inputs.lista }} ${{ matrix.k }} 8
+      - run: ./ferramentas-deck/anexos/caca_parte.sh ${{ inputs.lista }} ${{ matrix.k }} 20
         env: {CHROME: '${{ steps.chrome.outputs.chrome-path }}'}
       - uses: actions/upload-artifact@v4
         with: {name: 'caca_${{ matrix.k }}', path: 'caca_${{ matrix.k }}.txt'}
