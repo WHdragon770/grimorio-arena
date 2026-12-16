@@ -132,7 +132,7 @@ window.__ORA={};(async()=>{const {ok,LG,EV}=T;const NS=window.__NS||[];
   /*O138 mata a carta pro gatilho de morrer*//*O139 ativa*/{const ea=ex.find(e=>e.atv);if(qc&&ea){qc.sk=0;qc.sick=false;qc.tap=0;for(const k of 'WUBRGC')T.mana(8,k);X.sala.vez=xUid();X.sala.fase=1;X.sala.pilha=[];window.__pick=(t,l)=>ex.some(e=>e.hostil)?(l.find(x=>x.jog==='a')||l.find(x=>x.c===h)||l[0]):(l.find(x=>x.c===g)||l[0]);try{await xAtiva(qc.k,ea.j);}catch(er){LG.push('ERRO ativa '+er.message);}await T.pilha(1200);window.__pick=null;}}
   if(qc&&ex.some(e=>e.morre)){window.__pick=(t,l)=>l.find(x=>x.jog==='a')||l.find(x=>x.c===h)||l[0];try{xMorre(qc);}catch(er){LG.push('ERRO morre '+er.message);}morreu=1;await T.pilha(1500);window.__pick=null;if(X.eu.campo.includes(qc))LG.push('AVISO morrer: carta continuou no campo');}
   const ruins=T.ruins(),err=[];const evs=EV.filter(e=>e&&e.para==='a');
-  const somaVida=evs.filter(e=>e.op==='vida').reduce((s,e)=>s+(+e.d||0),0);
+  const somaVida=EV.filter(e=>e&&(e.para==='a'||e.para==='*')&&e.op==='vida').reduce((s,e)=>s+(+e.d||0),0);
   const fichasN=X.eu.campo.filter(c=>c!==g&&c!==q&&c.tok).length;
   {const ms=ex.filter(e=>e.t==='mana');if(ms.length>1){const j=ex.indexOf(ms[0]);ex.splice(0,ex.length,...ex.filter(e=>e.t!=='mana'));ex.splice(j,0,{t:'mana',cs:ms.flatMap(e=>[...e.cs])});}}
   for(const kw of ex.filter(e=>e.t==='kw'))if(kw.kw.includes('ward')){kw.kw=kw.kw.filter(x=>x!=='ward');ex.push({t:'ward'});}
